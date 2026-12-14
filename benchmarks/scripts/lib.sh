@@ -49,8 +49,20 @@ wait_log() {
 # Appends one row describing host and Docker VM memory/power to results/machine-state.csv.
 machine_state() {
   local label="$1" file="$RESULTS/machine-state.csv"
-  [ -f "$file" ] || echo "utc,label,win_avail_mb,win_commit_pct,win_pages_per_sec,battery_pct,on_ac,vm_mem_total_mb,vm_mem_avail_mb,vm_load1" > "$file"
   local win vm
+  if ! command -v powershell.exe >/dev/null 2>&1; then
+    # Linux host (e.g. a CI runner): no Docker VM in between, so host = the machine running the
+    # containers. Columns: available MB, % of RAM in use, swap pages/s over 1 s, no battery.
+    [ -f "$file" ] || echo "utc,label,host_avail_mb,host_mem_used_pct,host_swap_pages_per_sec,battery_pct,on_ac,vm_mem_total_mb,vm_mem_avail_mb,vm_load1" > "$file"
+    local s1 s2
+    s1=$(awk '/^pswp(in|out) /{s+=$2} END{print s+0}' /proc/vmstat); sleep 1
+    s2=$(awk '/^pswp(in|out) /{s+=$2} END{print s+0}' /proc/vmstat)
+    win=$(awk -v sw=$((s2 - s1)) '/MemTotal/{t=$2}/MemAvailable/{a=$2}END{printf "%d,%.1f,%d,,n/a", a/1024, 100*(t-a)/t, sw}' /proc/meminfo)
+    vm=$(awk '/MemTotal/{t=$2}/MemAvailable/{a=$2}END{printf "%d,%d", t/1024, a/1024}' /proc/meminfo; printf ','; cut -d' ' -f1 /proc/loadavg)
+    echo "$(ts),$label,$win,$vm" >> "$file"
+    return 0
+  fi
+  [ -f "$file" ] || echo "utc,label,win_avail_mb,win_commit_pct,win_pages_per_sec,battery_pct,on_ac,vm_mem_total_mb,vm_mem_avail_mb,vm_load1" > "$file"
   win=$(powershell.exe -NoProfile -Command '
     $c = Get-Counter "\Memory\Available MBytes","\Memory\% Committed Bytes In Use","\Memory\Pages/sec" -ErrorAction SilentlyContinue
     $v = $c.CounterSamples | ForEach-Object { [math]::Round($_.CookedValue,1) }

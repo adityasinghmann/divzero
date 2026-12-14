@@ -6,6 +6,7 @@ set +e +o pipefail   # informational: one failing probe must not stop the record
 f="$RESULTS/environment.txt"
 {
   echo "# recorded $(ts)"
+  if command -v powershell.exe >/dev/null 2>&1; then
   echo; echo "## host (Windows)"
   powershell.exe -NoProfile -Command '
     $os = Get-CimInstance Win32_OperatingSystem; $cs = Get-CimInstance Win32_ComputerSystem
@@ -15,9 +16,16 @@ f="$RESULTS/environment.txt"
     "RAM: {0:N1} GB physical" -f ($cs.TotalPhysicalMemory/1GB)
     "Power: battery $($b.EstimatedChargeRemaining)%, " + $(if ($b.BatteryStatus -eq 2) {"on AC"} else {"on battery"})
     "Power plan: " + (powercfg /getactivescheme)' | tr -d '\r'
+  else
+  echo; echo "## host (Linux)"
+  echo "OS: $(. /etc/os-release 2>/dev/null; echo "$PRETTY_NAME") kernel $(uname -r)"
+  echo "CPU: $(awk -F": " '/model name/{print $2; exit}' /proc/cpuinfo) - $(nproc) logical CPUs"
+  echo "RAM: $(awk '/MemTotal/{printf "%.1f GB", $2/1048576}' /proc/meminfo) physical"
+  [ -n "${GITHUB_ACTIONS:-}" ] && echo "Runner: GitHub Actions ${RUNNER_OS:-} ${ImageOS:-} ${ImageVersion:-} (run ${GITHUB_RUN_ID:-})"
+  fi
   echo; echo "## Docker"
   docker version --format 'Client {{.Client.Version}} / Engine {{.Server.Version}} (API {{.Server.APIVersion}})'
-  docker info --format 'Docker Desktop VM: {{.NCPU}} vCPUs, {{.MemTotal}} bytes RAM, kernel {{.KernelVersion}}, cgroup v{{.CgroupVersion}} ({{.CgroupDriver}}), storage {{.Driver}}'
+  docker info --format 'Docker engine: {{.NCPU}} vCPUs, {{.MemTotal}} bytes RAM, kernel {{.KernelVersion}}, cgroup v{{.CgroupVersion}} ({{.CgroupDriver}}), storage {{.Driver}}'
   docker compose version
   echo; echo "## JDK / build"
   java -version 2>&1 | head -1 | sed 's/^/host JDK: /'
@@ -26,7 +34,7 @@ f="$RESULTS/environment.txt"
   docker exec "${PROJECT}-judge-1" docker --version | sed 's/^/judge docker CLI: /'
   echo; echo "## code under test"
   echo "git branch: $(git -C "$(winpath "$REPO_DIR")" rev-parse --abbrev-ref HEAD), HEAD $(git -C "$(winpath "$REPO_DIR")" rev-parse --short HEAD)"
-  echo "working tree: $(git -C "$(winpath "$REPO_DIR")" status --porcelain -- api | wc -l) modified/untracked files under api/ (benchmarked as-is, uncommitted)"
+  echo "working tree: $(git -C "$(winpath "$REPO_DIR")" status --porcelain -- api | wc -l) modified/untracked files under api/"
   echo "jar sha256: $(sha256sum "$REPO_DIR/api/target/divzero-api-1.0.0.jar" | cut -d' ' -f1)"
   echo "bench image: $(docker image inspect divzero-bench-api:latest --format '{{.Id}}')"
   echo; echo "## images"

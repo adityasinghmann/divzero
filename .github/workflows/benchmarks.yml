@@ -1,0 +1,82 @@
+name: Benchmarks
+
+# Runs the benchmark harness in benchmarks/ on GitHub-hosted runners instead of a laptop.
+# Each group runs on its own fresh runner (4 vCPU / 16 GB for public repos), starts its own stack
+# with setup.sh --fresh, and uploads benchmarks/results/ as an artifact named bench-<group>.
+# JVM heaps and container limits are the same as in the laptop run (docker-compose.bench.yml),
+# so the only thing that changes is the machine.
+on:
+  workflow_dispatch:
+    inputs:
+      groups:
+        description: "Groups to run (JSON list): reads, submit, e2e, reliability, throughput, tests"
+        default: '["reads","submit","e2e","reliability","throughput","tests"]'
+
+jobs:
+  bench:
+    name: bench (${{ matrix.group }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        group: ${{ fromJSON(inputs.groups) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: maven
+
+      - name: Map group to scenarios
+        id: steps
+        run: |
+          case "${{ matrix.group }}" in
+            reads)       echo "list=cache recheck ratelimit" >> "$GITHUB_OUTPUT" ;;
+            submit)      echo "list=submit" >> "$GITHUB_OUTPUT" ;;
+            e2e)         echo "list=e2e" >> "$GITHUB_OUTPUT" ;;
+            reliability) echo "list=dlt multi outage" >> "$GITHUB_OUTPUT" ;;
+            throughput)  echo "list=throughput" >> "$GITHUB_OUTPUT" ;;
+            tests)       echo "list=tests" >> "$GITHUB_OUTPUT" ;;
+            *) echo "unknown group"; exit 1 ;;
+          esac
+
+      - name: Prepare host
+        run: |
+          sudo mkdir -p /var/lib/divzero-workspaces
+          sudo chmod 777 /var/lib/divzero-workspaces
+          # Start from an empty results folder; the laptop results stay in git untouched.
+          rm -rf benchmarks/results && mkdir -p benchmarks/results
+          for i in postgres:16-alpine apache/kafka:3.7.0 redis:7-alpine frolvlad/alpine-gxx:latest \
+                   grafana/k6:0.54.0 python:3.12-alpine alpine:latest eclipse-temurin:17-jre-jammy; do
+            docker pull -q "$i" &
+          done
+          wait
+
+      - name: Build the API jar (downloads dependencies for the offline build in setup.sh)
+        working-directory: api
+        run: mvn -B -ntp -DskipTests package
+
+      - name: Start and seed the stack
+        run: bash benchmarks/scripts/setup.sh --fresh
+
+      - name: Record environment
+        run: bash benchmarks/scripts/record-env.sh
+
+      - name: Run scenarios (${{ steps.steps.outputs.list }})
+        run: bash benchmarks/scripts/run-all.sh ${{ steps.steps.outputs.list }} 2>&1 | tee benchmarks/results/run-all.console.txt
+
+      - name: Collect stack logs
+        if: always()
+        run: |
+          docker compose -p divzero-bench -f docker-compose.yml -f benchmarks/docker-compose.bench.yml --profile multi \
+            logs --no-color --timestamps > benchmarks/results/stack-logs.txt 2>&1 || true
+          free -m > benchmarks/results/runner-free.txt; nproc >> benchmarks/results/runner-free.txt
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bench-${{ matrix.group }}
+          path: benchmarks/results/
+          retention-days: 30
