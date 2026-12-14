@@ -18,7 +18,7 @@ DivZero/
 +-- api/        # Spring Boot HTTP server
 +-- client/     # React frontend
 +-- deploy/     # Production Caddyfile and server scripts (see DEPLOYMENT.md)
-+-- benchmarks/ # Load, latency and reliability benchmarks (see benchmarks/RESULTS.md)
++-- benchmarks/ # Load, latency and reliability benchmarks (see benchmarks/RESULTS-CLOUD.md)
 ```
 
 ---
