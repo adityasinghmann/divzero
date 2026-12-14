@@ -1,0 +1,750 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report-3.0.xsd" version="3.0" name="com.divzero.outbox.SubmissionOutboxIntegrationTest" time="23.963" tests="9" errors="0" skipped="0" failures="0">
+  <properties>
+    <property name="java.specification.version" value="17"/>
+    <property name="sun.jnu.encoding" value="UTF-8"/>
+    <property name="java.class.path" value="/home/runner/work/divzero/divzero/api/target/test-classes:/home/runner/work/divzero/divzero/api/target/classes:/home/runner/.m2/repository/org/springframework/boot/spring-boot-starter-actuator/3.3.6/spring-boot-starter-actuator-3.3.6.jar:/home/runner/.m2/repository/org/springframework/boot/spring-boot-starter/3.3.6/spring-boot-starter-3.3.6.jar:/home/runner/.m2/repository/org/springframework/boot/spring-boot/3.3.6/spring-boot-3.3.6.jar:/home/runner/.m2/repository/org/springframework/boot/spring-boot-starter-logging/3.3.6/spring-boot-starter-logging-3.3.6.jar:/home/runner/.m2/repository/org/apache/logging/log4j/log4j-to-slf4j/2.23.1/log4j-to-slf4j-2.23.1.jar:/home/runner/.m2/repository/org/apache/logging/log4j/log4j-api/2.23.1/log4j-api-2.23.1.jar:/home/runner/.m2/repository/org/slf4j/jul-to-slf4j/2.0.16/jul-to-slf4j-2.0.16.jar:/home/runner/.m2/repository/jakarta/annotation/jakarta.annotation-api/2.1.1/jakarta.annotation-api-2.1.1.jar:/home/runner/.m2/repository/org/yaml/snakeyaml/2.2/snakeyaml-2.2.jar:/home/runner/.m2/repository/org/springframework/boot/spring-boot-actuator-autoconfigure/3.3.6/spring-boot-actuator-autoconfigure-3.3.6.jar:/home/runner/.m2/repository/org/springframework/boot/spring-boot-actuator/3.3.6/spring-boot-actuator-3.3.6.jar:/home/runner/.m2/repository/com/fasterxml/jackson/datatype/jackson-datatype-jsr310/2.17.3/jackson-datatype-jsr310-2.17.3.jar:/home/runner/.m2/repository/io/micrometer/micrometer-observation/1.13.8/micrometer-observation-1.13.8.jar:/home/runner/.m2/repository/io/micrometer/micrometer-commons/1.13.8/micrometer-commons-1.13.8.jar:/home/runner/.m2/repository/io/micrometer/micrometer-jakarta9/1.13.8/micrometer-jakarta9-1.13.8.jar:/home/runner/.m2/repository/io/micrometer/micrometer-core/1.13.8/micrometer-core-1.13.8.jar:/home/runner/.m2/repository/org/hdrhistogram/HdrHistogram/2.2.2/HdrHistogram-2.2.2.jar:/home/runner/.m2/repository/org/latencyutils/LatencyUtils/2.0.3/LatencyUtils-2.0.3.jar:/home/runner/.m2/repository/org/springframework/boot/spring-boot-starter-web/3.3.6/spring-boot-starter-web-3.3.6.jar:/home/runner/.m2/repository/org/springframework/boot/spring-boot-starter-json/3.3.6/spring-boot-starter-json-3.3.6.jar:/home/runner/.m2/repository/com/fasterxml/jackson/datatype/jackson-datatype-jdk8/2.17.3/jackson-datatype-jdk8-2.17.3.jar:/home/runner/.m2/repository/com/fasterxml/jackson/module/jackson-module-parameter-names/2.17.3/jackson-module-parameter-names-2.17.3.jar:/home/runner/.m2/repository/org/springframework/boot/spring-boot-starter-tomcat/3.3.6/spring-boot-starter-tomcat-3.3.6.jar:/home/runner/.m2/repository/org/apache/tomcat/embed/tomcat-embed-core/10.1.33/tomcat-embed-core-10.1.33.jar:/home/runner/.m2/repository/org/apache/tomcat/embed/tomcat-embed-websocket/10.1.33/tomcat-embed-websocket-10.1.33.jar:/home/runner/.m2/repository/org/springframework/spring-web/6.1.15/spring-web-6.1.15.jar:/home/runner/.m2/repository/org/springframework/spring-beans/6.1.15/spring-beans-6.1.15.jar:/home/runner/.m2/repository/org/springframework/spring-webmvc/6.1.15/spring-webmvc-6.1.15.jar:/home/runner/.m2/repository/org/springframework/spring-expression/6.1.15/spring-expression-6.1.15.jar:/home/runner/.m2/repository/org/springframework/boot/spring-boot-starter-security/3.3.6/spring-boot-starter-security-3.3.6.jar:/home/runner/.m2/repository/org/springframework/spring-aop/6.1.15/spring-aop-6.1.15.jar:/home/runner/.m2/repository/org/springframework/security/spring-security-config/6.3.5/spring-security-config-6.3.5.jar:/home/runner/.m2/repository/org/springframework/security/spring-security-web/6.3.5/spring-security-web-6.3.5.jar:/home/runner/.m2/repository/org/springframework/boot/spring-boot-starter-data-jpa/3.3.6/spring-boot-starter-data-jpa-3.3.6.jar:/home/runner/.m2/repository/org/springframework/boot/spring-boot-starter-aop/3.3.6/spring-boot-starter-aop-3.3.6.jar:/home/runner/.m2/repository/org/aspectj/aspectjweaver/1.9.22.1/aspectjweaver-1.9.22.1.jar:/home/runner/.m2/repository/org/springframework/boot/spring-boot-starter-jdbc/3.3.6/spring-boot-starter-jdbc-3.3.6.jar:/home/runner/.m2/repository/com/zaxxer/HikariCP/5.1.0/HikariCP-5.1.0.jar:/home/runner/.m2/repository/org/springframework/spring-jdbc/6.1.15/spring-jdbc-6.1.15.jar:/home/runner/.m2/repository/org/hibernate/orm/hibernate-core/6.5.3.Final/hibernate-core-6.5.3.Final.jar:/home/runner/.m2/repository/jakarta/persistence/jakarta.persistence-api/3.1.0/jakarta.persistence-api-3.1.0.jar:/home/runner/.m2/repository/jakarta/transaction/jakarta.transaction-api/2.0.1/jakarta.transaction-api-2.0.1.jar:/home/runner/.m2/repository/org/jboss/logging/jboss-logging/3.5.3.Final/jboss-logging-3.5.3.Final.jar:/home/runner/.m2/repository/org/hibernate/common/hibernate-commons-annotations/6.0.6.Final/hibernate-commons-annotations-6.0.6.Final.jar:/home/runner/.m2/repository/io/smallrye/jandex/3.1.2/jandex-3.1.2.jar:/home/runner/.m2/repository/com/fasterxml/classmate/1.7.0/classmate-1.7.0.jar:/home/runner/.m2/repository/net/bytebuddy/byte-buddy/1.14.19/byte-buddy-1.14.19.jar:/home/runner/.m2/repository/org/glassfish/jaxb/jaxb-runtime/4.0.5/jaxb-runtime-4.0.5.jar:/home/runner/.m2/repository/org/glassfish/jaxb/jaxb-core/4.0.5/jaxb-core-4.0.5.jar:/home/runner/.m2/repository/org/eclipse/angus/angus-activation/2.0.2/angus-activation-2.0.2.jar:/home/runner/.m2/repository/org/glassfish/jaxb/txw2/4.0.5/txw2-4.0.5.jar:/home/runner/.m2/repository/com/sun/istack/istack-commons-runtime/4.1.2/istack-commons-runtime-4.1.2.jar:/home/runner/.m2/repository/jakarta/inject/jakarta.inject-api/2.0.1/jakarta.inject-api-2.0.1.jar:/home/runner/.m2/repository/org/antlr/antlr4-runtime/4.13.0/antlr4-runtime-4.13.0.jar:/home/runner/.m2/repository/org/springframework/data/spring-data-jpa/3.3.6/spring-data-jpa-3.3.6.jar:/home/runner/.m2/repository/org/springframework/data/spring-data-commons/3.3.6/spring-data-commons-3.3.6.jar:/home/runner/.m2/repository/org/springframework/spring-orm/6.1.15/spring-orm-6.1.15.jar:/home/runner/.m2/repository/org/springframework/spring-aspects/6.1.15/spring-aspects-6.1.15.jar:/home/runner/.m2/repository/org/springframework/boot/spring-boot-starter-validation/3.3.6/spring-boot-starter-validation-3.3.6.jar:/home/runner/.m2/repository/org/apache/tomcat/embed/tomcat-embed-el/10.1.33/tomcat-embed-el-10.1.33.jar:/home/runner/.m2/repository/org/hibernate/validator/hibernate-validator/8.0.1.Final/hibernate-validator-8.0.1.Final.jar:/home/runner/.m2/repository/jakarta/validation/jakarta.validation-api/3.0.2/jakarta.validation-api-3.0.2.jar:/home/runner/.m2/repository/org/springframework/kafka/spring-kafka/3.2.5/spring-kafka-3.2.5.jar:/home/runner/.m2/repository/org/springframework/spring-context/6.1.15/spring-context-6.1.15.jar:/home/runner/.m2/repository/org/springframework/spring-messaging/6.1.15/spring-messaging-6.1.15.jar:/home/runner/.m2/repository/org/springframework/spring-tx/6.1.15/spring-tx-6.1.15.jar:/home/runner/.m2/repository/org/springframework/retry/spring-retry/2.0.10/spring-retry-2.0.10.jar:/home/runner/.m2/repository/org/apache/kafka/kafka-clients/3.7.1/kafka-clients-3.7.1.jar:/home/runner/.m2/repository/com/github/luben/zstd-jni/1.5.6-3/zstd-jni-1.5.6-3.jar:/home/runner/.m2/repository/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar:/home/runner/.m2/repository/org/xerial/snappy/snappy-java/1.1.10.5/snappy-java-1.1.10.5.jar:/home/runner/.m2/repository/org/springframework/boot/spring-boot-starter-cache/3.3.6/spring-boot-starter-cache-3.3.6.jar:/home/runner/.m2/repository/org/springframework/spring-context-support/6.1.15/spring-context-support-6.1.15.jar:/home/runner/.m2/repository/org/springframework/boot/spring-boot-starter-data-redis/3.3.6/spring-boot-starter-data-redis-3.3.6.jar:/home/runner/.m2/repository/io/lettuce/lettuce-core/6.3.2.RELEASE/lettuce-core-6.3.2.RELEASE.jar:/home/runner/.m2/repository/io/netty/netty-common/4.1.115.Final/netty-common-4.1.115.Final.jar:/home/runner/.m2/repository/io/netty/netty-handler/4.1.115.Final/netty-handler-4.1.115.Final.jar:/home/runner/.m2/repository/io/netty/netty-resolver/4.1.115.Final/netty-resolver-4.1.115.Final.jar:/home/runner/.m2/repository/io/netty/netty-buffer/4.1.115.Final/netty-buffer-4.1.115.Final.jar:/home/runner/.m2/repository/io/netty/netty-transport-native-unix-common/4.1.115.Final/netty-transport-native-unix-common-4.1.115.Final.jar:/home/runner/.m2/repository/io/netty/netty-codec/4.1.115.Final/netty-codec-4.1.115.Final.jar:/home/runner/.m2/repository/io/netty/netty-transport/4.1.115.Final/netty-transport-4.1.115.Final.jar:/home/runner/.m2/repository/io/projectreactor/reactor-core/3.6.12/reactor-core-3.6.12.jar:/home/runner/.m2/repository/org/reactivestreams/reactive-streams/1.0.4/reactive-streams-1.0.4.jar:/home/runner/.m2/repository/org/springframework/data/spring-data-redis/3.3.6/spring-data-redis-3.3.6.jar:/home/runner/.m2/repository/org/springframework/data/spring-data-keyvalue/3.3.6/spring-data-keyvalue-3.3.6.jar:/home/runner/.m2/repository/org/springframework/spring-oxm/6.1.15/spring-oxm-6.1.15.jar:/home/runner/.m2/repository/org/flywaydb/flyway-core/10.10.0/flyway-core-10.10.0.jar:/home/runner/.m2/repository/com/fasterxml/jackson/dataformat/jackson-dataformat-toml/2.17.3/jackson-dataformat-toml-2.17.3.jar:/home/runner/.m2/repository/com/fasterxml/jackson/core/jackson-core/2.17.3/jackson-core-2.17.3.jar:/home/runner/.m2/repository/com/google/code/gson/gson/2.10.1/gson-2.10.1.jar:/home/runner/.m2/repository/org/flywaydb/flyway-database-postgresql/10.10.0/flyway-database-postgresql-10.10.0.jar:/home/runner/.m2/repository/org/postgresql/postgresql/42.7.4/postgresql-42.7.4.jar:/home/runner/.m2/repository/org/checkerframework/checker-qual/3.42.0/checker-qual-3.42.0.jar:/home/runner/.m2/repository/com/auth0/java-jwt/4.4.0/java-jwt-4.4.0.jar:/home/runner/.m2/repository/com/fasterxml/jackson/core/jackson-databind/2.17.3/jackson-databind-2.17.3.jar:/home/runner/.m2/repository/com/fasterxml/jackson/core/jackson-annotations/2.17.3/jackson-annotations-2.17.3.jar:/home/runner/.m2/repository/org/projectlombok/lombok/1.18.36/lombok-1.18.36.jar:/home/runner/.m2/repository/org/springframework/boot/spring-boot-starter-test/3.3.6/spring-boot-starter-test-3.3.6.jar:/home/runner/.m2/repository/org/springframework/boot/spring-boot-test/3.3.6/spring-boot-test-3.3.6.jar:/home/runner/.m2/repository/org/springframework/boot/spring-boot-test-autoconfigure/3.3.6/spring-boot-test-autoconfigure-3.3.6.jar:/home/runner/.m2/repository/com/jayway/jsonpath/json-path/2.9.0/json-path-2.9.0.jar:/home/runner/.m2/repository/jakarta/xml/bind/jakarta.xml.bind-api/4.0.2/jakarta.xml.bind-api-4.0.2.jar:/home/runner/.m2/repository/jakarta/activation/jakarta.activation-api/2.1.3/jakarta.activation-api-2.1.3.jar:/home/runner/.m2/repository/net/minidev/json-smart/2.5.1/json-smart-2.5.1.jar:/home/runner/.m2/repository/net/minidev/accessors-smart/2.5.1/accessors-smart-2.5.1.jar:/home/runner/.m2/repository/org/ow2/asm/asm/9.6/asm-9.6.jar:/home/runner/.m2/repository/org/assertj/assertj-core/3.25.3/assertj-core-3.25.3.jar:/home/runner/.m2/repository/org/hamcrest/hamcrest/2.2/hamcrest-2.2.jar:/home/runner/.m2/repository/org/junit/jupiter/junit-jupiter/5.10.5/junit-jupiter-5.10.5.jar:/home/runner/.m2/repository/org/junit/jupiter/junit-jupiter-params/5.10.5/junit-jupiter-params-5.10.5.jar:/home/runner/.m2/repository/org/junit/jupiter/junit-jupiter-engine/5.10.5/junit-jupiter-engine-5.10.5.jar:/home/runner/.m2/repository/org/mockito/mockito-core/5.11.0/mockito-core-5.11.0.jar:/home/runner/.m2/repository/net/bytebuddy/byte-buddy-agent/1.14.19/byte-buddy-agent-1.14.19.jar:/home/runner/.m2/repository/org/objenesis/objenesis/3.3/objenesis-3.3.jar:/home/runner/.m2/repository/org/mockito/mockito-junit-jupiter/5.11.0/mockito-junit-jupiter-5.11.0.jar:/home/runner/.m2/repository/org/skyscreamer/jsonassert/1.5.3/jsonassert-1.5.3.jar:/home/runner/.m2/repository/com/vaadin/external/google/android-json/0.0.20131108.vaadin1/android-json-0.0.20131108.vaadin1.jar:/home/runner/.m2/repository/org/springframework/spring-core/6.1.15/spring-core-6.1.15.jar:/home/runner/.m2/repository/org/springframework/spring-jcl/6.1.15/spring-jcl-6.1.15.jar:/home/runner/.m2/repository/org/springframework/spring-test/6.1.15/spring-test-6.1.15.jar:/home/runner/.m2/repository/org/xmlunit/xmlunit-core/2.9.1/xmlunit-core-2.9.1.jar:/home/runner/.m2/repository/org/springframework/security/spring-security-test/6.3.5/spring-security-test-6.3.5.jar:/home/runner/.m2/repository/org/springframework/security/spring-security-core/6.3.5/spring-security-core-6.3.5.jar:/home/runner/.m2/repository/org/springframework/security/spring-security-crypto/6.3.5/spring-security-crypto-6.3.5.jar:/home/runner/.m2/repository/org/springframework/kafka/spring-kafka-test/3.2.5/spring-kafka-test-3.2.5.jar:/home/runner/.m2/repository/org/apache/zookeeper/zookeeper/3.8.4/zookeeper-3.8.4.jar:/home/runner/.m2/repository/org/apache/zookeeper/zookeeper-jute/3.8.4/zookeeper-jute-3.8.4.jar:/home/runner/.m2/repository/org/apache/yetus/audience-annotations/0.12.0/audience-annotations-0.12.0.jar:/home/runner/.m2/repository/io/netty/netty-transport-native-epoll/4.1.115.Final/netty-transport-native-epoll-4.1.115.Final.jar:/home/runner/.m2/repository/io/netty/netty-transport-classes-epoll/4.1.115.Final/netty-transport-classes-epoll-4.1.115.Final.jar:/home/runner/.m2/repository/ch/qos/logback/logback-core/1.5.12/logback-core-1.5.12.jar:/home/runner/.m2/repository/ch/qos/logback/logback-classic/1.5.12/logback-classic-1.5.12.jar:/home/runner/.m2/repository/commons-io/commons-io/2.11.0/commons-io-2.11.0.jar:/home/runner/.m2/repository/org/apache/kafka/kafka-clients/3.7.1/kafka-clients-3.7.1-test.jar:/home/runner/.m2/repository/org/apache/kafka/kafka-metadata/3.7.1/kafka-metadata-3.7.1.jar:/home/runner/.m2/repository/org/apache/kafka/kafka-raft/3.7.1/kafka-raft-3.7.1.jar:/home/runner/.m2/repository/com/yammer/metrics/metrics-core/2.2.0/metrics-core-2.2.0.jar:/home/runner/.m2/repository/org/apache/kafka/kafka-server-common/3.7.1/kafka-server-common-3.7.1.jar:/home/runner/.m2/repository/net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar:/home/runner/.m2/repository/org/pcollections/pcollections/4.0.1/pcollections-4.0.1.jar:/home/runner/.m2/repository/org/apache/kafka/kafka-server-common/3.7.1/kafka-server-common-3.7.1-test.jar:/home/runner/.m2/repository/org/apache/kafka/kafka-streams-test-utils/3.7.1/kafka-streams-test-utils-3.7.1.jar:/home/runner/.m2/repository/org/apache/kafka/kafka-streams/3.7.1/kafka-streams-3.7.1.jar:/home/runner/.m2/repository/org/rocksdb/rocksdbjni/7.9.2/rocksdbjni-7.9.2.jar:/home/runner/.m2/repository/org/apache/kafka/kafka_2.13/3.7.1/kafka_2.13-3.7.1.jar:/home/runner/.m2/repository/org/scala-lang/scala-library/2.13.12/scala-library-2.13.12.jar:/home/runner/.m2/repository/org/apache/kafka/kafka-group-coordinator/3.7.1/kafka-group-coordinator-3.7.1.jar:/home/runner/.m2/repository/org/apache/kafka/kafka-storage-api/3.7.1/kafka-storage-api-3.7.1.jar:/home/runner/.m2/repository/org/apache/kafka/kafka-tools-api/3.7.1/kafka-tools-api-3.7.1.jar:/home/runner/.m2/repository/org/apache/kafka/kafka-storage/3.7.1/kafka-storage-3.7.1.jar:/home/runner/.m2/repository/com/github/ben-manes/caffeine/caffeine/3.1.8/caffeine-3.1.8.jar:/home/runner/.m2/repository/com/google/errorprone/error_prone_annotations/2.21.1/error_prone_annotations-2.21.1.jar:/home/runner/.m2/repository/org/apache/kafka/kafka-server/3.7.1/kafka-server-3.7.1.jar:/home/runner/.m2/repository/net/sourceforge/argparse4j/argparse4j/0.7.0/argparse4j-0.7.0.jar:/home/runner/.m2/repository/commons-validator/commons-validator/1.7/commons-validator-1.7.jar:/home/runner/.m2/repository/commons-beanutils/commons-beanutils/1.9.4/commons-beanutils-1.9.4.jar:/home/runner/.m2/repository/commons-digester/commons-digester/2.1/commons-digester-2.1.jar:/home/runner/.m2/repository/commons-collections/commons-collections/3.2.2/commons-collections-3.2.2.jar:/home/runner/.m2/repository/com/fasterxml/jackson/module/jackson-module-scala_2.13/2.17.3/jackson-module-scala_2.13-2.17.3.jar:/home/runner/.m2/repository/com/thoughtworks/paranamer/paranamer/2.8/paranamer-2.8.jar:/home/runner/.m2/repository/com/fasterxml/jackson/dataformat/jackson-dataformat-csv/2.17.3/jackson-dataformat-csv-2.17.3.jar:/home/runner/.m2/repository/org/bitbucket/b_c/jose4j/0.9.4/jose4j-0.9.4.jar:/home/runner/.m2/repository/org/scala-lang/modules/scala-collection-compat_2.13/2.10.0/scala-collection-compat_2.13-2.10.0.jar:/home/runner/.m2/repository/org/scala-lang/modules/scala-java8-compat_2.13/1.0.2/scala-java8-compat_2.13-1.0.2.jar:/home/runner/.m2/repository/org/scala-lang/scala-reflect/2.13.12/scala-reflect-2.13.12.jar:/home/runner/.m2/repository/com/typesafe/scala-logging/scala-logging_2.13/3.9.4/scala-logging_2.13-3.9.4.jar:/home/runner/.m2/repository/io/dropwizard/metrics/metrics-core/4.1.12.1/metrics-core-4.1.12.1.jar:/home/runner/.m2/repository/commons-cli/commons-cli/1.4/commons-cli-1.4.jar:/home/runner/.m2/repository/org/apache/kafka/kafka_2.13/3.7.1/kafka_2.13-3.7.1-test.jar:/home/runner/.m2/repository/org/junit/jupiter/junit-jupiter-api/5.10.5/junit-jupiter-api-5.10.5.jar:/home/runner/.m2/repository/org/opentest4j/opentest4j/1.3.0/opentest4j-1.3.0.jar:/home/runner/.m2/repository/org/junit/platform/junit-platform-commons/1.10.5/junit-platform-commons-1.10.5.jar:/home/runner/.m2/repository/org/apiguardian/apiguardian-api/1.1.2/apiguardian-api-1.1.2.jar:/home/runner/.m2/repository/org/junit/platform/junit-platform-launcher/1.10.5/junit-platform-launcher-1.10.5.jar:/home/runner/.m2/repository/org/junit/platform/junit-platform-engine/1.10.5/junit-platform-engine-1.10.5.jar:/home/runner/.m2/repository/org/springframework/boot/spring-boot-testcontainers/3.3.6/spring-boot-testcontainers-3.3.6.jar:/home/runner/.m2/repository/org/springframework/boot/spring-boot-autoconfigure/3.3.6/spring-boot-autoconfigure-3.3.6.jar:/home/runner/.m2/repository/org/testcontainers/testcontainers/1.21.3/testcontainers-1.21.3.jar:/home/runner/.m2/repository/junit/junit/4.13.2/junit-4.13.2.jar:/home/runner/.m2/repository/org/hamcrest/hamcrest-core/2.2/hamcrest-core-2.2.jar:/home/runner/.m2/repository/org/slf4j/slf4j-api/2.0.16/slf4j-api-2.0.16.jar:/home/runner/.m2/repository/org/apache/commons/commons-compress/1.24.0/commons-compress-1.24.0.jar:/home/runner/.m2/repository/org/rnorth/duct-tape/duct-tape/1.0.8/duct-tape-1.0.8.jar:/home/runner/.m2/repository/org/jetbrains/annotations/17.0.0/annotations-17.0.0.jar:/home/runner/.m2/repository/com/github/docker-java/docker-java-api/3.4.2/docker-java-api-3.4.2.jar:/home/runner/.m2/repository/com/github/docker-java/docker-java-transport-zerodep/3.4.2/docker-java-transport-zerodep-3.4.2.jar:/home/runner/.m2/repository/com/github/docker-java/docker-java-transport/3.4.2/docker-java-transport-3.4.2.jar:/home/runner/.m2/repository/net/java/dev/jna/jna/5.13.0/jna-5.13.0.jar:/home/runner/.m2/repository/org/testcontainers/junit-jupiter/1.21.3/junit-jupiter-1.21.3.jar:/home/runner/.m2/repository/org/testcontainers/postgresql/1.21.3/postgresql-1.21.3.jar:/home/runner/.m2/repository/org/testcontainers/jdbc/1.21.3/jdbc-1.21.3.jar:/home/runner/.m2/repository/org/testcontainers/database-commons/1.21.3/database-commons-1.21.3.jar:/home/runner/.m2/repository/org/testcontainers/kafka/1.21.3/kafka-1.21.3.jar:/home/runner/.m2/repository/org/awaitility/awaitility/4.2.2/awaitility-4.2.2.jar:"/>
+    <property name="java.vm.vendor" value="Eclipse Adoptium"/>
+    <property name="sun.arch.data.model" value="64"/>
+    <property name="java.vendor.url" value="https://adoptium.net/"/>
+    <property name="user.timezone" value="Etc/UTC"/>
+    <property name="org.jboss.logging.provider" value="slf4j"/>
+    <property name="os.name" value="Linux"/>
+    <property name="java.vm.specification.version" value="17"/>
+    <property name="sun.java.launcher" value="SUN_STANDARD"/>
+    <property name="sun.boot.library.path" value="/usr/lib/jvm/temurin-17-jdk-amd64/lib"/>
+    <property name="sun.java.command" value="/home/runner/work/divzero/divzero/api/target/surefire/surefirebooter-20261214111259137_3.jar /home/runner/work/divzero/divzero/api/target/surefire 2026-12-14T11-12-58_825-jvmRun1 surefire-20261214111259137_1tmp surefire_0-20261214111259137_2tmp"/>
+    <property name="jdk.debug" value="release"/>
+    <property name="surefire.test.class.path" value="/home/runner/work/divzero/divzero/api/target/test-classes:/home/runner/work/divzero/divzero/api/target/classes:/home/runner/.m2/repository/org/springframework/boot/spring-boot-starter-actuator/3.3.6/spring-boot-starter-actuator-3.3.6.jar:/home/runner/.m2/repository/org/springframework/boot/spring-boot-starter/3.3.6/spring-boot-starter-3.3.6.jar:/home/runner/.m2/repository/org/springframework/boot/spring-boot/3.3.6/spring-boot-3.3.6.jar:/home/runner/.m2/repository/org/springframework/boot/spring-boot-starter-logging/3.3.6/spring-boot-starter-logging-3.3.6.jar:/home/runner/.m2/repository/org/apache/logging/log4j/log4j-to-slf4j/2.23.1/log4j-to-slf4j-2.23.1.jar:/home/runner/.m2/repository/org/apache/logging/log4j/log4j-api/2.23.1/log4j-api-2.23.1.jar:/home/runner/.m2/repository/org/slf4j/jul-to-slf4j/2.0.16/jul-to-slf4j-2.0.16.jar:/home/runner/.m2/repository/jakarta/annotation/jakarta.annotation-api/2.1.1/jakarta.annotation-api-2.1.1.jar:/home/runner/.m2/repository/org/yaml/snakeyaml/2.2/snakeyaml-2.2.jar:/home/runner/.m2/repository/org/springframework/boot/spring-boot-actuator-autoconfigure/3.3.6/spring-boot-actuator-autoconfigure-3.3.6.jar:/home/runner/.m2/repository/org/springframework/boot/spring-boot-actuator/3.3.6/spring-boot-actuator-3.3.6.jar:/home/runner/.m2/repository/com/fasterxml/jackson/datatype/jackson-datatype-jsr310/2.17.3/jackson-datatype-jsr310-2.17.3.jar:/home/runner/.m2/repository/io/micrometer/micrometer-observation/1.13.8/micrometer-observation-1.13.8.jar:/home/runner/.m2/repository/io/micrometer/micrometer-commons/1.13.8/micrometer-commons-1.13.8.jar:/home/runner/.m2/repository/io/micrometer/micrometer-jakarta9/1.13.8/micrometer-jakarta9-1.13.8.jar:/home/runner/.m2/repository/io/micrometer/micrometer-core/1.13.8/micrometer-core-1.13.8.jar:/home/runner/.m2/repository/org/hdrhistogram/HdrHistogram/2.2.2/HdrHistogram-2.2.2.jar:/home/runner/.m2/repository/org/latencyutils/LatencyUtils/2.0.3/LatencyUtils-2.0.3.jar:/home/runner/.m2/repository/org/springframework/boot/spring-boot-starter-web/3.3.6/spring-boot-starter-web-3.3.6.jar:/home/runner/.m2/repository/org/springframework/boot/spring-boot-starter-json/3.3.6/spring-boot-starter-json-3.3.6.jar:/home/runner/.m2/repository/com/fasterxml/jackson/datatype/jackson-datatype-jdk8/2.17.3/jackson-datatype-jdk8-2.17.3.jar:/home/runner/.m2/repository/com/fasterxml/jackson/module/jackson-module-parameter-names/2.17.3/jackson-module-parameter-names-2.17.3.jar:/home/runner/.m2/repository/org/springframework/boot/spring-boot-starter-tomcat/3.3.6/spring-boot-starter-tomcat-3.3.6.jar:/home/runner/.m2/repository/org/apache/tomcat/embed/tomcat-embed-core/10.1.33/tomcat-embed-core-10.1.33.jar:/home/runner/.m2/repository/org/apache/tomcat/embed/tomcat-embed-websocket/10.1.33/tomcat-embed-websocket-10.1.33.jar:/home/runner/.m2/repository/org/springframework/spring-web/6.1.15/spring-web-6.1.15.jar:/home/runner/.m2/repository/org/springframework/spring-beans/6.1.15/spring-beans-6.1.15.jar:/home/runner/.m2/repository/org/springframework/spring-webmvc/6.1.15/spring-webmvc-6.1.15.jar:/home/runner/.m2/repository/org/springframework/spring-expression/6.1.15/spring-expression-6.1.15.jar:/home/runner/.m2/repository/org/springframework/boot/spring-boot-starter-security/3.3.6/spring-boot-starter-security-3.3.6.jar:/home/runner/.m2/repository/org/springframework/spring-aop/6.1.15/spring-aop-6.1.15.jar:/home/runner/.m2/repository/org/springframework/security/spring-security-config/6.3.5/spring-security-config-6.3.5.jar:/home/runner/.m2/repository/org/springframework/security/spring-security-web/6.3.5/spring-security-web-6.3.5.jar:/home/runner/.m2/repository/org/springframework/boot/spring-boot-starter-data-jpa/3.3.6/spring-boot-starter-data-jpa-3.3.6.jar:/home/runner/.m2/repository/org/springframework/boot/spring-boot-starter-aop/3.3.6/spring-boot-starter-aop-3.3.6.jar:/home/runner/.m2/repository/org/aspectj/aspectjweaver/1.9.22.1/aspectjweaver-1.9.22.1.jar:/home/runner/.m2/repository/org/springframework/boot/spring-boot-starter-jdbc/3.3.6/spring-boot-starter-jdbc-3.3.6.jar:/home/runner/.m2/repository/com/zaxxer/HikariCP/5.1.0/HikariCP-5.1.0.jar:/home/runner/.m2/repository/org/springframework/spring-jdbc/6.1.15/spring-jdbc-6.1.15.jar:/home/runner/.m2/repository/org/hibernate/orm/hibernate-core/6.5.3.Final/hibernate-core-6.5.3.Final.jar:/home/runner/.m2/repository/jakarta/persistence/jakarta.persistence-api/3.1.0/jakarta.persistence-api-3.1.0.jar:/home/runner/.m2/repository/jakarta/transaction/jakarta.transaction-api/2.0.1/jakarta.transaction-api-2.0.1.jar:/home/runner/.m2/repository/org/jboss/logging/jboss-logging/3.5.3.Final/jboss-logging-3.5.3.Final.jar:/home/runner/.m2/repository/org/hibernate/common/hibernate-commons-annotations/6.0.6.Final/hibernate-commons-annotations-6.0.6.Final.jar:/home/runner/.m2/repository/io/smallrye/jandex/3.1.2/jandex-3.1.2.jar:/home/runner/.m2/repository/com/fasterxml/classmate/1.7.0/classmate-1.7.0.jar:/home/runner/.m2/repository/net/bytebuddy/byte-buddy/1.14.19/byte-buddy-1.14.19.jar:/home/runner/.m2/repository/org/glassfish/jaxb/jaxb-runtime/4.0.5/jaxb-runtime-4.0.5.jar:/home/runner/.m2/repository/org/glassfish/jaxb/jaxb-core/4.0.5/jaxb-core-4.0.5.jar:/home/runner/.m2/repository/org/eclipse/angus/angus-activation/2.0.2/angus-activation-2.0.2.jar:/home/runner/.m2/repository/org/glassfish/jaxb/txw2/4.0.5/txw2-4.0.5.jar:/home/runner/.m2/repository/com/sun/istack/istack-commons-runtime/4.1.2/istack-commons-runtime-4.1.2.jar:/home/runner/.m2/repository/jakarta/inject/jakarta.inject-api/2.0.1/jakarta.inject-api-2.0.1.jar:/home/runner/.m2/repository/org/antlr/antlr4-runtime/4.13.0/antlr4-runtime-4.13.0.jar:/home/runner/.m2/repository/org/springframework/data/spring-data-jpa/3.3.6/spring-data-jpa-3.3.6.jar:/home/runner/.m2/repository/org/springframework/data/spring-data-commons/3.3.6/spring-data-commons-3.3.6.jar:/home/runner/.m2/repository/org/springframework/spring-orm/6.1.15/spring-orm-6.1.15.jar:/home/runner/.m2/repository/org/springframework/spring-aspects/6.1.15/spring-aspects-6.1.15.jar:/home/runner/.m2/repository/org/springframework/boot/spring-boot-starter-validation/3.3.6/spring-boot-starter-validation-3.3.6.jar:/home/runner/.m2/repository/org/apache/tomcat/embed/tomcat-embed-el/10.1.33/tomcat-embed-el-10.1.33.jar:/home/runner/.m2/repository/org/hibernate/validator/hibernate-validator/8.0.1.Final/hibernate-validator-8.0.1.Final.jar:/home/runner/.m2/repository/jakarta/validation/jakarta.validation-api/3.0.2/jakarta.validation-api-3.0.2.jar:/home/runner/.m2/repository/org/springframework/kafka/spring-kafka/3.2.5/spring-kafka-3.2.5.jar:/home/runner/.m2/repository/org/springframework/spring-context/6.1.15/spring-context-6.1.15.jar:/home/runner/.m2/repository/org/springframework/spring-messaging/6.1.15/spring-messaging-6.1.15.jar:/home/runner/.m2/repository/org/springframework/spring-tx/6.1.15/spring-tx-6.1.15.jar:/home/runner/.m2/repository/org/springframework/retry/spring-retry/2.0.10/spring-retry-2.0.10.jar:/home/runner/.m2/repository/org/apache/kafka/kafka-clients/3.7.1/kafka-clients-3.7.1.jar:/home/runner/.m2/repository/com/github/luben/zstd-jni/1.5.6-3/zstd-jni-1.5.6-3.jar:/home/runner/.m2/repository/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar:/home/runner/.m2/repository/org/xerial/snappy/snappy-java/1.1.10.5/snappy-java-1.1.10.5.jar:/home/runner/.m2/repository/org/springframework/boot/spring-boot-starter-cache/3.3.6/spring-boot-starter-cache-3.3.6.jar:/home/runner/.m2/repository/org/springframework/spring-context-support/6.1.15/spring-context-support-6.1.15.jar:/home/runner/.m2/repository/org/springframework/boot/spring-boot-starter-data-redis/3.3.6/spring-boot-starter-data-redis-3.3.6.jar:/home/runner/.m2/repository/io/lettuce/lettuce-core/6.3.2.RELEASE/lettuce-core-6.3.2.RELEASE.jar:/home/runner/.m2/repository/io/netty/netty-common/4.1.115.Final/netty-common-4.1.115.Final.jar:/home/runner/.m2/repository/io/netty/netty-handler/4.1.115.Final/netty-handler-4.1.115.Final.jar:/home/runner/.m2/repository/io/netty/netty-resolver/4.1.115.Final/netty-resolver-4.1.115.Final.jar:/home/runner/.m2/repository/io/netty/netty-buffer/4.1.115.Final/netty-buffer-4.1.115.Final.jar:/home/runner/.m2/repository/io/netty/netty-transport-native-unix-common/4.1.115.Final/netty-transport-native-unix-common-4.1.115.Final.jar:/home/runner/.m2/repository/io/netty/netty-codec/4.1.115.Final/netty-codec-4.1.115.Final.jar:/home/runner/.m2/repository/io/netty/netty-transport/4.1.115.Final/netty-transport-4.1.115.Final.jar:/home/runner/.m2/repository/io/projectreactor/reactor-core/3.6.12/reactor-core-3.6.12.jar:/home/runner/.m2/repository/org/reactivestreams/reactive-streams/1.0.4/reactive-streams-1.0.4.jar:/home/runner/.m2/repository/org/springframework/data/spring-data-redis/3.3.6/spring-data-redis-3.3.6.jar:/home/runner/.m2/repository/org/springframework/data/spring-data-keyvalue/3.3.6/spring-data-keyvalue-3.3.6.jar:/home/runner/.m2/repository/org/springframework/spring-oxm/6.1.15/spring-oxm-6.1.15.jar:/home/runner/.m2/repository/org/flywaydb/flyway-core/10.10.0/flyway-core-10.10.0.jar:/home/runner/.m2/repository/com/fasterxml/jackson/dataformat/jackson-dataformat-toml/2.17.3/jackson-dataformat-toml-2.17.3.jar:/home/runner/.m2/repository/com/fasterxml/jackson/core/jackson-core/2.17.3/jackson-core-2.17.3.jar:/home/runner/.m2/repository/com/google/code/gson/gson/2.10.1/gson-2.10.1.jar:/home/runner/.m2/repository/org/flywaydb/flyway-database-postgresql/10.10.0/flyway-database-postgresql-10.10.0.jar:/home/runner/.m2/repository/org/postgresql/postgresql/42.7.4/postgresql-42.7.4.jar:/home/runner/.m2/repository/org/checkerframework/checker-qual/3.42.0/checker-qual-3.42.0.jar:/home/runner/.m2/repository/com/auth0/java-jwt/4.4.0/java-jwt-4.4.0.jar:/home/runner/.m2/repository/com/fasterxml/jackson/core/jackson-databind/2.17.3/jackson-databind-2.17.3.jar:/home/runner/.m2/repository/com/fasterxml/jackson/core/jackson-annotations/2.17.3/jackson-annotations-2.17.3.jar:/home/runner/.m2/repository/org/projectlombok/lombok/1.18.36/lombok-1.18.36.jar:/home/runner/.m2/repository/org/springframework/boot/spring-boot-starter-test/3.3.6/spring-boot-starter-test-3.3.6.jar:/home/runner/.m2/repository/org/springframework/boot/spring-boot-test/3.3.6/spring-boot-test-3.3.6.jar:/home/runner/.m2/repository/org/springframework/boot/spring-boot-test-autoconfigure/3.3.6/spring-boot-test-autoconfigure-3.3.6.jar:/home/runner/.m2/repository/com/jayway/jsonpath/json-path/2.9.0/json-path-2.9.0.jar:/home/runner/.m2/repository/jakarta/xml/bind/jakarta.xml.bind-api/4.0.2/jakarta.xml.bind-api-4.0.2.jar:/home/runner/.m2/repository/jakarta/activation/jakarta.activation-api/2.1.3/jakarta.activation-api-2.1.3.jar:/home/runner/.m2/repository/net/minidev/json-smart/2.5.1/json-smart-2.5.1.jar:/home/runner/.m2/repository/net/minidev/accessors-smart/2.5.1/accessors-smart-2.5.1.jar:/home/runner/.m2/repository/org/ow2/asm/asm/9.6/asm-9.6.jar:/home/runner/.m2/repository/org/assertj/assertj-core/3.25.3/assertj-core-3.25.3.jar:/home/runner/.m2/repository/org/hamcrest/hamcrest/2.2/hamcrest-2.2.jar:/home/runner/.m2/repository/org/junit/jupiter/junit-jupiter/5.10.5/junit-jupiter-5.10.5.jar:/home/runner/.m2/repository/org/junit/jupiter/junit-jupiter-params/5.10.5/junit-jupiter-params-5.10.5.jar:/home/runner/.m2/repository/org/junit/jupiter/junit-jupiter-engine/5.10.5/junit-jupiter-engine-5.10.5.jar:/home/runner/.m2/repository/org/mockito/mockito-core/5.11.0/mockito-core-5.11.0.jar:/home/runner/.m2/repository/net/bytebuddy/byte-buddy-agent/1.14.19/byte-buddy-agent-1.14.19.jar:/home/runner/.m2/repository/org/objenesis/objenesis/3.3/objenesis-3.3.jar:/home/runner/.m2/repository/org/mockito/mockito-junit-jupiter/5.11.0/mockito-junit-jupiter-5.11.0.jar:/home/runner/.m2/repository/org/skyscreamer/jsonassert/1.5.3/jsonassert-1.5.3.jar:/home/runner/.m2/repository/com/vaadin/external/google/android-json/0.0.20131108.vaadin1/android-json-0.0.20131108.vaadin1.jar:/home/runner/.m2/repository/org/springframework/spring-core/6.1.15/spring-core-6.1.15.jar:/home/runner/.m2/repository/org/springframework/spring-jcl/6.1.15/spring-jcl-6.1.15.jar:/home/runner/.m2/repository/org/springframework/spring-test/6.1.15/spring-test-6.1.15.jar:/home/runner/.m2/repository/org/xmlunit/xmlunit-core/2.9.1/xmlunit-core-2.9.1.jar:/home/runner/.m2/repository/org/springframework/security/spring-security-test/6.3.5/spring-security-test-6.3.5.jar:/home/runner/.m2/repository/org/springframework/security/spring-security-core/6.3.5/spring-security-core-6.3.5.jar:/home/runner/.m2/repository/org/springframework/security/spring-security-crypto/6.3.5/spring-security-crypto-6.3.5.jar:/home/runner/.m2/repository/org/springframework/kafka/spring-kafka-test/3.2.5/spring-kafka-test-3.2.5.jar:/home/runner/.m2/repository/org/apache/zookeeper/zookeeper/3.8.4/zookeeper-3.8.4.jar:/home/runner/.m2/repository/org/apache/zookeeper/zookeeper-jute/3.8.4/zookeeper-jute-3.8.4.jar:/home/runner/.m2/repository/org/apache/yetus/audience-annotations/0.12.0/audience-annotations-0.12.0.jar:/home/runner/.m2/repository/io/netty/netty-transport-native-epoll/4.1.115.Final/netty-transport-native-epoll-4.1.115.Final.jar:/home/runner/.m2/repository/io/netty/netty-transport-classes-epoll/4.1.115.Final/netty-transport-classes-epoll-4.1.115.Final.jar:/home/runner/.m2/repository/ch/qos/logback/logback-core/1.5.12/logback-core-1.5.12.jar:/home/runner/.m2/repository/ch/qos/logback/logback-classic/1.5.12/logback-classic-1.5.12.jar:/home/runner/.m2/repository/commons-io/commons-io/2.11.0/commons-io-2.11.0.jar:/home/runner/.m2/repository/org/apache/kafka/kafka-clients/3.7.1/kafka-clients-3.7.1-test.jar:/home/runner/.m2/repository/org/apache/kafka/kafka-metadata/3.7.1/kafka-metadata-3.7.1.jar:/home/runner/.m2/repository/org/apache/kafka/kafka-raft/3.7.1/kafka-raft-3.7.1.jar:/home/runner/.m2/repository/com/yammer/metrics/metrics-core/2.2.0/metrics-core-2.2.0.jar:/home/runner/.m2/repository/org/apache/kafka/kafka-server-common/3.7.1/kafka-server-common-3.7.1.jar:/home/runner/.m2/repository/net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar:/home/runner/.m2/repository/org/pcollections/pcollections/4.0.1/pcollections-4.0.1.jar:/home/runner/.m2/repository/org/apache/kafka/kafka-server-common/3.7.1/kafka-server-common-3.7.1-test.jar:/home/runner/.m2/repository/org/apache/kafka/kafka-streams-test-utils/3.7.1/kafka-streams-test-utils-3.7.1.jar:/home/runner/.m2/repository/org/apache/kafka/kafka-streams/3.7.1/kafka-streams-3.7.1.jar:/home/runner/.m2/repository/org/rocksdb/rocksdbjni/7.9.2/rocksdbjni-7.9.2.jar:/home/runner/.m2/repository/org/apache/kafka/kafka_2.13/3.7.1/kafka_2.13-3.7.1.jar:/home/runner/.m2/repository/org/scala-lang/scala-library/2.13.12/scala-library-2.13.12.jar:/home/runner/.m2/repository/org/apache/kafka/kafka-group-coordinator/3.7.1/kafka-group-coordinator-3.7.1.jar:/home/runner/.m2/repository/org/apache/kafka/kafka-storage-api/3.7.1/kafka-storage-api-3.7.1.jar:/home/runner/.m2/repository/org/apache/kafka/kafka-tools-api/3.7.1/kafka-tools-api-3.7.1.jar:/home/runner/.m2/repository/org/apache/kafka/kafka-storage/3.7.1/kafka-storage-3.7.1.jar:/home/runner/.m2/repository/com/github/ben-manes/caffeine/caffeine/3.1.8/caffeine-3.1.8.jar:/home/runner/.m2/repository/com/google/errorprone/error_prone_annotations/2.21.1/error_prone_annotations-2.21.1.jar:/home/runner/.m2/repository/org/apache/kafka/kafka-server/3.7.1/kafka-server-3.7.1.jar:/home/runner/.m2/repository/net/sourceforge/argparse4j/argparse4j/0.7.0/argparse4j-0.7.0.jar:/home/runner/.m2/repository/commons-validator/commons-validator/1.7/commons-validator-1.7.jar:/home/runner/.m2/repository/commons-beanutils/commons-beanutils/1.9.4/commons-beanutils-1.9.4.jar:/home/runner/.m2/repository/commons-digester/commons-digester/2.1/commons-digester-2.1.jar:/home/runner/.m2/repository/commons-collections/commons-collections/3.2.2/commons-collections-3.2.2.jar:/home/runner/.m2/repository/com/fasterxml/jackson/module/jackson-module-scala_2.13/2.17.3/jackson-module-scala_2.13-2.17.3.jar:/home/runner/.m2/repository/com/thoughtworks/paranamer/paranamer/2.8/paranamer-2.8.jar:/home/runner/.m2/repository/com/fasterxml/jackson/dataformat/jackson-dataformat-csv/2.17.3/jackson-dataformat-csv-2.17.3.jar:/home/runner/.m2/repository/org/bitbucket/b_c/jose4j/0.9.4/jose4j-0.9.4.jar:/home/runner/.m2/repository/org/scala-lang/modules/scala-collection-compat_2.13/2.10.0/scala-collection-compat_2.13-2.10.0.jar:/home/runner/.m2/repository/org/scala-lang/modules/scala-java8-compat_2.13/1.0.2/scala-java8-compat_2.13-1.0.2.jar:/home/runner/.m2/repository/org/scala-lang/scala-reflect/2.13.12/scala-reflect-2.13.12.jar:/home/runner/.m2/repository/com/typesafe/scala-logging/scala-logging_2.13/3.9.4/scala-logging_2.13-3.9.4.jar:/home/runner/.m2/repository/io/dropwizard/metrics/metrics-core/4.1.12.1/metrics-core-4.1.12.1.jar:/home/runner/.m2/repository/commons-cli/commons-cli/1.4/commons-cli-1.4.jar:/home/runner/.m2/repository/org/apache/kafka/kafka_2.13/3.7.1/kafka_2.13-3.7.1-test.jar:/home/runner/.m2/repository/org/junit/jupiter/junit-jupiter-api/5.10.5/junit-jupiter-api-5.10.5.jar:/home/runner/.m2/repository/org/opentest4j/opentest4j/1.3.0/opentest4j-1.3.0.jar:/home/runner/.m2/repository/org/junit/platform/junit-platform-commons/1.10.5/junit-platform-commons-1.10.5.jar:/home/runner/.m2/repository/org/apiguardian/apiguardian-api/1.1.2/apiguardian-api-1.1.2.jar:/home/runner/.m2/repository/org/junit/platform/junit-platform-launcher/1.10.5/junit-platform-launcher-1.10.5.jar:/home/runner/.m2/repository/org/junit/platform/junit-platform-engine/1.10.5/junit-platform-engine-1.10.5.jar:/home/runner/.m2/repository/org/springframework/boot/spring-boot-testcontainers/3.3.6/spring-boot-testcontainers-3.3.6.jar:/home/runner/.m2/repository/org/springframework/boot/spring-boot-autoconfigure/3.3.6/spring-boot-autoconfigure-3.3.6.jar:/home/runner/.m2/repository/org/testcontainers/testcontainers/1.21.3/testcontainers-1.21.3.jar:/home/runner/.m2/repository/junit/junit/4.13.2/junit-4.13.2.jar:/home/runner/.m2/repository/org/hamcrest/hamcrest-core/2.2/hamcrest-core-2.2.jar:/home/runner/.m2/repository/org/slf4j/slf4j-api/2.0.16/slf4j-api-2.0.16.jar:/home/runner/.m2/repository/org/apache/commons/commons-compress/1.24.0/commons-compress-1.24.0.jar:/home/runner/.m2/repository/org/rnorth/duct-tape/duct-tape/1.0.8/duct-tape-1.0.8.jar:/home/runner/.m2/repository/org/jetbrains/annotations/17.0.0/annotations-17.0.0.jar:/home/runner/.m2/repository/com/github/docker-java/docker-java-api/3.4.2/docker-java-api-3.4.2.jar:/home/runner/.m2/repository/com/github/docker-java/docker-java-transport-zerodep/3.4.2/docker-java-transport-zerodep-3.4.2.jar:/home/runner/.m2/repository/com/github/docker-java/docker-java-transport/3.4.2/docker-java-transport-3.4.2.jar:/home/runner/.m2/repository/net/java/dev/jna/jna/5.13.0/jna-5.13.0.jar:/home/runner/.m2/repository/org/testcontainers/junit-jupiter/1.21.3/junit-jupiter-1.21.3.jar:/home/runner/.m2/repository/org/testcontainers/postgresql/1.21.3/postgresql-1.21.3.jar:/home/runner/.m2/repository/org/testcontainers/jdbc/1.21.3/jdbc-1.21.3.jar:/home/runner/.m2/repository/org/testcontainers/database-commons/1.21.3/database-commons-1.21.3.jar:/home/runner/.m2/repository/org/testcontainers/kafka/1.21.3/kafka-1.21.3.jar:/home/runner/.m2/repository/org/awaitility/awaitility/4.2.2/awaitility-4.2.2.jar:"/>
+    <property name="sun.cpu.endian" value="little"/>
+    <property name="user.home" value="/home/runner"/>
+    <property name="user.language" value="en"/>
+    <property name="java.specification.vendor" value="Oracle Corporation"/>
+    <property name="java.version.date" value="2026-11-17"/>
+    <property name="java.home" value="/usr/lib/jvm/temurin-17-jdk-amd64"/>
+    <property name="file.separator" value="/"/>
+    <property name="basedir" value="/home/runner/work/divzero/divzero/api"/>
+    <property name="java.vm.compressedOopsMode" value="32-bit"/>
+    <property name="line.separator" value="&#10;"/>
+    <property name="java.vm.specification.vendor" value="Oracle Corporation"/>
+    <property name="java.specification.name" value="Java Platform API Specification"/>
+    <property name="FILE_LOG_CHARSET" value="UTF-8"/>
+    <property name="java.awt.headless" value="true"/>
+    <property name="surefire.real.class.path" value="/home/runner/work/divzero/divzero/api/target/surefire/surefirebooter-20261214111259137_3.jar"/>
+    <property name="api.version" value="1.41"/>
+    <property name="sun.management.compiler" value="HotSpot 64-Bit Tiered Compilers"/>
+    <property name="java.runtime.version" value="17.0.21.1+2"/>
+    <property name="user.name" value="runner"/>
+    <property name="path.separator" value=":"/>
+    <property name="os.version" value="7.0.0-1020-azure"/>
+    <property name="java.runtime.name" value="OpenJDK Runtime Environment"/>
+    <property name="file.encoding" value="UTF-8"/>
+    <property name="jnidispatch.path" value="/home/runner/.cache/JNA/temp/jna6418371830977022817.tmp"/>
+    <property name="java.vm.name" value="OpenJDK 64-Bit Server VM"/>
+    <property name="jna.platform.library.path" value="/usr/lib/x86_64-linux-gnu:/lib/x86_64-linux-gnu:/usr/lib64:/lib64:/usr/lib:/lib:/usr/lib32:/usr/local/lib:/usr/lib/x86_64-linux-gnu/libfakeroot"/>
+    <property name="java.vendor.version" value="Temurin-17.0.21.1+2"/>
+    <property name="localRepository" value="/home/runner/.m2/repository"/>
+    <property name="jna.loaded" value="true"/>
+    <property name="java.vendor.url.bug" value="https://github.com/adoptium/adoptium-support/issues"/>
+    <property name="java.io.tmpdir" value="/tmp"/>
+    <property name="com.zaxxer.hikari.pool_number" value="1"/>
+    <property name="java.version" value="17.0.21.1"/>
+    <property name="user.dir" value="/home/runner/work/divzero/divzero/api"/>
+    <property name="os.arch" value="amd64"/>
+    <property name="java.vm.specification.name" value="Java Virtual Machine Specification"/>
+    <property name="PID" value="10101"/>
+    <property name="CONSOLE_LOG_CHARSET" value="UTF-8"/>
+    <property name="native.encoding" value="UTF-8"/>
+    <property name="java.library.path" value="/usr/java/packages/lib:/usr/lib64:/lib64:/lib:/usr/lib"/>
+    <property name="java.vm.info" value="mixed mode, sharing"/>
+    <property name="java.vendor" value="Eclipse Adoptium"/>
+    <property name="java.vm.version" value="17.0.21.1+2"/>
+    <property name="java.specification.maintenance.version" value="1"/>
+    <property name="sun.io.unicode.encoding" value="UnicodeLittle"/>
+    <property name="java.class.version" value="61.0"/>
+    <property name="maven.test.failure.ignore" value="true"/>
+    <property name="LOGGED_APPLICATION_NAME" value="[divzero-api] "/>
+  </properties>
+  <testcase name="abandonsAfterMaxAttempts" classname="com.divzero.outbox.SubmissionOutboxIntegrationTest" time="0.809">
+    <system-out><![CDATA[11:13:01.300 [main] INFO org.testcontainers.images.PullPolicy -- Image pull policy will be performed by: DefaultPullPolicy()
+11:13:01.310 [main] INFO org.testcontainers.utility.ImageNameSubstitutor -- Image name substitution will be performed by: DefaultImageNameSubstitutor (composite of 'ConfigurationFileImageNameSubstitutor' and 'PrefixingImageNameSubstitutor')
+11:13:01.358 [main] INFO org.testcontainers.DockerClientFactory -- Testcontainers version: 1.21.3
+11:13:02.428 [main] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Found Docker environment with local Unix socket (unix:///var/run/docker.sock)
+11:13:02.437 [main] INFO org.testcontainers.DockerClientFactory -- Docker host IP address is localhost
+11:13:02.465 [main] INFO org.testcontainers.DockerClientFactory -- Connected to docker: 
+  Server Version: 29.4.2
+  API Version: 1.54
+  Operating System: Ubuntu 26.04.1 LTS
+  Total Memory: 15983 MB
+11:13:02.776 [main] INFO tc.testcontainers/ryuk:0.12.0 -- Pulling docker image: testcontainers/ryuk:0.12.0. Please be patient; this may take some time but only needs to be done once.
+11:13:03.082 [docker-java-stream--179719136] INFO tc.testcontainers/ryuk:0.12.0 -- Starting to pull image
+11:13:03.117 [docker-java-stream--179719136] INFO tc.testcontainers/ryuk:0.12.0 -- Pulling image layers:  0 pending,  0 downloaded,  0 extracted, (0 bytes/0 bytes)
+11:13:03.343 [docker-java-stream--179719136] INFO tc.testcontainers/ryuk:0.12.0 -- Pulling image layers:  2 pending,  1 downloaded,  0 extracted, (0 bytes/? MB)
+11:13:03.344 [docker-java-stream--179719136] INFO tc.testcontainers/ryuk:0.12.0 -- Pulling image layers:  1 pending,  2 downloaded,  0 extracted, (0 bytes/? MB)
+11:13:03.344 [docker-java-stream--179719136] INFO tc.testcontainers/ryuk:0.12.0 -- Pulling image layers:  0 pending,  3 downloaded,  0 extracted, (0 bytes/0 bytes)
+11:13:03.435 [docker-java-stream--179719136] INFO tc.testcontainers/ryuk:0.12.0 -- Pulling image layers:  0 pending,  3 downloaded,  1 extracted, (1 bytes/0 bytes)
+11:13:03.436 [docker-java-stream--179719136] INFO tc.testcontainers/ryuk:0.12.0 -- Pulling image layers:  0 pending,  3 downloaded,  2 extracted, (1 bytes/0 bytes)
+11:13:03.437 [docker-java-stream--179719136] INFO tc.testcontainers/ryuk:0.12.0 -- Pulling image layers:  0 pending,  3 downloaded,  3 extracted, (1 bytes/0 bytes)
+11:13:03.439 [main] INFO tc.testcontainers/ryuk:0.12.0 -- Image testcontainers/ryuk:0.12.0 pull took PT0.662773672S
+11:13:03.505 [main] INFO tc.testcontainers/ryuk:0.12.0 -- Creating container for image: testcontainers/ryuk:0.12.0
+11:13:03.660 [main] INFO tc.testcontainers/ryuk:0.12.0 -- Container testcontainers/ryuk:0.12.0 is starting: 01021c211c41cd98644d9120ae09c86f1afa928872d1a0943e2aedccef53981c
+11:13:03.942 [main] INFO tc.testcontainers/ryuk:0.12.0 -- Container testcontainers/ryuk:0.12.0 started in PT0.436530611S
+11:13:03.946 [main] INFO org.testcontainers.utility.RyukResourceReaper -- Ryuk started - will monitor and terminate Testcontainers containers on JVM exit
+11:13:03.947 [main] INFO org.testcontainers.DockerClientFactory -- Checking the system...
+11:13:03.947 [main] INFO org.testcontainers.DockerClientFactory -- ✔︎ Docker server version should be at least 1.6.0
+11:13:04.088 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.divzero.DivZeroApplication for test class com.divzero.outbox.SubmissionOutboxIntegrationTest
+11:13:04.232 [main] INFO tc.postgres:16-alpine -- Creating container for image: postgres:16-alpine
+11:13:04.313 [main] INFO tc.postgres:16-alpine -- Container postgres:16-alpine is starting: eeb91cefcd183628df32d2eeae919845b461d37190564f40253a7131436720c0
+11:13:05.732 [main] INFO tc.postgres:16-alpine -- Container postgres:16-alpine started in PT1.500300452S
+11:13:05.733 [main] INFO tc.postgres:16-alpine -- Container is started (JDBC URL: jdbc:postgresql://localhost:32769/test?loggerLevel=OFF)
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.3.6)
+
+2026-12-14T11:13:06.316Z  INFO 10101 --- [divzero-api] [           main] c.d.o.SubmissionOutboxIntegrationTest    : Starting SubmissionOutboxIntegrationTest using Java 17.0.21.1 with PID 10101 (started by runner in /home/runner/work/divzero/divzero/api)
+2026-12-14T11:13:06.318Z  INFO 10101 --- [divzero-api] [           main] c.d.o.SubmissionOutboxIntegrationTest    : No active profile set, falling back to 1 default profile: "default"
+2026-12-14T11:13:07.975Z  INFO 10101 --- [divzero-api] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Multiple Spring Data modules found, entering strict repository configuration mode
+2026-12-14T11:13:07.978Z  INFO 10101 --- [divzero-api] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-14T11:13:08.198Z  INFO 10101 --- [divzero-api] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 209 ms. Found 5 JPA repository interfaces.
+2026-12-14T11:13:08.215Z  INFO 10101 --- [divzero-api] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Multiple Spring Data modules found, entering strict repository configuration mode
+2026-12-14T11:13:08.217Z  INFO 10101 --- [divzero-api] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data Redis repositories in DEFAULT mode.
+2026-12-14T11:13:08.242Z  INFO 10101 --- [divzero-api] [           main] .RepositoryConfigurationExtensionSupport : Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.divzero.repository.ProblemRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-12-14T11:13:08.242Z  INFO 10101 --- [divzero-api] [           main] .RepositoryConfigurationExtensionSupport : Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.divzero.repository.SubmissionOutboxRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-12-14T11:13:08.243Z  INFO 10101 --- [divzero-api] [           main] .RepositoryConfigurationExtensionSupport : Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.divzero.repository.SubmissionRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-12-14T11:13:08.243Z  INFO 10101 --- [divzero-api] [           main] .RepositoryConfigurationExtensionSupport : Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.divzero.repository.TestCaseRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-12-14T11:13:08.244Z  INFO 10101 --- [divzero-api] [           main] .RepositoryConfigurationExtensionSupport : Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.divzero.repository.UserRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+2026-12-14T11:13:08.244Z  INFO 10101 --- [divzero-api] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 15 ms. Found 0 Redis repository interfaces.
+2026-12-14T11:13:12.139Z  INFO 10101 --- [divzero-api] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://localhost:32769/test (PostgreSQL 16.16)
+2026-12-14T11:13:12.215Z  INFO 10101 --- [divzero-api] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Schema history table "public"."flyway_schema_history" does not exist yet
+2026-12-14T11:13:12.221Z  INFO 10101 --- [divzero-api] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 7 migrations (execution time 00:00.036s)
+2026-12-14T11:13:12.245Z  INFO 10101 --- [divzero-api] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Creating Schema History table "public"."flyway_schema_history" ...
+2026-12-14T11:13:12.385Z  INFO 10101 --- [divzero-api] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": << Empty Schema >>
+2026-12-14T11:13:12.401Z  INFO 10101 --- [divzero-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "1 - init schema"
+2026-12-14T11:13:12.463Z  INFO 10101 --- [divzero-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "2 - submission lifecycle metadata"
+2026-12-14T11:13:12.483Z  INFO 10101 --- [divzero-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "3 - submission indexes"
+2026-12-14T11:13:12.499Z  INFO 10101 --- [divzero-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "4 - problem limits"
+2026-12-14T11:13:12.513Z  INFO 10101 --- [divzero-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "5 - test sample flag"
+2026-12-14T11:13:12.526Z  INFO 10101 --- [divzero-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "6 - submission result details"
+2026-12-14T11:13:12.540Z  INFO 10101 --- [divzero-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "7 - submission outbox"
+2026-12-14T11:13:12.562Z  INFO 10101 --- [divzero-api] [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 7 migrations to schema "public", now at version v7 (execution time 00:00.076s)
+2026-12-14T11:13:12.987Z  INFO 10101 --- [divzero-api] [           main] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+2026-12-14T11:13:13.091Z  INFO 10101 --- [divzero-api] [           main] org.hibernate.Version                    : HHH000412: Hibernate ORM core version 6.5.3.Final
+2026-12-14T11:13:13.153Z  INFO 10101 --- [divzero-api] [           main] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
+2026-12-14T11:13:13.370Z  INFO 10101 --- [divzero-api] [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-14T11:13:13.416Z  INFO 10101 --- [divzero-api] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-12-14T11:13:13.472Z  INFO 10101 --- [divzero-api] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@204881fd
+2026-12-14T11:13:13.475Z  INFO 10101 --- [divzero-api] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-12-14T11:13:15.550Z  INFO 10101 --- [divzero-api] [           main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-12-14T11:13:15.612Z  INFO 10101 --- [divzero-api] [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-12-14T11:13:16.547Z  INFO 10101 --- [divzero-api] [           main] o.s.d.j.r.query.QueryEnhancerFactory     : Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-12-14T11:13:19.679Z  INFO 10101 --- [divzero-api] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint beneath base path '/actuator'
+2026-12-14T11:13:21.667Z  INFO 10101 --- [divzero-api] [           main] c.d.o.SubmissionOutboxIntegrationTest    : Started SubmissionOutboxIntegrationTest in 15.88 seconds (process running for 22.471)
+2026-12-14T11:13:22.337Z  INFO 10101 --- [divzero-api] [           main] c.d.service.impl.SubmissionServiceImpl   : Submission queued submissionId=cmxn6cbz02yph94afjyx3z1zp2jkqbh1467 userId=cb01dce2-ff44-469a-bbe5-4675b58bc4ab problemId=cmxn6cbun398v0qxepbfs67nn1y4vb5sw8
+2026-12-14T11:13:22.517Z  WARN 10101 --- [divzero-api] [           main] c.divzero.outbox.SubmissionOutboxRelay   : Outbox publish failed submissionId=cmxn6cbz02yph94afjyx3z1zp2jkqbh1467 attempt=1/3 retryInMs=1000 error=KafkaPublishException: Failed to publish <- TimeoutException: no broker
+2026-12-14T11:13:22.545Z  WARN 10101 --- [divzero-api] [           main] c.divzero.outbox.SubmissionOutboxRelay   : Outbox publish failed submissionId=cmxn6cbz02yph94afjyx3z1zp2jkqbh1467 attempt=2/3 retryInMs=2000 error=KafkaPublishException: Failed to publish <- TimeoutException: no broker
+2026-12-14T11:13:22.555Z ERROR 10101 --- [divzero-api] [           main] c.divzero.outbox.SubmissionOutboxRelay   : Outbox publish abandoned submissionId=cmxn6cbz02yph94afjyx3z1zp2jkqbh1467 attempts=3; marking the submission INTERNAL_ERROR
+
+com.divzero.event.KafkaPublishException: Failed to publish
+	at com.divzero.outbox.SubmissionOutboxRelay.publishBatch(SubmissionOutboxRelay.java:226) ~[classes/:na]
+	at com.divzero.outbox.SubmissionOutboxRelay.lambda$publishPending$2(SubmissionOutboxRelay.java:213) ~[classes/:na]
+	at org.springframework.transaction.support.TransactionTemplate.execute(TransactionTemplate.java:140) ~[spring-tx-6.1.15.jar:6.1.15]
+	at com.divzero.outbox.SubmissionOutboxRelay.publishPending(SubmissionOutboxRelay.java:213) ~[classes/:na]
+	at com.divzero.outbox.SubmissionOutboxIntegrationTest.abandonsAfterMaxAttempts(SubmissionOutboxIntegrationTest.java:297) ~[test-classes/:na]
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method) ~[na:na]
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77) ~[na:na]
+	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43) ~[na:na]
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569) ~[na:na]
+	at org.junit.platform.commons.util.ReflectionUtils.invokeMethod(ReflectionUtils.java:728) ~[junit-platform-commons-1.10.5.jar:1.10.5]
+	at org.junit.jupiter.engine.execution.MethodInvocation.proceed(MethodInvocation.java:60) ~[junit-jupiter-engine-5.10.5.jar:5.10.5]
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain$ValidatingInvocation.proceed(InvocationInterceptorChain.java:131) ~[junit-jupiter-engine-5.10.5.jar:5.10.5]
+	at org.junit.jupiter.engine.extension.TimeoutExtension.intercept(TimeoutExtension.java:156) ~[junit-jupiter-engine-5.10.5.jar:5.10.5]
+	at org.junit.jupiter.engine.extension.TimeoutExtension.interceptTestableMethod(TimeoutExtension.java:147) ~[junit-jupiter-engine-5.10.5.jar:5.10.5]
+	at org.junit.jupiter.engine.extension.TimeoutExtension.interceptTestMethod(TimeoutExtension.java:86) ~[junit-jupiter-engine-5.10.5.jar:5.10.5]
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker$ReflectiveInterceptorCall.lambda$ofVoidMethod$0(InterceptingExecutableInvoker.java:103) ~[junit-jupiter-engine-5.10.5.jar:5.10.5]
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.lambda$invoke$0(InterceptingExecutableInvoker.java:93) ~[junit-jupiter-engine-5.10.5.jar:5.10.5]
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain$InterceptedInvocation.proceed(InvocationInterceptorChain.java:106) ~[junit-jupiter-engine-5.10.5.jar:5.10.5]
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.proceed(InvocationInterceptorChain.java:64) ~[junit-jupiter-engine-5.10.5.jar:5.10.5]
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.chainAndInvoke(InvocationInterceptorChain.java:45) ~[junit-jupiter-engine-5.10.5.jar:5.10.5]
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.invoke(InvocationInterceptorChain.java:37) ~[junit-jupiter-engine-5.10.5.jar:5.10.5]
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.invoke(InterceptingExecutableInvoker.java:92) ~[junit-jupiter-engine-5.10.5.jar:5.10.5]
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.invoke(InterceptingExecutableInvoker.java:86) ~[junit-jupiter-engine-5.10.5.jar:5.10.5]
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.lambda$invokeTestMethod$7(TestMethodTestDescriptor.java:218) ~[junit-jupiter-engine-5.10.5.jar:5.10.5]
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.invokeTestMethod(TestMethodTestDescriptor.java:214) ~[junit-jupiter-engine-5.10.5.jar:5.10.5]
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.execute(TestMethodTestDescriptor.java:139) ~[junit-jupiter-engine-5.10.5.jar:5.10.5]
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.execute(TestMethodTestDescriptor.java:69) ~[junit-jupiter-engine-5.10.5.jar:5.10.5]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$6(NodeTestTask.java:156) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:146) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:137) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$9(NodeTestTask.java:144) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:143) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:100) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511) ~[na:na]
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.invokeAll(SameThreadHierarchicalTestExecutorService.java:41) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$6(NodeTestTask.java:160) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:146) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:137) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$9(NodeTestTask.java:144) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:143) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:100) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511) ~[na:na]
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.invokeAll(SameThreadHierarchicalTestExecutorService.java:41) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$6(NodeTestTask.java:160) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:146) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:137) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$9(NodeTestTask.java:144) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:143) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:100) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.submit(SameThreadHierarchicalTestExecutorService.java:35) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.HierarchicalTestExecutor.execute(HierarchicalTestExecutor.java:57) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.HierarchicalTestEngine.execute(HierarchicalTestEngine.java:54) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:198) ~[junit-platform-launcher-1.10.5.jar:1.10.5]
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:169) ~[junit-platform-launcher-1.10.5.jar:1.10.5]
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:93) ~[junit-platform-launcher-1.10.5.jar:1.10.5]
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.lambda$execute$0(EngineExecutionOrchestrator.java:58) ~[junit-platform-launcher-1.10.5.jar:1.10.5]
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.withInterceptedStreams(EngineExecutionOrchestrator.java:141) ~[junit-platform-launcher-1.10.5.jar:1.10.5]
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:57) ~[junit-platform-launcher-1.10.5.jar:1.10.5]
+	at org.junit.platform.launcher.core.DefaultLauncher.execute(DefaultLauncher.java:103) ~[junit-platform-launcher-1.10.5.jar:1.10.5]
+	at org.junit.platform.launcher.core.DefaultLauncher.execute(DefaultLauncher.java:85) ~[junit-platform-launcher-1.10.5.jar:1.10.5]
+	at org.junit.platform.launcher.core.DelegatingLauncher.execute(DelegatingLauncher.java:47) ~[junit-platform-launcher-1.10.5.jar:1.10.5]
+	at org.apache.maven.surefire.junitplatform.LazyLauncher.execute(LazyLauncher.java:56) ~[surefire-junit-platform-3.2.5.jar:3.2.5]
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.execute(JUnitPlatformProvider.java:184) ~[surefire-junit-platform-3.2.5.jar:3.2.5]
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invokeAllTests(JUnitPlatformProvider.java:148) ~[surefire-junit-platform-3.2.5.jar:3.2.5]
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invoke(JUnitPlatformProvider.java:122) ~[surefire-junit-platform-3.2.5.jar:3.2.5]
+	at org.apache.maven.surefire.booter.ForkedBooter.runSuitesInProcess(ForkedBooter.java:385) ~[surefire-booter-3.2.5.jar:3.2.5]
+	at org.apache.maven.surefire.booter.ForkedBooter.execute(ForkedBooter.java:162) ~[surefire-booter-3.2.5.jar:3.2.5]
+	at org.apache.maven.surefire.booter.ForkedBooter.run(ForkedBooter.java:507) ~[surefire-booter-3.2.5.jar:3.2.5]
+	at org.apache.maven.surefire.booter.ForkedBooter.main(ForkedBooter.java:495) ~[surefire-booter-3.2.5.jar:3.2.5]
+Caused by: java.util.concurrent.TimeoutException: no broker
+	at com.divzero.outbox.SubmissionOutboxIntegrationTest.abandonsAfterMaxAttempts(SubmissionOutboxIntegrationTest.java:292) ~[test-classes/:na]
+	... 71 common frames omitted
+
+2026-12-14T11:13:22.564Z ERROR 10101 --- [divzero-api] [           main] c.d.service.impl.VerdictServiceImpl      : Internal judge error
+
+com.divzero.event.KafkaPublishException: Failed to publish
+	at com.divzero.outbox.SubmissionOutboxRelay.publishBatch(SubmissionOutboxRelay.java:226) ~[classes/:na]
+	at com.divzero.outbox.SubmissionOutboxRelay.lambda$publishPending$2(SubmissionOutboxRelay.java:213) ~[classes/:na]
+	at org.springframework.transaction.support.TransactionTemplate.execute(TransactionTemplate.java:140) ~[spring-tx-6.1.15.jar:6.1.15]
+	at com.divzero.outbox.SubmissionOutboxRelay.publishPending(SubmissionOutboxRelay.java:213) ~[classes/:na]
+	at com.divzero.outbox.SubmissionOutboxIntegrationTest.abandonsAfterMaxAttempts(SubmissionOutboxIntegrationTest.java:297) ~[test-classes/:na]
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method) ~[na:na]
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77) ~[na:na]
+	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43) ~[na:na]
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569) ~[na:na]
+	at org.junit.platform.commons.util.ReflectionUtils.invokeMethod(ReflectionUtils.java:728) ~[junit-platform-commons-1.10.5.jar:1.10.5]
+	at org.junit.jupiter.engine.execution.MethodInvocation.proceed(MethodInvocation.java:60) ~[junit-jupiter-engine-5.10.5.jar:5.10.5]
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain$ValidatingInvocation.proceed(InvocationInterceptorChain.java:131) ~[junit-jupiter-engine-5.10.5.jar:5.10.5]
+	at org.junit.jupiter.engine.extension.TimeoutExtension.intercept(TimeoutExtension.java:156) ~[junit-jupiter-engine-5.10.5.jar:5.10.5]
+	at org.junit.jupiter.engine.extension.TimeoutExtension.interceptTestableMethod(TimeoutExtension.java:147) ~[junit-jupiter-engine-5.10.5.jar:5.10.5]
+	at org.junit.jupiter.engine.extension.TimeoutExtension.interceptTestMethod(TimeoutExtension.java:86) ~[junit-jupiter-engine-5.10.5.jar:5.10.5]
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker$ReflectiveInterceptorCall.lambda$ofVoidMethod$0(InterceptingExecutableInvoker.java:103) ~[junit-jupiter-engine-5.10.5.jar:5.10.5]
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.lambda$invoke$0(InterceptingExecutableInvoker.java:93) ~[junit-jupiter-engine-5.10.5.jar:5.10.5]
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain$InterceptedInvocation.proceed(InvocationInterceptorChain.java:106) ~[junit-jupiter-engine-5.10.5.jar:5.10.5]
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.proceed(InvocationInterceptorChain.java:64) ~[junit-jupiter-engine-5.10.5.jar:5.10.5]
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.chainAndInvoke(InvocationInterceptorChain.java:45) ~[junit-jupiter-engine-5.10.5.jar:5.10.5]
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.invoke(InvocationInterceptorChain.java:37) ~[junit-jupiter-engine-5.10.5.jar:5.10.5]
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.invoke(InterceptingExecutableInvoker.java:92) ~[junit-jupiter-engine-5.10.5.jar:5.10.5]
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.invoke(InterceptingExecutableInvoker.java:86) ~[junit-jupiter-engine-5.10.5.jar:5.10.5]
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.lambda$invokeTestMethod$7(TestMethodTestDescriptor.java:218) ~[junit-jupiter-engine-5.10.5.jar:5.10.5]
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.invokeTestMethod(TestMethodTestDescriptor.java:214) ~[junit-jupiter-engine-5.10.5.jar:5.10.5]
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.execute(TestMethodTestDescriptor.java:139) ~[junit-jupiter-engine-5.10.5.jar:5.10.5]
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.execute(TestMethodTestDescriptor.java:69) ~[junit-jupiter-engine-5.10.5.jar:5.10.5]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$6(NodeTestTask.java:156) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:146) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:137) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$9(NodeTestTask.java:144) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:143) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:100) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511) ~[na:na]
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.invokeAll(SameThreadHierarchicalTestExecutorService.java:41) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$6(NodeTestTask.java:160) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:146) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:137) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$9(NodeTestTask.java:144) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:143) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:100) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511) ~[na:na]
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.invokeAll(SameThreadHierarchicalTestExecutorService.java:41) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$6(NodeTestTask.java:160) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:146) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:137) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$9(NodeTestTask.java:144) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:143) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:100) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.submit(SameThreadHierarchicalTestExecutorService.java:35) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.HierarchicalTestExecutor.execute(HierarchicalTestExecutor.java:57) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.HierarchicalTestEngine.execute(HierarchicalTestEngine.java:54) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:198) ~[junit-platform-launcher-1.10.5.jar:1.10.5]
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:169) ~[junit-platform-launcher-1.10.5.jar:1.10.5]
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:93) ~[junit-platform-launcher-1.10.5.jar:1.10.5]
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.lambda$execute$0(EngineExecutionOrchestrator.java:58) ~[junit-platform-launcher-1.10.5.jar:1.10.5]
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.withInterceptedStreams(EngineExecutionOrchestrator.java:141) ~[junit-platform-launcher-1.10.5.jar:1.10.5]
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:57) ~[junit-platform-launcher-1.10.5.jar:1.10.5]
+	at org.junit.platform.launcher.core.DefaultLauncher.execute(DefaultLauncher.java:103) ~[junit-platform-launcher-1.10.5.jar:1.10.5]
+	at org.junit.platform.launcher.core.DefaultLauncher.execute(DefaultLauncher.java:85) ~[junit-platform-launcher-1.10.5.jar:1.10.5]
+	at org.junit.platform.launcher.core.DelegatingLauncher.execute(DelegatingLauncher.java:47) ~[junit-platform-launcher-1.10.5.jar:1.10.5]
+	at org.apache.maven.surefire.junitplatform.LazyLauncher.execute(LazyLauncher.java:56) ~[surefire-junit-platform-3.2.5.jar:3.2.5]
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.execute(JUnitPlatformProvider.java:184) ~[surefire-junit-platform-3.2.5.jar:3.2.5]
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invokeAllTests(JUnitPlatformProvider.java:148) ~[surefire-junit-platform-3.2.5.jar:3.2.5]
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invoke(JUnitPlatformProvider.java:122) ~[surefire-junit-platform-3.2.5.jar:3.2.5]
+	at org.apache.maven.surefire.booter.ForkedBooter.runSuitesInProcess(ForkedBooter.java:385) ~[surefire-booter-3.2.5.jar:3.2.5]
+	at org.apache.maven.surefire.booter.ForkedBooter.execute(ForkedBooter.java:162) ~[surefire-booter-3.2.5.jar:3.2.5]
+	at org.apache.maven.surefire.booter.ForkedBooter.run(ForkedBooter.java:507) ~[surefire-booter-3.2.5.jar:3.2.5]
+	at org.apache.maven.surefire.booter.ForkedBooter.main(ForkedBooter.java:495) ~[surefire-booter-3.2.5.jar:3.2.5]
+Caused by: java.util.concurrent.TimeoutException: no broker
+	at com.divzero.outbox.SubmissionOutboxIntegrationTest.abandonsAfterMaxAttempts(SubmissionOutboxIntegrationTest.java:292) ~[test-classes/:na]
+	... 71 common frames omitted
+
+2026-12-14T11:13:22.586Z  INFO 10101 --- [divzero-api] [           main] c.d.service.impl.SubmissionServiceImpl   : Submission completed submissionId=cmxn6cbz02yph94afjyx3z1zp2jkqbh1467 status=INTERNAL_ERROR compileTimeMs=0 executionTimeMs=0
+2026-12-14T11:13:22.620Z  INFO 10101 --- [divzero-api] [           main] c.d.service.impl.SubmissionServiceImpl   : Skipping already terminal submission submissionId=cmxn6cbz02yph94afjyx3z1zp2jkqbh1467 status=INTERNAL_ERROR
+]]></system-out>
+    <system-err><![CDATA[Dec 14, 2026 11:13:00 AM org.junit.platform.launcher.core.LauncherConfigurationParameters loadClasspathResource
+WARNING: Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+Dec 14, 2026 11:13:00 AM org.junit.platform.launcher.core.LauncherConfigurationParameters loadClasspathResource
+WARNING: Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+Dec 14, 2026 11:13:00 AM org.junit.platform.launcher.core.LauncherConfigurationParameters loadClasspathResource
+WARNING: Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+Dec 14, 2026 11:13:00 AM org.junit.platform.launcher.core.LauncherConfigurationParameters loadClasspathResource
+WARNING: Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+Dec 14, 2026 11:13:00 AM org.junit.platform.launcher.core.LauncherConfigurationParameters loadClasspathResource
+WARNING: Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+Dec 14, 2026 11:13:00 AM org.junit.platform.launcher.core.LauncherConfigurationParameters loadClasspathResource
+WARNING: Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+Dec 14, 2026 11:13:00 AM org.junit.platform.launcher.core.LauncherConfigurationParameters loadClasspathResource
+WARNING: Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+Dec 14, 2026 11:13:00 AM org.junit.platform.launcher.core.LauncherConfigurationParameters loadClasspathResource
+WARNING: Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+Dec 14, 2026 11:13:00 AM org.junit.platform.launcher.core.LauncherConfigurationParameters loadClasspathResource
+WARNING: Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+Dec 14, 2026 11:13:00 AM org.junit.platform.launcher.core.LauncherConfigurationParameters loadClasspathResource
+WARNING: Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+Dec 14, 2026 11:13:00 AM org.junit.platform.launcher.core.LauncherConfigurationParameters loadClasspathResource
+WARNING: Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+Dec 14, 2026 11:13:00 AM org.junit.platform.launcher.core.LauncherConfigurationParameters loadClasspathResource
+WARNING: Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+Dec 14, 2026 11:13:00 AM org.junit.platform.launcher.core.LauncherConfigurationParameters loadClasspathResource
+WARNING: Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+Dec 14, 2026 11:13:00 AM org.junit.platform.launcher.core.LauncherConfigurationParameters loadClasspathResource
+WARNING: Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+Dec 14, 2026 11:13:00 AM org.junit.platform.launcher.core.LauncherConfigurationParameters loadClasspathResource
+WARNING: Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+Dec 14, 2026 11:13:00 AM org.junit.platform.launcher.core.LauncherConfigurationParameters loadClasspathResource
+WARNING: Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+Dec 14, 2026 11:13:00 AM org.junit.platform.launcher.core.LauncherConfigurationParameters loadClasspathResource
+WARNING: Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+Dec 14, 2026 11:13:00 AM org.junit.platform.launcher.core.LauncherConfigurationParameters loadClasspathResource
+WARNING: Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+Dec 14, 2026 11:13:00 AM org.junit.platform.launcher.core.LauncherConfigurationParameters loadClasspathResource
+WARNING: Discovered 2 'junit-platform.properties' configuration files in the classpath; only the first will be used.
+]]></system-err>
+  </testcase>
+  <testcase name="outboxFailureRollsBackTheSubmission" classname="com.divzero.outbox.SubmissionOutboxIntegrationTest" time="0.071">
+    <system-out><![CDATA[2026-12-14T11:13:22.690Z  INFO 10101 --- [divzero-api] [           main] c.d.service.impl.SubmissionServiceImpl   : Submission queued submissionId=cmxn6cc8wv91ue3r1zept39h8ps2nbqi52 userId=9c609619-3f87-462e-afaf-af8e30b0b125 problemId=cmxn6cc8f2p22zc2tdvu222z78svhljmuqj
+]]></system-out>
+  </testcase>
+  <testcase name="concurrentRelaysNeverDoubleSend" classname="com.divzero.outbox.SubmissionOutboxIntegrationTest" time="0.953">
+    <system-out><![CDATA[2026-12-14T11:13:22.752Z  INFO 10101 --- [divzero-api] [           main] c.d.service.impl.SubmissionServiceImpl   : Submission queued submissionId=cmxn6ccamblx6xtoj6e9p13hjycgkhl5h4 userId=e3fa6ecb-7c9e-4042-b849-819e1de5988f problemId=cmxn6cca93fi5lcot0ehyx2j2mn79ehpi7b
+2026-12-14T11:13:22.766Z  INFO 10101 --- [divzero-api] [           main] c.d.service.impl.SubmissionServiceImpl   : Submission queued submissionId=cmxn6ccazuwtesytf71z2kx5ofswkvkte userId=e3fa6ecb-7c9e-4042-b849-819e1de5988f problemId=cmxn6cca93fi5lcot0ehyx2j2mn79ehpi7b
+2026-12-14T11:13:22.781Z  INFO 10101 --- [divzero-api] [           main] c.d.service.impl.SubmissionServiceImpl   : Submission queued submissionId=cmxn6ccbf33odyldn97mjx1lweylpxlztoa userId=e3fa6ecb-7c9e-4042-b849-819e1de5988f problemId=cmxn6cca93fi5lcot0ehyx2j2mn79ehpi7b
+2026-12-14T11:13:22.795Z  INFO 10101 --- [divzero-api] [           main] c.d.service.impl.SubmissionServiceImpl   : Submission queued submissionId=cmxn6ccbt2u6aghk6tdiis1o4y5bt1qm5w6 userId=e3fa6ecb-7c9e-4042-b849-819e1de5988f problemId=cmxn6cca93fi5lcot0ehyx2j2mn79ehpi7b
+2026-12-14T11:13:22.808Z  INFO 10101 --- [divzero-api] [           main] c.d.service.impl.SubmissionServiceImpl   : Submission queued submissionId=cmxn6ccc79zczirfpnrw22nvc52r2s9t6m userId=e3fa6ecb-7c9e-4042-b849-819e1de5988f problemId=cmxn6cca93fi5lcot0ehyx2j2mn79ehpi7b
+2026-12-14T11:13:22.822Z  INFO 10101 --- [divzero-api] [           main] c.d.service.impl.SubmissionServiceImpl   : Submission queued submissionId=cmxn6ccck2koexe5e0o1l51x4g5g07feo2y userId=e3fa6ecb-7c9e-4042-b849-819e1de5988f problemId=cmxn6cca93fi5lcot0ehyx2j2mn79ehpi7b
+2026-12-14T11:13:22.835Z  INFO 10101 --- [divzero-api] [           main] c.d.service.impl.SubmissionServiceImpl   : Submission queued submissionId=cmxn6cccx3jwufjjt4byusxq8ijifjp4m3 userId=e3fa6ecb-7c9e-4042-b849-819e1de5988f problemId=cmxn6cca93fi5lcot0ehyx2j2mn79ehpi7b
+2026-12-14T11:13:22.849Z  INFO 10101 --- [divzero-api] [           main] c.d.service.impl.SubmissionServiceImpl   : Submission queued submissionId=cmxn6ccdc3d31pyzg616363lnj0c29jbxlk userId=e3fa6ecb-7c9e-4042-b849-819e1de5988f problemId=cmxn6cca93fi5lcot0ehyx2j2mn79ehpi7b
+2026-12-14T11:13:22.862Z  INFO 10101 --- [divzero-api] [           main] c.d.service.impl.SubmissionServiceImpl   : Submission queued submissionId=cmxn6ccdo15uqihf46rabzgxyae2lfu27v userId=e3fa6ecb-7c9e-4042-b849-819e1de5988f problemId=cmxn6cca93fi5lcot0ehyx2j2mn79ehpi7b
+2026-12-14T11:13:22.874Z  INFO 10101 --- [divzero-api] [           main] c.d.service.impl.SubmissionServiceImpl   : Submission queued submissionId=cmxn6cce03s34y26o298a03vx7rflvsf6hn userId=e3fa6ecb-7c9e-4042-b849-819e1de5988f problemId=cmxn6cca93fi5lcot0ehyx2j2mn79ehpi7b
+2026-12-14T11:13:22.887Z  INFO 10101 --- [divzero-api] [           main] c.d.service.impl.SubmissionServiceImpl   : Submission queued submissionId=cmxn6cced25sjcmeth97o53q1t72njhizjl userId=e3fa6ecb-7c9e-4042-b849-819e1de5988f problemId=cmxn6cca93fi5lcot0ehyx2j2mn79ehpi7b
+2026-12-14T11:13:22.901Z  INFO 10101 --- [divzero-api] [           main] c.d.service.impl.SubmissionServiceImpl   : Submission queued submissionId=cmxn6ccer1v4j0ee3cl6lt37g5g273b2eiu userId=e3fa6ecb-7c9e-4042-b849-819e1de5988f problemId=cmxn6cca93fi5lcot0ehyx2j2mn79ehpi7b
+2026-12-14T11:13:22.915Z  INFO 10101 --- [divzero-api] [           main] c.d.service.impl.SubmissionServiceImpl   : Submission queued submissionId=cmxn6ccf63eaikkewbikwr31arf4akol2u6 userId=e3fa6ecb-7c9e-4042-b849-819e1de5988f problemId=cmxn6cca93fi5lcot0ehyx2j2mn79ehpi7b
+2026-12-14T11:13:22.929Z  INFO 10101 --- [divzero-api] [           main] c.d.service.impl.SubmissionServiceImpl   : Submission queued submissionId=cmxn6ccfj2o4ik9d9r9er674ht5ycxiupg userId=e3fa6ecb-7c9e-4042-b849-819e1de5988f problemId=cmxn6cca93fi5lcot0ehyx2j2mn79ehpi7b
+2026-12-14T11:13:22.941Z  INFO 10101 --- [divzero-api] [           main] c.d.service.impl.SubmissionServiceImpl   : Submission queued submissionId=cmxn6ccfv38s55qm9nw1h337kjxkuy2hsl8 userId=e3fa6ecb-7c9e-4042-b849-819e1de5988f problemId=cmxn6cca93fi5lcot0ehyx2j2mn79ehpi7b
+2026-12-14T11:13:22.953Z  INFO 10101 --- [divzero-api] [           main] c.d.service.impl.SubmissionServiceImpl   : Submission queued submissionId=cmxn6ccg82hketl79l2j5r1d1q04q0nicbs userId=e3fa6ecb-7c9e-4042-b849-819e1de5988f problemId=cmxn6cca93fi5lcot0ehyx2j2mn79ehpi7b
+2026-12-14T11:13:22.964Z  INFO 10101 --- [divzero-api] [           main] c.d.service.impl.SubmissionServiceImpl   : Submission queued submissionId=cmxn6ccgikl388r6k7us13psrshn9gjt5c userId=e3fa6ecb-7c9e-4042-b849-819e1de5988f problemId=cmxn6cca93fi5lcot0ehyx2j2mn79ehpi7b
+2026-12-14T11:13:22.974Z  INFO 10101 --- [divzero-api] [           main] c.d.service.impl.SubmissionServiceImpl   : Submission queued submissionId=cmxn6ccgt29ow5e3nxd9js1cg8ozrjziq8o userId=e3fa6ecb-7c9e-4042-b849-819e1de5988f problemId=cmxn6cca93fi5lcot0ehyx2j2mn79ehpi7b
+2026-12-14T11:13:22.985Z  INFO 10101 --- [divzero-api] [           main] c.d.service.impl.SubmissionServiceImpl   : Submission queued submissionId=cmxn6cch41wffblfzpt7jqgtl606qi1g2 userId=e3fa6ecb-7c9e-4042-b849-819e1de5988f problemId=cmxn6cca93fi5lcot0ehyx2j2mn79ehpi7b
+2026-12-14T11:13:22.996Z  INFO 10101 --- [divzero-api] [           main] c.d.service.impl.SubmissionServiceImpl   : Submission queued submissionId=cmxn6cchf2aix3kiqoy6seua5tk15hu8u9 userId=e3fa6ecb-7c9e-4042-b849-819e1de5988f problemId=cmxn6cca93fi5lcot0ehyx2j2mn79ehpi7b
+2026-12-14T11:13:23.008Z  INFO 10101 --- [divzero-api] [           main] c.d.service.impl.SubmissionServiceImpl   : Submission queued submissionId=cmxn6cchqjvmoq7apis4cjht2x48ugqwl userId=e3fa6ecb-7c9e-4042-b849-819e1de5988f problemId=cmxn6cca93fi5lcot0ehyx2j2mn79ehpi7b
+2026-12-14T11:13:23.019Z  INFO 10101 --- [divzero-api] [           main] c.d.service.impl.SubmissionServiceImpl   : Submission queued submissionId=cmxn6cci2e5po4fyzzfir3mmgocgmt0cte userId=e3fa6ecb-7c9e-4042-b849-819e1de5988f problemId=cmxn6cca93fi5lcot0ehyx2j2mn79ehpi7b
+2026-12-14T11:13:23.031Z  INFO 10101 --- [divzero-api] [           main] c.d.service.impl.SubmissionServiceImpl   : Submission queued submissionId=cmxn6ccidcnlc8a247hvnnx8m8vfys5o2 userId=e3fa6ecb-7c9e-4042-b849-819e1de5988f problemId=cmxn6cca93fi5lcot0ehyx2j2mn79ehpi7b
+2026-12-14T11:13:23.041Z  INFO 10101 --- [divzero-api] [           main] c.d.service.impl.SubmissionServiceImpl   : Submission queued submissionId=cmxn6ccio3o1vjhrpv6xk1ju9ztyxto97s userId=e3fa6ecb-7c9e-4042-b849-819e1de5988f problemId=cmxn6cca93fi5lcot0ehyx2j2mn79ehpi7b
+2026-12-14T11:13:23.052Z  INFO 10101 --- [divzero-api] [           main] c.d.service.impl.SubmissionServiceImpl   : Submission queued submissionId=cmxn6cciz16mvcdogyafws139qfgsho9ctd userId=e3fa6ecb-7c9e-4042-b849-819e1de5988f problemId=cmxn6cca93fi5lcot0ehyx2j2mn79ehpi7b
+2026-12-14T11:13:23.062Z  INFO 10101 --- [divzero-api] [           main] c.d.service.impl.SubmissionServiceImpl   : Submission queued submissionId=cmxn6ccj91eizn21xmtk9lr9bqd8cgj9jr userId=e3fa6ecb-7c9e-4042-b849-819e1de5988f problemId=cmxn6cca93fi5lcot0ehyx2j2mn79ehpi7b
+2026-12-14T11:13:23.074Z  INFO 10101 --- [divzero-api] [           main] c.d.service.impl.SubmissionServiceImpl   : Submission queued submissionId=cmxn6ccjk1cb6950aiqt8s37gpedg8w7yi1 userId=e3fa6ecb-7c9e-4042-b849-819e1de5988f problemId=cmxn6cca93fi5lcot0ehyx2j2mn79ehpi7b
+2026-12-14T11:13:23.085Z  INFO 10101 --- [divzero-api] [           main] c.d.service.impl.SubmissionServiceImpl   : Submission queued submissionId=cmxn6ccjvbumjkclm9tn3935atifroovt userId=e3fa6ecb-7c9e-4042-b849-819e1de5988f problemId=cmxn6cca93fi5lcot0ehyx2j2mn79ehpi7b
+2026-12-14T11:13:23.096Z  INFO 10101 --- [divzero-api] [           main] c.d.service.impl.SubmissionServiceImpl   : Submission queued submissionId=cmxn6cck71oit8s5k4rms36tu69ug5il4i userId=e3fa6ecb-7c9e-4042-b849-819e1de5988f problemId=cmxn6cca93fi5lcot0ehyx2j2mn79ehpi7b
+2026-12-14T11:13:23.108Z  INFO 10101 --- [divzero-api] [           main] c.d.service.impl.SubmissionServiceImpl   : Submission queued submissionId=cmxn6cckj1kfj7x11wgirs2wpvbbdm499qm userId=e3fa6ecb-7c9e-4042-b849-819e1de5988f problemId=cmxn6cca93fi5lcot0ehyx2j2mn79ehpi7b
+2026-12-14T11:13:23.119Z  INFO 10101 --- [divzero-api] [           main] c.d.service.impl.SubmissionServiceImpl   : Submission queued submissionId=cmxn6ccku2ovbbgy5jnrty2ihuxt1tg31jn userId=e3fa6ecb-7c9e-4042-b849-819e1de5988f problemId=cmxn6cca93fi5lcot0ehyx2j2mn79ehpi7b
+2026-12-14T11:13:23.131Z  INFO 10101 --- [divzero-api] [           main] c.d.service.impl.SubmissionServiceImpl   : Submission queued submissionId=cmxn6ccl5uyrwt050mu1x34wsceri373ys userId=e3fa6ecb-7c9e-4042-b849-819e1de5988f problemId=cmxn6cca93fi5lcot0ehyx2j2mn79ehpi7b
+2026-12-14T11:13:23.144Z  INFO 10101 --- [divzero-api] [           main] c.d.service.impl.SubmissionServiceImpl   : Submission queued submissionId=cmxn6cclidqn81egaf9x027o7clgxbg3zr userId=e3fa6ecb-7c9e-4042-b849-819e1de5988f problemId=cmxn6cca93fi5lcot0ehyx2j2mn79ehpi7b
+2026-12-14T11:13:23.154Z  INFO 10101 --- [divzero-api] [           main] c.d.service.impl.SubmissionServiceImpl   : Submission queued submissionId=cmxn6cclt3pnkhsl74ox322bz9kkerlfnxw userId=e3fa6ecb-7c9e-4042-b849-819e1de5988f problemId=cmxn6cca93fi5lcot0ehyx2j2mn79ehpi7b
+2026-12-14T11:13:23.164Z  INFO 10101 --- [divzero-api] [           main] c.d.service.impl.SubmissionServiceImpl   : Submission queued submissionId=cmxn6ccm3miw4rbiaou3631f5k05jn79p9 userId=e3fa6ecb-7c9e-4042-b849-819e1de5988f problemId=cmxn6cca93fi5lcot0ehyx2j2mn79ehpi7b
+2026-12-14T11:13:23.175Z  INFO 10101 --- [divzero-api] [           main] c.d.service.impl.SubmissionServiceImpl   : Submission queued submissionId=cmxn6ccmd14w2cs9ano84pg9olcl0hlshb userId=e3fa6ecb-7c9e-4042-b849-819e1de5988f problemId=cmxn6cca93fi5lcot0ehyx2j2mn79ehpi7b
+2026-12-14T11:13:23.185Z  INFO 10101 --- [divzero-api] [           main] c.d.service.impl.SubmissionServiceImpl   : Submission queued submissionId=cmxn6ccmn3abt8dteyrs0h89t5jmdod60q userId=e3fa6ecb-7c9e-4042-b849-819e1de5988f problemId=cmxn6cca93fi5lcot0ehyx2j2mn79ehpi7b
+2026-12-14T11:13:23.196Z  INFO 10101 --- [divzero-api] [           main] c.d.service.impl.SubmissionServiceImpl   : Submission queued submissionId=cmxn6ccmzwrl89e8uwi2l2u2ubvl92094t userId=e3fa6ecb-7c9e-4042-b849-819e1de5988f problemId=cmxn6cca93fi5lcot0ehyx2j2mn79ehpi7b
+2026-12-14T11:13:23.205Z  INFO 10101 --- [divzero-api] [           main] c.d.service.impl.SubmissionServiceImpl   : Submission queued submissionId=cmxn6ccn818c9f9b7z9p3k2uv92s6dx65p userId=e3fa6ecb-7c9e-4042-b849-819e1de5988f problemId=cmxn6cca93fi5lcot0ehyx2j2mn79ehpi7b
+2026-12-14T11:13:23.214Z  INFO 10101 --- [divzero-api] [           main] c.d.service.impl.SubmissionServiceImpl   : Submission queued submissionId=cmxn6ccnhc828697mn9k31dhqwnadaf27b userId=e3fa6ecb-7c9e-4042-b849-819e1de5988f problemId=cmxn6cca93fi5lcot0ehyx2j2mn79ehpi7b
+2026-12-14T11:13:23.223Z  INFO 10101 --- [divzero-api] [           main] c.d.service.impl.SubmissionServiceImpl   : Submission queued submissionId=cmxn6ccnq18xlg7d1qo9ub3r8g7exad4k userId=e3fa6ecb-7c9e-4042-b849-819e1de5988f problemId=cmxn6cca93fi5lcot0ehyx2j2mn79ehpi7b
+2026-12-14T11:13:23.231Z  INFO 10101 --- [divzero-api] [           main] c.d.service.impl.SubmissionServiceImpl   : Submission queued submissionId=cmxn6ccnytvepukid0rs8igsas0t9r3by userId=e3fa6ecb-7c9e-4042-b849-819e1de5988f problemId=cmxn6cca93fi5lcot0ehyx2j2mn79ehpi7b
+2026-12-14T11:13:23.241Z  INFO 10101 --- [divzero-api] [           main] c.d.service.impl.SubmissionServiceImpl   : Submission queued submissionId=cmxn6cco735a99lg6j1efd1pgicqbvbk2ch userId=e3fa6ecb-7c9e-4042-b849-819e1de5988f problemId=cmxn6cca93fi5lcot0ehyx2j2mn79ehpi7b
+2026-12-14T11:13:23.249Z  INFO 10101 --- [divzero-api] [           main] c.d.service.impl.SubmissionServiceImpl   : Submission queued submissionId=cmxn6ccog15irtzucgho6y1cvxnhchwqigo userId=e3fa6ecb-7c9e-4042-b849-819e1de5988f problemId=cmxn6cca93fi5lcot0ehyx2j2mn79ehpi7b
+2026-12-14T11:13:23.258Z  INFO 10101 --- [divzero-api] [           main] c.d.service.impl.SubmissionServiceImpl   : Submission queued submissionId=cmxn6ccop9r5snl1zyyay3rk0b6plj455g userId=e3fa6ecb-7c9e-4042-b849-819e1de5988f problemId=cmxn6cca93fi5lcot0ehyx2j2mn79ehpi7b
+2026-12-14T11:13:23.266Z  INFO 10101 --- [divzero-api] [           main] c.d.service.impl.SubmissionServiceImpl   : Submission queued submissionId=cmxn6ccox33g4rqmk6mo703ltxy8dmn2v4h userId=e3fa6ecb-7c9e-4042-b849-819e1de5988f problemId=cmxn6cca93fi5lcot0ehyx2j2mn79ehpi7b
+2026-12-14T11:13:23.276Z  INFO 10101 --- [divzero-api] [           main] c.d.service.impl.SubmissionServiceImpl   : Submission queued submissionId=cmxn6ccp63ld5n4hjheqhq2juiea5mbvlhs userId=e3fa6ecb-7c9e-4042-b849-819e1de5988f problemId=cmxn6cca93fi5lcot0ehyx2j2mn79ehpi7b
+2026-12-14T11:13:23.284Z  INFO 10101 --- [divzero-api] [           main] c.d.service.impl.SubmissionServiceImpl   : Submission queued submissionId=cmxn6ccpf2luob3g8tvj3fxl6x1cc4qudw userId=e3fa6ecb-7c9e-4042-b849-819e1de5988f problemId=cmxn6cca93fi5lcot0ehyx2j2mn79ehpi7b
+2026-12-14T11:13:23.294Z  INFO 10101 --- [divzero-api] [           main] c.d.service.impl.SubmissionServiceImpl   : Submission queued submissionId=cmxn6ccpo3jed7wr6keuuv3s36rwvvnrq1w userId=e3fa6ecb-7c9e-4042-b849-819e1de5988f problemId=cmxn6cca93fi5lcot0ehyx2j2mn79ehpi7b
+2026-12-14T11:13:23.302Z  INFO 10101 --- [divzero-api] [           main] c.d.service.impl.SubmissionServiceImpl   : Submission queued submissionId=cmxn6ccpx3nwcvkrsyz87g3vdz5u7kawmt9 userId=e3fa6ecb-7c9e-4042-b849-819e1de5988f problemId=cmxn6cca93fi5lcot0ehyx2j2mn79ehpi7b
+2026-12-14T11:13:23.312Z  INFO 10101 --- [divzero-api] [           main] c.d.service.impl.SubmissionServiceImpl   : Submission queued submissionId=cmxn6ccq7z2udiavx7nn83nnkoy2ryboni userId=e3fa6ecb-7c9e-4042-b849-819e1de5988f problemId=cmxn6cca93fi5lcot0ehyx2j2mn79ehpi7b
+2026-12-14T11:13:23.322Z  INFO 10101 --- [divzero-api] [           main] c.d.service.impl.SubmissionServiceImpl   : Submission queued submissionId=cmxn6ccqh2jsvgaim6ennj1gmdpiv8cyb6u userId=e3fa6ecb-7c9e-4042-b849-819e1de5988f problemId=cmxn6cca93fi5lcot0ehyx2j2mn79ehpi7b
+2026-12-14T11:13:23.331Z  INFO 10101 --- [divzero-api] [           main] c.d.service.impl.SubmissionServiceImpl   : Submission queued submissionId=cmxn6ccqq34i6y99vgi82a32a913urhz52z userId=e3fa6ecb-7c9e-4042-b849-819e1de5988f problemId=cmxn6cca93fi5lcot0ehyx2j2mn79ehpi7b
+2026-12-14T11:13:23.340Z  INFO 10101 --- [divzero-api] [           main] c.d.service.impl.SubmissionServiceImpl   : Submission queued submissionId=cmxn6ccqz2f67bzh9v44aq14d4z6esdnjhr userId=e3fa6ecb-7c9e-4042-b849-819e1de5988f problemId=cmxn6cca93fi5lcot0ehyx2j2mn79ehpi7b
+2026-12-14T11:13:23.348Z  INFO 10101 --- [divzero-api] [           main] c.d.service.impl.SubmissionServiceImpl   : Submission queued submissionId=cmxn6ccr73rmzduqi9as4335pz5sito9wuj userId=e3fa6ecb-7c9e-4042-b849-819e1de5988f problemId=cmxn6cca93fi5lcot0ehyx2j2mn79ehpi7b
+2026-12-14T11:13:23.357Z  INFO 10101 --- [divzero-api] [           main] c.d.service.impl.SubmissionServiceImpl   : Submission queued submissionId=cmxn6ccrg3uu2uthpvdkey1xqh0o8do6t0a userId=e3fa6ecb-7c9e-4042-b849-819e1de5988f problemId=cmxn6cca93fi5lcot0ehyx2j2mn79ehpi7b
+2026-12-14T11:13:23.365Z  INFO 10101 --- [divzero-api] [           main] c.d.service.impl.SubmissionServiceImpl   : Submission queued submissionId=cmxn6ccro2yp105wtw35xu3d63bq0sqed53 userId=e3fa6ecb-7c9e-4042-b849-819e1de5988f problemId=cmxn6cca93fi5lcot0ehyx2j2mn79ehpi7b
+2026-12-14T11:13:23.375Z  INFO 10101 --- [divzero-api] [           main] c.d.service.impl.SubmissionServiceImpl   : Submission queued submissionId=cmxn6ccry3r7bu7yp31bt81r1cqeop3xn07 userId=e3fa6ecb-7c9e-4042-b849-819e1de5988f problemId=cmxn6cca93fi5lcot0ehyx2j2mn79ehpi7b
+2026-12-14T11:13:23.385Z  INFO 10101 --- [divzero-api] [           main] c.d.service.impl.SubmissionServiceImpl   : Submission queued submissionId=cmxn6ccs7d69fwpev3cai2x1gnvr2sd0tg userId=e3fa6ecb-7c9e-4042-b849-819e1de5988f problemId=cmxn6cca93fi5lcot0ehyx2j2mn79ehpi7b
+2026-12-14T11:13:23.393Z  INFO 10101 --- [divzero-api] [           main] c.d.service.impl.SubmissionServiceImpl   : Submission queued submissionId=cmxn6ccsg1r1gfnjxoo5grdvq97u7y9q1x userId=e3fa6ecb-7c9e-4042-b849-819e1de5988f problemId=cmxn6cca93fi5lcot0ehyx2j2mn79ehpi7b
+]]></system-out>
+  </testcase>
+  <testcase name="crashedRelayReleasesItsClaim" classname="com.divzero.outbox.SubmissionOutboxIntegrationTest" time="0.115">
+    <system-out><![CDATA[2026-12-14T11:13:23.765Z  INFO 10101 --- [divzero-api] [           main] c.d.service.impl.SubmissionServiceImpl   : Submission queued submissionId=cmxn6cd2s1n6xjihk5vecp2xlaqm8pwt8k0 userId=0200d9ab-4dd2-43ec-8385-16bb283de645 problemId=cmxn6cd2i42br8e6yjkvb15vgglhumv23t
+]]></system-out>
+  </testcase>
+  <testcase name="enqueueRequiresATransaction" classname="com.divzero.outbox.SubmissionOutboxIntegrationTest" time="0.018"/>
+  <testcase name="abandonDoesNotOverwriteAVerdict" classname="com.divzero.outbox.SubmissionOutboxIntegrationTest" time="0.605">
+    <system-out><![CDATA[2026-12-14T11:13:23.843Z  INFO 10101 --- [divzero-api] [           main] c.d.service.impl.SubmissionServiceImpl   : Submission queued submissionId=cmxn6cd4x3npiccom204jf2uy8dfgqv5wm2 userId=66fc5482-fd53-4077-b9f7-348861e844c0 problemId=cmxn6cd4l1oipbepru87gm1qb5ui5xgejt6
+2026-12-14T11:13:23.849Z  INFO 10101 --- [divzero-api] [           main] c.d.service.impl.SubmissionServiceImpl   : Submission running submissionId=cmxn6cd4x3npiccom204jf2uy8dfgqv5wm2
+2026-12-14T11:13:23.858Z  INFO 10101 --- [divzero-api] [           main] c.d.service.impl.SubmissionServiceImpl   : Submission completed submissionId=cmxn6cd4x3npiccom204jf2uy8dfgqv5wm2 status=ACCEPTED compileTimeMs=1 executionTimeMs=2
+2026-12-14T11:13:24.397Z  WARN 10101 --- [divzero-api] [           main] c.d.s.impl.CacheInvalidationServiceImpl  : Failed to evict cache=leaderboard all entries
+
+org.springframework.data.redis.RedisConnectionFailureException: Unable to connect to Redis
+	at org.springframework.data.redis.connection.lettuce.LettuceConnectionFactory$ExceptionTranslatingConnectionProvider.translateException(LettuceConnectionFactory.java:1849) ~[spring-data-redis-3.3.6.jar:3.3.6]
+	at org.springframework.data.redis.connection.lettuce.LettuceConnectionFactory$ExceptionTranslatingConnectionProvider.getConnection(LettuceConnectionFactory.java:1780) ~[spring-data-redis-3.3.6.jar:3.3.6]
+	at org.springframework.data.redis.connection.lettuce.LettuceConnectionFactory$SharedConnection.getNativeConnection(LettuceConnectionFactory.java:1582) ~[spring-data-redis-3.3.6.jar:3.3.6]
+	at org.springframework.data.redis.connection.lettuce.LettuceConnectionFactory$SharedConnection.lambda$getConnection$0(LettuceConnectionFactory.java:1562) ~[spring-data-redis-3.3.6.jar:3.3.6]
+	at org.springframework.data.redis.connection.lettuce.LettuceConnectionFactory.doInLock(LettuceConnectionFactory.java:1523) ~[spring-data-redis-3.3.6.jar:3.3.6]
+	at org.springframework.data.redis.connection.lettuce.LettuceConnectionFactory$SharedConnection.getConnection(LettuceConnectionFactory.java:1559) ~[spring-data-redis-3.3.6.jar:3.3.6]
+	at org.springframework.data.redis.connection.lettuce.LettuceConnectionFactory.getSharedConnection(LettuceConnectionFactory.java:1245) ~[spring-data-redis-3.3.6.jar:3.3.6]
+	at org.springframework.data.redis.connection.lettuce.LettuceConnectionFactory.getConnection(LettuceConnectionFactory.java:1051) ~[spring-data-redis-3.3.6.jar:3.3.6]
+	at org.springframework.data.redis.cache.DefaultRedisCacheWriter.execute(DefaultRedisCacheWriter.java:355) ~[spring-data-redis-3.3.6.jar:3.3.6]
+	at org.springframework.data.redis.cache.DefaultRedisCacheWriter.clean(DefaultRedisCacheWriter.java:271) ~[spring-data-redis-3.3.6.jar:3.3.6]
+	at org.springframework.data.redis.cache.RedisCache.clear(RedisCache.java:263) ~[spring-data-redis-3.3.6.jar:3.3.6]
+	at org.springframework.data.redis.cache.RedisCache.clear(RedisCache.java:251) ~[spring-data-redis-3.3.6.jar:3.3.6]
+	at com.divzero.service.impl.CacheInvalidationServiceImpl.lambda$afterCommit$1(CacheInvalidationServiceImpl.java:67) ~[classes/:na]
+	at com.divzero.service.impl.CacheInvalidationServiceImpl$1.afterCommit(CacheInvalidationServiceImpl.java:78) ~[classes/:na]
+	at org.springframework.transaction.support.TransactionSynchronizationUtils.invokeAfterCommit(TransactionSynchronizationUtils.java:135) ~[spring-tx-6.1.15.jar:6.1.15]
+	at org.springframework.transaction.support.TransactionSynchronizationUtils.triggerAfterCommit(TransactionSynchronizationUtils.java:123) ~[spring-tx-6.1.15.jar:6.1.15]
+	at org.springframework.transaction.support.AbstractPlatformTransactionManager.triggerAfterCommit(AbstractPlatformTransactionManager.java:1006) ~[spring-tx-6.1.15.jar:6.1.15]
+	at org.springframework.transaction.support.AbstractPlatformTransactionManager.processCommit(AbstractPlatformTransactionManager.java:836) ~[spring-tx-6.1.15.jar:6.1.15]
+	at org.springframework.transaction.support.AbstractPlatformTransactionManager.commit(AbstractPlatformTransactionManager.java:758) ~[spring-tx-6.1.15.jar:6.1.15]
+	at org.springframework.transaction.interceptor.TransactionAspectSupport.commitTransactionAfterReturning(TransactionAspectSupport.java:663) ~[spring-tx-6.1.15.jar:6.1.15]
+	at org.springframework.transaction.interceptor.TransactionAspectSupport.invokeWithinTransaction(TransactionAspectSupport.java:413) ~[spring-tx-6.1.15.jar:6.1.15]
+	at org.springframework.transaction.interceptor.TransactionInterceptor.invoke(TransactionInterceptor.java:119) ~[spring-tx-6.1.15.jar:6.1.15]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:184) ~[spring-aop-6.1.15.jar:6.1.15]
+	at org.springframework.aop.framework.CglibAopProxy$CglibMethodInvocation.proceed(CglibAopProxy.java:768) ~[spring-aop-6.1.15.jar:6.1.15]
+	at org.springframework.aop.framework.CglibAopProxy$DynamicAdvisedInterceptor.intercept(CglibAopProxy.java:720) ~[spring-aop-6.1.15.jar:6.1.15]
+	at com.divzero.service.impl.SubmissionServiceImpl$$SpringCGLIB$$0.handleSubmissionCompleted(<generated>) ~[classes/:na]
+	at com.divzero.outbox.SubmissionOutboxIntegrationTest.abandonDoesNotOverwriteAVerdict(SubmissionOutboxIntegrationTest.java:324) ~[test-classes/:na]
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method) ~[na:na]
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77) ~[na:na]
+	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43) ~[na:na]
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569) ~[na:na]
+	at org.junit.platform.commons.util.ReflectionUtils.invokeMethod(ReflectionUtils.java:728) ~[junit-platform-commons-1.10.5.jar:1.10.5]
+	at org.junit.jupiter.engine.execution.MethodInvocation.proceed(MethodInvocation.java:60) ~[junit-jupiter-engine-5.10.5.jar:5.10.5]
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain$ValidatingInvocation.proceed(InvocationInterceptorChain.java:131) ~[junit-jupiter-engine-5.10.5.jar:5.10.5]
+	at org.junit.jupiter.engine.extension.TimeoutExtension.intercept(TimeoutExtension.java:156) ~[junit-jupiter-engine-5.10.5.jar:5.10.5]
+	at org.junit.jupiter.engine.extension.TimeoutExtension.interceptTestableMethod(TimeoutExtension.java:147) ~[junit-jupiter-engine-5.10.5.jar:5.10.5]
+	at org.junit.jupiter.engine.extension.TimeoutExtension.interceptTestMethod(TimeoutExtension.java:86) ~[junit-jupiter-engine-5.10.5.jar:5.10.5]
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker$ReflectiveInterceptorCall.lambda$ofVoidMethod$0(InterceptingExecutableInvoker.java:103) ~[junit-jupiter-engine-5.10.5.jar:5.10.5]
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.lambda$invoke$0(InterceptingExecutableInvoker.java:93) ~[junit-jupiter-engine-5.10.5.jar:5.10.5]
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain$InterceptedInvocation.proceed(InvocationInterceptorChain.java:106) ~[junit-jupiter-engine-5.10.5.jar:5.10.5]
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.proceed(InvocationInterceptorChain.java:64) ~[junit-jupiter-engine-5.10.5.jar:5.10.5]
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.chainAndInvoke(InvocationInterceptorChain.java:45) ~[junit-jupiter-engine-5.10.5.jar:5.10.5]
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.invoke(InvocationInterceptorChain.java:37) ~[junit-jupiter-engine-5.10.5.jar:5.10.5]
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.invoke(InterceptingExecutableInvoker.java:92) ~[junit-jupiter-engine-5.10.5.jar:5.10.5]
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.invoke(InterceptingExecutableInvoker.java:86) ~[junit-jupiter-engine-5.10.5.jar:5.10.5]
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.lambda$invokeTestMethod$7(TestMethodTestDescriptor.java:218) ~[junit-jupiter-engine-5.10.5.jar:5.10.5]
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.invokeTestMethod(TestMethodTestDescriptor.java:214) ~[junit-jupiter-engine-5.10.5.jar:5.10.5]
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.execute(TestMethodTestDescriptor.java:139) ~[junit-jupiter-engine-5.10.5.jar:5.10.5]
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.execute(TestMethodTestDescriptor.java:69) ~[junit-jupiter-engine-5.10.5.jar:5.10.5]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$6(NodeTestTask.java:156) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:146) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:137) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$9(NodeTestTask.java:144) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:143) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:100) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511) ~[na:na]
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.invokeAll(SameThreadHierarchicalTestExecutorService.java:41) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$6(NodeTestTask.java:160) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:146) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:137) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$9(NodeTestTask.java:144) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:143) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:100) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511) ~[na:na]
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.invokeAll(SameThreadHierarchicalTestExecutorService.java:41) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$6(NodeTestTask.java:160) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:146) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:137) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$9(NodeTestTask.java:144) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:143) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:100) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.submit(SameThreadHierarchicalTestExecutorService.java:35) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.HierarchicalTestExecutor.execute(HierarchicalTestExecutor.java:57) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.HierarchicalTestEngine.execute(HierarchicalTestEngine.java:54) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:198) ~[junit-platform-launcher-1.10.5.jar:1.10.5]
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:169) ~[junit-platform-launcher-1.10.5.jar:1.10.5]
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:93) ~[junit-platform-launcher-1.10.5.jar:1.10.5]
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.lambda$execute$0(EngineExecutionOrchestrator.java:58) ~[junit-platform-launcher-1.10.5.jar:1.10.5]
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.withInterceptedStreams(EngineExecutionOrchestrator.java:141) ~[junit-platform-launcher-1.10.5.jar:1.10.5]
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:57) ~[junit-platform-launcher-1.10.5.jar:1.10.5]
+	at org.junit.platform.launcher.core.DefaultLauncher.execute(DefaultLauncher.java:103) ~[junit-platform-launcher-1.10.5.jar:1.10.5]
+	at org.junit.platform.launcher.core.DefaultLauncher.execute(DefaultLauncher.java:85) ~[junit-platform-launcher-1.10.5.jar:1.10.5]
+	at org.junit.platform.launcher.core.DelegatingLauncher.execute(DelegatingLauncher.java:47) ~[junit-platform-launcher-1.10.5.jar:1.10.5]
+	at org.apache.maven.surefire.junitplatform.LazyLauncher.execute(LazyLauncher.java:56) ~[surefire-junit-platform-3.2.5.jar:3.2.5]
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.execute(JUnitPlatformProvider.java:184) ~[surefire-junit-platform-3.2.5.jar:3.2.5]
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invokeAllTests(JUnitPlatformProvider.java:148) ~[surefire-junit-platform-3.2.5.jar:3.2.5]
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invoke(JUnitPlatformProvider.java:122) ~[surefire-junit-platform-3.2.5.jar:3.2.5]
+	at org.apache.maven.surefire.booter.ForkedBooter.runSuitesInProcess(ForkedBooter.java:385) ~[surefire-booter-3.2.5.jar:3.2.5]
+	at org.apache.maven.surefire.booter.ForkedBooter.execute(ForkedBooter.java:162) ~[surefire-booter-3.2.5.jar:3.2.5]
+	at org.apache.maven.surefire.booter.ForkedBooter.run(ForkedBooter.java:507) ~[surefire-booter-3.2.5.jar:3.2.5]
+	at org.apache.maven.surefire.booter.ForkedBooter.main(ForkedBooter.java:495) ~[surefire-booter-3.2.5.jar:3.2.5]
+Caused by: io.lettuce.core.RedisConnectionException: Unable to connect to localhost/<unresolved>:6379
+	at io.lettuce.core.RedisConnectionException.create(RedisConnectionException.java:78) ~[lettuce-core-6.3.2.RELEASE.jar:6.3.2.RELEASE/8941aea]
+	at io.lettuce.core.RedisConnectionException.create(RedisConnectionException.java:56) ~[lettuce-core-6.3.2.RELEASE.jar:6.3.2.RELEASE/8941aea]
+	at io.lettuce.core.AbstractRedisClient.getConnection(AbstractRedisClient.java:350) ~[lettuce-core-6.3.2.RELEASE.jar:6.3.2.RELEASE/8941aea]
+	at io.lettuce.core.RedisClient.connect(RedisClient.java:215) ~[lettuce-core-6.3.2.RELEASE.jar:6.3.2.RELEASE/8941aea]
+	at org.springframework.data.redis.connection.lettuce.StandaloneConnectionProvider.lambda$getConnection$1(StandaloneConnectionProvider.java:112) ~[spring-data-redis-3.3.6.jar:3.3.6]
+	at java.base/java.util.Optional.orElseGet(Optional.java:364) ~[na:na]
+	at org.springframework.data.redis.connection.lettuce.StandaloneConnectionProvider.getConnection(StandaloneConnectionProvider.java:112) ~[spring-data-redis-3.3.6.jar:3.3.6]
+	at org.springframework.data.redis.connection.lettuce.LettuceConnectionFactory$ExceptionTranslatingConnectionProvider.getConnection(LettuceConnectionFactory.java:1778) ~[spring-data-redis-3.3.6.jar:3.3.6]
+	... 96 common frames omitted
+Caused by: io.netty.channel.AbstractChannel$AnnotatedConnectException: Connection refused: localhost/127.0.0.1:6379
+Caused by: java.net.ConnectException: Connection refused
+	at java.base/sun.nio.ch.Net.pollConnect(Native Method) ~[na:na]
+	at java.base/sun.nio.ch.Net.pollConnectNow(Net.java:684) ~[na:na]
+	at java.base/sun.nio.ch.SocketChannelImpl.finishConnect(SocketChannelImpl.java:946) ~[na:na]
+	at io.netty.channel.socket.nio.NioSocketChannel.doFinishConnect(NioSocketChannel.java:336) ~[netty-transport-4.1.115.Final.jar:4.1.115.Final]
+	at io.netty.channel.nio.AbstractNioChannel$AbstractNioUnsafe.finishConnect(AbstractNioChannel.java:339) ~[netty-transport-4.1.115.Final.jar:4.1.115.Final]
+	at io.netty.channel.nio.NioEventLoop.processSelectedKey(NioEventLoop.java:776) ~[netty-transport-4.1.115.Final.jar:4.1.115.Final]
+	at io.netty.channel.nio.NioEventLoop.processSelectedKeysOptimized(NioEventLoop.java:724) ~[netty-transport-4.1.115.Final.jar:4.1.115.Final]
+	at io.netty.channel.nio.NioEventLoop.processSelectedKeys(NioEventLoop.java:650) ~[netty-transport-4.1.115.Final.jar:4.1.115.Final]
+	at io.netty.channel.nio.NioEventLoop.run(NioEventLoop.java:562) ~[netty-transport-4.1.115.Final.jar:4.1.115.Final]
+	at io.netty.util.concurrent.SingleThreadEventExecutor$4.run(SingleThreadEventExecutor.java:997) ~[netty-common-4.1.115.Final.jar:4.1.115.Final]
+	at io.netty.util.internal.ThreadExecutorMap$2.run(ThreadExecutorMap.java:74) ~[netty-common-4.1.115.Final.jar:4.1.115.Final]
+	at io.netty.util.concurrent.FastThreadLocalRunnable.run(FastThreadLocalRunnable.java:30) ~[netty-common-4.1.115.Final.jar:4.1.115.Final]
+	at java.base/java.lang.Thread.run(Thread.java:840) ~[na:na]
+
+2026-12-14T11:13:24.404Z  WARN 10101 --- [divzero-api] [           main] c.divzero.outbox.SubmissionOutboxRelay   : Outbox publish failed submissionId=cmxn6cd4x3npiccom204jf2uy8dfgqv5wm2 attempt=1/3 retryInMs=1000 error=KafkaPublishException: Failed to publish <- TimeoutException: ack lost
+2026-12-14T11:13:24.410Z  WARN 10101 --- [divzero-api] [           main] c.divzero.outbox.SubmissionOutboxRelay   : Outbox publish failed submissionId=cmxn6cd4x3npiccom204jf2uy8dfgqv5wm2 attempt=2/3 retryInMs=2000 error=KafkaPublishException: Failed to publish <- TimeoutException: ack lost
+2026-12-14T11:13:24.414Z ERROR 10101 --- [divzero-api] [           main] c.divzero.outbox.SubmissionOutboxRelay   : Outbox publish abandoned submissionId=cmxn6cd4x3npiccom204jf2uy8dfgqv5wm2 attempts=3; marking the submission INTERNAL_ERROR
+
+com.divzero.event.KafkaPublishException: Failed to publish
+	at com.divzero.outbox.SubmissionOutboxRelay.publishBatch(SubmissionOutboxRelay.java:226) ~[classes/:na]
+	at com.divzero.outbox.SubmissionOutboxRelay.lambda$publishPending$2(SubmissionOutboxRelay.java:213) ~[classes/:na]
+	at org.springframework.transaction.support.TransactionTemplate.execute(TransactionTemplate.java:140) ~[spring-tx-6.1.15.jar:6.1.15]
+	at com.divzero.outbox.SubmissionOutboxRelay.publishPending(SubmissionOutboxRelay.java:213) ~[classes/:na]
+	at com.divzero.outbox.SubmissionOutboxIntegrationTest.abandonDoesNotOverwriteAVerdict(SubmissionOutboxIntegrationTest.java:333) ~[test-classes/:na]
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method) ~[na:na]
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77) ~[na:na]
+	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43) ~[na:na]
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569) ~[na:na]
+	at org.junit.platform.commons.util.ReflectionUtils.invokeMethod(ReflectionUtils.java:728) ~[junit-platform-commons-1.10.5.jar:1.10.5]
+	at org.junit.jupiter.engine.execution.MethodInvocation.proceed(MethodInvocation.java:60) ~[junit-jupiter-engine-5.10.5.jar:5.10.5]
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain$ValidatingInvocation.proceed(InvocationInterceptorChain.java:131) ~[junit-jupiter-engine-5.10.5.jar:5.10.5]
+	at org.junit.jupiter.engine.extension.TimeoutExtension.intercept(TimeoutExtension.java:156) ~[junit-jupiter-engine-5.10.5.jar:5.10.5]
+	at org.junit.jupiter.engine.extension.TimeoutExtension.interceptTestableMethod(TimeoutExtension.java:147) ~[junit-jupiter-engine-5.10.5.jar:5.10.5]
+	at org.junit.jupiter.engine.extension.TimeoutExtension.interceptTestMethod(TimeoutExtension.java:86) ~[junit-jupiter-engine-5.10.5.jar:5.10.5]
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker$ReflectiveInterceptorCall.lambda$ofVoidMethod$0(InterceptingExecutableInvoker.java:103) ~[junit-jupiter-engine-5.10.5.jar:5.10.5]
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.lambda$invoke$0(InterceptingExecutableInvoker.java:93) ~[junit-jupiter-engine-5.10.5.jar:5.10.5]
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain$InterceptedInvocation.proceed(InvocationInterceptorChain.java:106) ~[junit-jupiter-engine-5.10.5.jar:5.10.5]
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.proceed(InvocationInterceptorChain.java:64) ~[junit-jupiter-engine-5.10.5.jar:5.10.5]
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.chainAndInvoke(InvocationInterceptorChain.java:45) ~[junit-jupiter-engine-5.10.5.jar:5.10.5]
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.invoke(InvocationInterceptorChain.java:37) ~[junit-jupiter-engine-5.10.5.jar:5.10.5]
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.invoke(InterceptingExecutableInvoker.java:92) ~[junit-jupiter-engine-5.10.5.jar:5.10.5]
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.invoke(InterceptingExecutableInvoker.java:86) ~[junit-jupiter-engine-5.10.5.jar:5.10.5]
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.lambda$invokeTestMethod$7(TestMethodTestDescriptor.java:218) ~[junit-jupiter-engine-5.10.5.jar:5.10.5]
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.invokeTestMethod(TestMethodTestDescriptor.java:214) ~[junit-jupiter-engine-5.10.5.jar:5.10.5]
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.execute(TestMethodTestDescriptor.java:139) ~[junit-jupiter-engine-5.10.5.jar:5.10.5]
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.execute(TestMethodTestDescriptor.java:69) ~[junit-jupiter-engine-5.10.5.jar:5.10.5]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$6(NodeTestTask.java:156) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:146) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:137) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$9(NodeTestTask.java:144) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:143) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:100) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511) ~[na:na]
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.invokeAll(SameThreadHierarchicalTestExecutorService.java:41) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$6(NodeTestTask.java:160) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:146) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:137) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$9(NodeTestTask.java:144) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:143) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:100) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511) ~[na:na]
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.invokeAll(SameThreadHierarchicalTestExecutorService.java:41) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$6(NodeTestTask.java:160) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:146) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:137) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$9(NodeTestTask.java:144) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:143) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:100) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.submit(SameThreadHierarchicalTestExecutorService.java:35) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.HierarchicalTestExecutor.execute(HierarchicalTestExecutor.java:57) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.HierarchicalTestEngine.execute(HierarchicalTestEngine.java:54) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:198) ~[junit-platform-launcher-1.10.5.jar:1.10.5]
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:169) ~[junit-platform-launcher-1.10.5.jar:1.10.5]
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:93) ~[junit-platform-launcher-1.10.5.jar:1.10.5]
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.lambda$execute$0(EngineExecutionOrchestrator.java:58) ~[junit-platform-launcher-1.10.5.jar:1.10.5]
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.withInterceptedStreams(EngineExecutionOrchestrator.java:141) ~[junit-platform-launcher-1.10.5.jar:1.10.5]
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:57) ~[junit-platform-launcher-1.10.5.jar:1.10.5]
+	at org.junit.platform.launcher.core.DefaultLauncher.execute(DefaultLauncher.java:103) ~[junit-platform-launcher-1.10.5.jar:1.10.5]
+	at org.junit.platform.launcher.core.DefaultLauncher.execute(DefaultLauncher.java:85) ~[junit-platform-launcher-1.10.5.jar:1.10.5]
+	at org.junit.platform.launcher.core.DelegatingLauncher.execute(DelegatingLauncher.java:47) ~[junit-platform-launcher-1.10.5.jar:1.10.5]
+	at org.apache.maven.surefire.junitplatform.LazyLauncher.execute(LazyLauncher.java:56) ~[surefire-junit-platform-3.2.5.jar:3.2.5]
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.execute(JUnitPlatformProvider.java:184) ~[surefire-junit-platform-3.2.5.jar:3.2.5]
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invokeAllTests(JUnitPlatformProvider.java:148) ~[surefire-junit-platform-3.2.5.jar:3.2.5]
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invoke(JUnitPlatformProvider.java:122) ~[surefire-junit-platform-3.2.5.jar:3.2.5]
+	at org.apache.maven.surefire.booter.ForkedBooter.runSuitesInProcess(ForkedBooter.java:385) ~[surefire-booter-3.2.5.jar:3.2.5]
+	at org.apache.maven.surefire.booter.ForkedBooter.execute(ForkedBooter.java:162) ~[surefire-booter-3.2.5.jar:3.2.5]
+	at org.apache.maven.surefire.booter.ForkedBooter.run(ForkedBooter.java:507) ~[surefire-booter-3.2.5.jar:3.2.5]
+	at org.apache.maven.surefire.booter.ForkedBooter.main(ForkedBooter.java:495) ~[surefire-booter-3.2.5.jar:3.2.5]
+Caused by: java.util.concurrent.TimeoutException: ack lost
+	at com.divzero.outbox.SubmissionOutboxIntegrationTest.abandonDoesNotOverwriteAVerdict(SubmissionOutboxIntegrationTest.java:328) ~[test-classes/:na]
+	... 71 common frames omitted
+
+2026-12-14T11:13:24.415Z ERROR 10101 --- [divzero-api] [           main] c.d.service.impl.VerdictServiceImpl      : Internal judge error
+
+com.divzero.event.KafkaPublishException: Failed to publish
+	at com.divzero.outbox.SubmissionOutboxRelay.publishBatch(SubmissionOutboxRelay.java:226) ~[classes/:na]
+	at com.divzero.outbox.SubmissionOutboxRelay.lambda$publishPending$2(SubmissionOutboxRelay.java:213) ~[classes/:na]
+	at org.springframework.transaction.support.TransactionTemplate.execute(TransactionTemplate.java:140) ~[spring-tx-6.1.15.jar:6.1.15]
+	at com.divzero.outbox.SubmissionOutboxRelay.publishPending(SubmissionOutboxRelay.java:213) ~[classes/:na]
+	at com.divzero.outbox.SubmissionOutboxIntegrationTest.abandonDoesNotOverwriteAVerdict(SubmissionOutboxIntegrationTest.java:333) ~[test-classes/:na]
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method) ~[na:na]
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77) ~[na:na]
+	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43) ~[na:na]
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569) ~[na:na]
+	at org.junit.platform.commons.util.ReflectionUtils.invokeMethod(ReflectionUtils.java:728) ~[junit-platform-commons-1.10.5.jar:1.10.5]
+	at org.junit.jupiter.engine.execution.MethodInvocation.proceed(MethodInvocation.java:60) ~[junit-jupiter-engine-5.10.5.jar:5.10.5]
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain$ValidatingInvocation.proceed(InvocationInterceptorChain.java:131) ~[junit-jupiter-engine-5.10.5.jar:5.10.5]
+	at org.junit.jupiter.engine.extension.TimeoutExtension.intercept(TimeoutExtension.java:156) ~[junit-jupiter-engine-5.10.5.jar:5.10.5]
+	at org.junit.jupiter.engine.extension.TimeoutExtension.interceptTestableMethod(TimeoutExtension.java:147) ~[junit-jupiter-engine-5.10.5.jar:5.10.5]
+	at org.junit.jupiter.engine.extension.TimeoutExtension.interceptTestMethod(TimeoutExtension.java:86) ~[junit-jupiter-engine-5.10.5.jar:5.10.5]
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker$ReflectiveInterceptorCall.lambda$ofVoidMethod$0(InterceptingExecutableInvoker.java:103) ~[junit-jupiter-engine-5.10.5.jar:5.10.5]
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.lambda$invoke$0(InterceptingExecutableInvoker.java:93) ~[junit-jupiter-engine-5.10.5.jar:5.10.5]
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain$InterceptedInvocation.proceed(InvocationInterceptorChain.java:106) ~[junit-jupiter-engine-5.10.5.jar:5.10.5]
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.proceed(InvocationInterceptorChain.java:64) ~[junit-jupiter-engine-5.10.5.jar:5.10.5]
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.chainAndInvoke(InvocationInterceptorChain.java:45) ~[junit-jupiter-engine-5.10.5.jar:5.10.5]
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.invoke(InvocationInterceptorChain.java:37) ~[junit-jupiter-engine-5.10.5.jar:5.10.5]
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.invoke(InterceptingExecutableInvoker.java:92) ~[junit-jupiter-engine-5.10.5.jar:5.10.5]
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.invoke(InterceptingExecutableInvoker.java:86) ~[junit-jupiter-engine-5.10.5.jar:5.10.5]
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.lambda$invokeTestMethod$7(TestMethodTestDescriptor.java:218) ~[junit-jupiter-engine-5.10.5.jar:5.10.5]
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.invokeTestMethod(TestMethodTestDescriptor.java:214) ~[junit-jupiter-engine-5.10.5.jar:5.10.5]
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.execute(TestMethodTestDescriptor.java:139) ~[junit-jupiter-engine-5.10.5.jar:5.10.5]
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.execute(TestMethodTestDescriptor.java:69) ~[junit-jupiter-engine-5.10.5.jar:5.10.5]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$6(NodeTestTask.java:156) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:146) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:137) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$9(NodeTestTask.java:144) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:143) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:100) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511) ~[na:na]
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.invokeAll(SameThreadHierarchicalTestExecutorService.java:41) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$6(NodeTestTask.java:160) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:146) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:137) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$9(NodeTestTask.java:144) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:143) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:100) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511) ~[na:na]
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.invokeAll(SameThreadHierarchicalTestExecutorService.java:41) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$6(NodeTestTask.java:160) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:146) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:137) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$9(NodeTestTask.java:144) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:143) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:100) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.submit(SameThreadHierarchicalTestExecutorService.java:35) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.HierarchicalTestExecutor.execute(HierarchicalTestExecutor.java:57) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.engine.support.hierarchical.HierarchicalTestEngine.execute(HierarchicalTestEngine.java:54) ~[junit-platform-engine-1.10.5.jar:1.10.5]
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:198) ~[junit-platform-launcher-1.10.5.jar:1.10.5]
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:169) ~[junit-platform-launcher-1.10.5.jar:1.10.5]
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:93) ~[junit-platform-launcher-1.10.5.jar:1.10.5]
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.lambda$execute$0(EngineExecutionOrchestrator.java:58) ~[junit-platform-launcher-1.10.5.jar:1.10.5]
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.withInterceptedStreams(EngineExecutionOrchestrator.java:141) ~[junit-platform-launcher-1.10.5.jar:1.10.5]
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:57) ~[junit-platform-launcher-1.10.5.jar:1.10.5]
+	at org.junit.platform.launcher.core.DefaultLauncher.execute(DefaultLauncher.java:103) ~[junit-platform-launcher-1.10.5.jar:1.10.5]
+	at org.junit.platform.launcher.core.DefaultLauncher.execute(DefaultLauncher.java:85) ~[junit-platform-launcher-1.10.5.jar:1.10.5]
+	at org.junit.platform.launcher.core.DelegatingLauncher.execute(DelegatingLauncher.java:47) ~[junit-platform-launcher-1.10.5.jar:1.10.5]
+	at org.apache.maven.surefire.junitplatform.LazyLauncher.execute(LazyLauncher.java:56) ~[surefire-junit-platform-3.2.5.jar:3.2.5]
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.execute(JUnitPlatformProvider.java:184) ~[surefire-junit-platform-3.2.5.jar:3.2.5]
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invokeAllTests(JUnitPlatformProvider.java:148) ~[surefire-junit-platform-3.2.5.jar:3.2.5]
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invoke(JUnitPlatformProvider.java:122) ~[surefire-junit-platform-3.2.5.jar:3.2.5]
+	at org.apache.maven.surefire.booter.ForkedBooter.runSuitesInProcess(ForkedBooter.java:385) ~[surefire-booter-3.2.5.jar:3.2.5]
+	at org.apache.maven.surefire.booter.ForkedBooter.execute(ForkedBooter.java:162) ~[surefire-booter-3.2.5.jar:3.2.5]
+	at org.apache.maven.surefire.booter.ForkedBooter.run(ForkedBooter.java:507) ~[surefire-booter-3.2.5.jar:3.2.5]
+	at org.apache.maven.surefire.booter.ForkedBooter.main(ForkedBooter.java:495) ~[surefire-booter-3.2.5.jar:3.2.5]
+Caused by: java.util.concurrent.TimeoutException: ack lost
+	at com.divzero.outbox.SubmissionOutboxIntegrationTest.abandonDoesNotOverwriteAVerdict(SubmissionOutboxIntegrationTest.java:328) ~[test-classes/:na]
+	... 71 common frames omitted
+
+2026-12-14T11:13:24.418Z  INFO 10101 --- [divzero-api] [           main] c.d.service.impl.SubmissionServiceImpl   : Ignoring duplicate completion event submissionId=cmxn6cd4x3npiccom204jf2uy8dfgqv5wm2 currentStatus=ACCEPTED eventStatus=INTERNAL_ERROR
+]]></system-out>
+  </testcase>
+  <testcase name="retriesWithBackoff" classname="com.divzero.outbox.SubmissionOutboxIntegrationTest" time="0.055">
+    <system-out><![CDATA[2026-12-14T11:13:24.451Z  INFO 10101 --- [divzero-api] [           main] c.d.service.impl.SubmissionServiceImpl   : Submission queued submissionId=cmxn6cdlt33t1idi8oxktg13cnnqkqfu44e userId=6125b45a-f171-4737-9e19-6fedec2f8e27 problemId=cmxn6cdlj2h3qcko34rlsf1vj3cumn7mrjt
+2026-12-14T11:13:24.457Z  WARN 10101 --- [divzero-api] [           main] c.divzero.outbox.SubmissionOutboxRelay   : Outbox publish failed submissionId=cmxn6cdlt33t1idi8oxktg13cnnqkqfu44e attempt=1/3 retryInMs=1000 error=KafkaPublishException: Failed to publish <- TimeoutException: no broker
+2026-12-14T11:13:24.469Z  WARN 10101 --- [divzero-api] [           main] c.divzero.outbox.SubmissionOutboxRelay   : Outbox publish failed submissionId=cmxn6cdlt33t1idi8oxktg13cnnqkqfu44e attempt=2/3 retryInMs=2000 error=KafkaPublishException: Failed to publish <- TimeoutException: no broker
+]]></system-out>
+  </testcase>
+  <testcase name="purgesOnlyFinishedRows" classname="com.divzero.outbox.SubmissionOutboxIntegrationTest" time="0.054">
+    <system-out><![CDATA[2026-12-14T11:13:24.506Z  INFO 10101 --- [divzero-api] [           main] c.d.service.impl.SubmissionServiceImpl   : Submission queued submissionId=cmxn6cdnc2mulmp1yvc5wb19i73nz58u4zh userId=5f7e7828-6121-477d-a330-d1616b3c5957 problemId=cmxn6cdn42twx3kl78dcb72gwgo3t29hfo6
+2026-12-14T11:13:24.521Z  INFO 10101 --- [divzero-api] [           main] c.d.service.impl.SubmissionServiceImpl   : Submission queued submissionId=cmxn6cdns2gaoa1l1avcpa245842ldt2vxy userId=5f7e7828-6121-477d-a330-d1616b3c5957 problemId=cmxn6cdn42twx3kl78dcb72gwgo3t29hfo6
+2026-12-14T11:13:24.532Z  INFO 10101 --- [divzero-api] [           main] c.divzero.outbox.SubmissionOutboxRelay   : Purged finished outbox rows count=1
+]]></system-out>
+  </testcase>
+  <testcase name="recoversAfterCrashBeforePublish" classname="com.divzero.outbox.SubmissionOutboxIntegrationTest" time="0.039">
+    <system-out><![CDATA[2026-12-14T11:13:24.563Z  INFO 10101 --- [divzero-api] [           main] c.d.service.impl.SubmissionServiceImpl   : Submission queued submissionId=cmxn6cdoy27tdlm5k1eo9h2zlyeu949qtzm userId=79411a7d-0331-478b-9d75-cfe14e590b40 problemId=cmxn6cdoo2ogq9kg417eb9781rafn17ie8
+]]></system-out>
+  </testcase>
+</testsuite>

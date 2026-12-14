@@ -1,0 +1,211 @@
+{
+ "kind": "ac",
+ "problem": {
+  "id": "cmxn6bf8h2zxfkkrk41g0l3gl9436ug61t5",
+  "title": "Array Sum #01",
+  "family": "array-sum"
+ },
+ "rows": [
+  {
+   "i": 0,
+   "submission_id": "cmxn6c0r7kv58js2ffea5357uu7yeqxx9",
+   "t_send": 1797246787.7638316,
+   "t_accepted": 1797246787.801574,
+   "events": [
+    {
+     "t": 1797246787.8120928,
+     "status": "QUEUED",
+     "terminal": false,
+     "connection": 1,
+     "verdict": "Queued",
+     "result": null,
+     "compileTimeMs": 0,
+     "executionTimeMs": 0,
+     "memoryUsageKb": null
+    },
+    {
+     "t": 1797246790.1754532,
+     "status": "ACCEPTED",
+     "terminal": true,
+     "connection": 1,
+     "verdict": "Accepted",
+     "result": {
+      "status": "All tests passed!",
+      "message": "Accepted"
+     },
+     "compileTimeMs": 699,
+     "executionTimeMs": 1598,
+     "memoryUsageKb": 5012
+    }
+   ],
+   "connections": 1,
+   "t_verdict": 1797246790.1754532,
+   "verdict": "ACCEPTED",
+   "compileTimeMs": 699,
+   "executionTimeMs": 1598
+  },
+  {
+   "i": 1,
+   "submission_id": "cmxn6c3dh36aa9u6hlbfc51co4115quk8tr",
+   "t_send": 1797246791.179044,
+   "t_accepted": 1797246791.196077,
+   "events": [
+    {
+     "t": 1797246791.205396,
+     "status": "QUEUED",
+     "terminal": false,
+     "connection": 1,
+     "verdict": "Queued",
+     "result": null,
+     "compileTimeMs": 0,
+     "executionTimeMs": 0,
+     "memoryUsageKb": null
+    },
+    {
+     "t": 1797246793.5536215,
+     "status": "ACCEPTED",
+     "terminal": true,
+     "connection": 1,
+     "verdict": "Accepted",
+     "result": {
+      "status": "All tests passed!",
+      "message": "Accepted"
+     },
+     "compileTimeMs": 597,
+     "executionTimeMs": 1704,
+     "memoryUsageKb": 4768
+    }
+   ],
+   "connections": 1,
+   "t_verdict": 1797246793.5536215,
+   "verdict": "ACCEPTED",
+   "compileTimeMs": 597,
+   "executionTimeMs": 1704
+  },
+  {
+   "i": 2,
+   "submission_id": "cmxn6c5z92a0blr19mtzof1pc2sngoxbkir",
+   "t_send": 1797246794.5567868,
+   "t_accepted": 1797246794.5730865,
+   "events": [
+    {
+     "t": 1797246794.5843086,
+     "status": "QUEUED",
+     "terminal": false,
+     "connection": 1,
+     "verdict": "Queued",
+     "result": null,
+     "compileTimeMs": 0,
+     "executionTimeMs": 0,
+     "memoryUsageKb": null
+    },
+    {
+     "t": 1797246795.3974073,
+     "status": "RUNNING",
+     "terminal": false,
+     "connection": 1,
+     "verdict": "Running",
+     "result": null,
+     "compileTimeMs": 0,
+     "executionTimeMs": 0,
+     "memoryUsageKb": null
+    },
+    {
+     "t": 1797246796.947433,
+     "status": "ACCEPTED",
+     "terminal": true,
+     "connection": 1,
+     "verdict": "Accepted",
+     "result": {
+      "status": "All tests passed!",
+      "message": "Accepted"
+     },
+     "compileTimeMs": 666,
+     "executionTimeMs": 1654,
+     "memoryUsageKb": 4780
+    }
+   ],
+   "connections": 1,
+   "t_verdict": 1797246796.947433,
+   "verdict": "ACCEPTED",
+   "compileTimeMs": 666,
+   "executionTimeMs": 1654
+  },
+  {
+   "i": 3,
+   "submission_id": "cmxn6c8lg3ev98y23fxvfrk1q8r9o0w2ta",
+   "t_send": 1797246797.948899,
+   "t_accepted": 1797246797.9629173,
+   "events": [
+    {
+     "t": 1797246797.974479,
+     "status": "QUEUED",
+     "terminal": false,
+     "connection": 1,
+     "verdict": "Queued",
+     "result": null,
+     "compileTimeMs": 0,
+     "executionTimeMs": 0,
+     "memoryUsageKb": null
+    },
+    {
+     "t": 1797246800.66739,
+     "status": "ACCEPTED",
+     "terminal": true,
+     "connection": 1,
+     "verdict": "Accepted",
+     "result": {
+      "status": "All tests passed!",
+      "message": "Accepted"
+     },
+     "compileTimeMs": 835,
+     "executionTimeMs": 1814,
+     "memoryUsageKb": 4784
+    }
+   ],
+   "connections": 1,
+   "t_verdict": 1797246800.66739,
+   "verdict": "ACCEPTED",
+   "compileTimeMs": 835,
+   "executionTimeMs": 1814
+  },
+  {
+   "i": 4,
+   "submission_id": "cmxn6cbgt348v9rfufgazj2xi7akidc39qx",
+   "t_send": 1797246801.6701999,
+   "t_accepted": 1797246801.681437,
+   "events": [
+    {
+     "t": 1797246801.6954772,
+     "status": "QUEUED",
+     "terminal": false,
+     "connection": 1,
+     "verdict": "Queued",
+     "result": null,
+     "compileTimeMs": 0,
+     "executionTimeMs": 0,
+     "memoryUsageKb": null
+    },
+    {
+     "t": 1797246804.1374938,
+     "status": "ACCEPTED",
+     "terminal": true,
+     "connection": 1,
+     "verdict": "Accepted",
+     "result": {
+      "status": "All tests passed!",
+      "message": "Accepted"
+     },
+     "compileTimeMs": 707,
+     "executionTimeMs": 1683,
+     "memoryUsageKb": 4756
+    }
+   ],
+   "connections": 1,
+   "t_verdict": 1797246804.1374938,
+   "verdict": "ACCEPTED",
+   "compileTimeMs": 707,
+   "executionTimeMs": 1683
+  }
+ ]
+}

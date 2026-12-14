@@ -1,0 +1,2 @@
+utc,label,host_avail_mb,host_mem_used_pct,host_swap_pages_per_sec,battery_pct,on_ac,vm_mem_total_mb,vm_mem_avail_mb,vm_load1
+2026-12-14T11:12:55.690Z,tests,14871,7.0,0,,n/a,15983,14871,4.32

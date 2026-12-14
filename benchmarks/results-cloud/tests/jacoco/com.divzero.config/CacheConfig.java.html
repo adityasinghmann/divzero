@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CacheConfig.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">divzero-api</a> &gt; <a href="index.source.html" class="el_package">com.divzero.config</a> &gt; <span class="el_source">CacheConfig.java</span></div><h1>CacheConfig.java</h1><pre class="source lang-java linenums">package com.divzero.config;
+
+import java.time.Duration;
+import java.util.HashMap;
+import java.util.Map;
+import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.CachingConfigurer;
+import org.springframework.cache.annotation.EnableCaching;
+import org.springframework.cache.interceptor.CacheErrorHandler;
+import org.springframework.cache.interceptor.LoggingCacheErrorHandler;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.data.redis.cache.RedisCacheConfiguration;
+import org.springframework.data.redis.cache.RedisCacheManager;
+import org.springframework.data.redis.connection.RedisConnectionFactory;
+import org.springframework.data.redis.serializer.GenericJackson2JsonRedisSerializer;
+import org.springframework.data.redis.serializer.RedisSerializationContext;
+
+@Configuration
+@EnableCaching
+@RequiredArgsConstructor
+public class CacheConfig implements CachingConfigurer {
+
+    private final AppProperties appProperties;
+
+    @Bean
+    public RedisCacheManager cacheManager(RedisConnectionFactory redisConnectionFactory) {
+<span class="fc" id="L28">        GenericJackson2JsonRedisSerializer serializer = new GenericJackson2JsonRedisSerializer();</span>
+<span class="fc" id="L29">        RedisCacheConfiguration defaults = RedisCacheConfiguration.defaultCacheConfig()</span>
+<span class="fc" id="L30">            .disableCachingNullValues()</span>
+<span class="fc" id="L31">            .serializeValuesWith(RedisSerializationContext.SerializationPair.fromSerializer(serializer));</span>
+
+<span class="fc" id="L33">        Map&lt;String, RedisCacheConfiguration&gt; cacheConfigurations = new HashMap&lt;&gt;();</span>
+<span class="fc" id="L34">        cacheConfigurations.put(</span>
+            CacheNames.PROBLEM_LIST,
+<span class="fc" id="L36">            defaults.entryTtl(Duration.ofSeconds(appProperties.getCache().getProblemListTtlSeconds()))</span>
+        );
+<span class="fc" id="L38">        cacheConfigurations.put(</span>
+            CacheNames.PROBLEM_DETAILS,
+<span class="fc" id="L40">            defaults.entryTtl(Duration.ofSeconds(appProperties.getCache().getProblemDetailsTtlSeconds()))</span>
+        );
+<span class="fc" id="L42">        cacheConfigurations.put(</span>
+            CacheNames.LEADERBOARD,
+<span class="fc" id="L44">            defaults.entryTtl(Duration.ofSeconds(appProperties.getCache().getLeaderboardTtlSeconds()))</span>
+        );
+
+        // Deliberately not transactionAware(). Cached reads are only reached from read-only GET
+        // paths, so there is nothing to roll back, and evictions are already deferred to
+        // afterCommit by CacheInvalidationServiceImpl. A transaction-aware decorator would only
+        // move @Cacheable puts into afterCommit, outside the error handler below, where a Redis
+        // failure escapes from the commit and turns a successful read into a 500.
+<span class="fc" id="L52">        return RedisCacheManager.builder(redisConnectionFactory)</span>
+<span class="fc" id="L53">            .cacheDefaults(defaults)</span>
+<span class="fc" id="L54">            .withInitialCacheConfigurations(cacheConfigurations)</span>
+<span class="fc" id="L55">            .build();</span>
+    }
+
+    /**
+     * Logs and swallows cache failures so an unreachable Redis degrades reads to the database
+     * instead of failing them. It has to be supplied through CachingConfigurer: the caching
+     * infrastructure does not pick up a plain CacheErrorHandler bean, so declared as one it was
+     * silently ignored and every cached read answered 500 while Redis was down.
+     */
+    @Override
+    @Bean
+    public CacheErrorHandler errorHandler() {
+<span class="fc" id="L67">        return new LoggingCacheErrorHandler(true);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

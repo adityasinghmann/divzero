@@ -1,0 +1,2 @@
+DELETE 287820
+[11:31:57] judge consumer group lag 0

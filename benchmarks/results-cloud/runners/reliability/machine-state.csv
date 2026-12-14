@@ -1,0 +1,4 @@
+utc,label,host_avail_mb,host_mem_used_pct,host_swap_pages_per_sec,battery_pct,on_ac,vm_mem_total_mb,vm_mem_avail_mb,vm_load1
+2026-12-14T11:36:37.699Z,multi-instance,13060,18.3,0,,n/a,15983,13060,1.53
+2026-12-14T11:37:23.996Z,kafka-outage-start,13366,16.4,0,,n/a,15983,13366,1.78
+2026-12-14T11:42:16.924Z,kafka-outage-end,13225,17.3,0,,n/a,15983,13225,2.20

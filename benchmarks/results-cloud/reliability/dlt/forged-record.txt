@@ -1,0 +1,2 @@
+forged record: header=__TypeId__:com.divzero.event.SubmissionCreatedEvent key=benchdlt1797248056 value={"submissionId":"benchdlt1797248056","userId":"bf3e4754-b5f4-4bce-82b3-ff4f80cc2f5d","problemId":"cmxn72p9u17dzc9fka1e39rmcfnppbu4m4","code":"int main(){return 0;}","language":"cpp","createdAt":1797248056.0}
+sent_at=2026-12-14T11:34:16.813Z

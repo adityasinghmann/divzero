@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GlobalExceptionHandler.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">divzero-api</a> &gt; <a href="index.source.html" class="el_package">com.divzero.exception</a> &gt; <span class="el_source">GlobalExceptionHandler.java</span></div><h1>GlobalExceptionHandler.java</h1><pre class="source lang-java linenums">package com.divzero.exception;
+
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.ConstraintViolationException;
+import java.time.Instant;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.validation.FieldError;
+import org.springframework.validation.ObjectError;
+import org.springframework.web.HttpMediaTypeNotAcceptableException;
+import org.springframework.web.HttpMediaTypeNotSupportedException;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
+
+<span class="fc" id="L26">@Slf4j</span>
+@RestControllerAdvice
+<span class="fc" id="L28">public class GlobalExceptionHandler {</span>
+
+    /**
+     * Bean-validation failures report which field failed and why, rather than a single opaque
+     * &quot;invalid request&quot; string, so a caller can correct the request without guessing.
+     */
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity&lt;Map&lt;String, Object&gt;&gt; handleValidation(
+        MethodArgumentNotValidException error,
+        HttpServletRequest request
+    ) {
+<span class="fc" id="L39">        Map&lt;String, String&gt; fieldErrors = new LinkedHashMap&lt;&gt;();</span>
+<span class="fc bfc" id="L40" title="All 2 branches covered.">        for (FieldError fieldError : error.getBindingResult().getFieldErrors()) {</span>
+<span class="fc" id="L41">            fieldErrors.putIfAbsent(</span>
+<span class="fc" id="L42">                fieldError.getField(),</span>
+<span class="pc bpc" id="L43" title="1 of 2 branches missed.">                fieldError.getDefaultMessage() == null ? &quot;is invalid&quot; : fieldError.getDefaultMessage()</span>
+            );
+<span class="fc" id="L45">        }</span>
+<span class="pc bpc" id="L46" title="1 of 2 branches missed.">        for (ObjectError globalError : error.getBindingResult().getGlobalErrors()) {</span>
+<span class="nc" id="L47">            fieldErrors.putIfAbsent(</span>
+<span class="nc" id="L48">                globalError.getObjectName(),</span>
+<span class="nc bnc" id="L49" title="All 2 branches missed.">                globalError.getDefaultMessage() == null ? &quot;is invalid&quot; : globalError.getDefaultMessage()</span>
+            );
+<span class="nc" id="L51">        }</span>
+
+<span class="fc" id="L53">        log.debug(&quot;Validation failed path={} fields={}&quot;, request.getRequestURI(), fieldErrors.keySet());</span>
+
+<span class="fc" id="L55">        Map&lt;String, Object&gt; body = new LinkedHashMap&lt;&gt;();</span>
+<span class="fc" id="L56">        body.put(&quot;message&quot;, &quot;Validation failed&quot;);</span>
+<span class="fc" id="L57">        body.put(&quot;errors&quot;, fieldErrors);</span>
+<span class="fc" id="L58">        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body);</span>
+    }
+
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity&lt;Map&lt;String, String&gt;&gt; handleUnreadableJson(
+        HttpMessageNotReadableException error,
+        HttpServletRequest request
+    ) {
+<span class="nc" id="L66">        return validationErrorForPath(request.getRequestURI());</span>
+    }
+
+    @ExceptionHandler(ApiException.class)
+    public ResponseEntity&lt;Map&lt;String, Object&gt;&gt; handleApiException(ApiException error) {
+<span class="fc" id="L71">        return ResponseEntity.status(error.getStatus()).body(error.getBody());</span>
+    }
+
+    @ExceptionHandler({
+        ConstraintViolationException.class,
+        MissingServletRequestParameterException.class,
+        MethodArgumentTypeMismatchException.class
+    })
+    public ResponseEntity&lt;Map&lt;String, Object&gt;&gt; handleBadRequest(Exception error, HttpServletRequest request) {
+<span class="nc" id="L80">        log.debug(&quot;Bad API request path={}&quot;, request.getRequestURI(), error);</span>
+<span class="nc" id="L81">        return ResponseEntity.status(HttpStatus.BAD_REQUEST)</span>
+<span class="nc" id="L82">            .body(errorBody(&quot;Invalid request&quot;, request.getRequestURI()));</span>
+    }
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity&lt;Map&lt;String, Object&gt;&gt; handleDataIntegrity(
+        DataIntegrityViolationException error,
+        HttpServletRequest request
+    ) {
+<span class="nc" id="L90">        log.warn(&quot;Data integrity violation path={}&quot;, request.getRequestURI(), error);</span>
+<span class="nc" id="L91">        return ResponseEntity.status(HttpStatus.BAD_REQUEST)</span>
+<span class="nc" id="L92">            .body(errorBody(&quot;Invalid data&quot;, request.getRequestURI()));</span>
+    }
+
+    /**
+     * Method-security denials (@PreAuthorize) are thrown inside the controller, so this advice
+     * sees them before Spring Security's ExceptionTranslationFilter can invoke
+     * JsonAccessDeniedHandler. Without this handler the catch-all below would turn a 403 into
+     * a 500. The body matches JsonAccessDeniedHandler so both paths look the same to clients.
+     */
+    @ExceptionHandler(AccessDeniedException.class)
+    public ResponseEntity&lt;Map&lt;String, Object&gt;&gt; handleAccessDenied(
+        AccessDeniedException error,
+        HttpServletRequest request
+    ) {
+<span class="fc" id="L106">        log.debug(&quot;Access denied path={}&quot;, request.getRequestURI());</span>
+<span class="fc" id="L107">        return ResponseEntity.status(HttpStatus.FORBIDDEN)</span>
+<span class="fc" id="L108">            .body(Map.of(&quot;message&quot;, &quot;Access denied&quot;));</span>
+    }
+
+    /**
+     * Client mistakes in how a route is called (wrong verb, missing JSON content type, an
+     * unsatisfiable Accept header). Without these handlers the catch-all below turns each of them
+     * into a 500 and logs it as a server error.
+     */
+    @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
+    public ResponseEntity&lt;Map&lt;String, Object&gt;&gt; handleMethodNotSupported(
+        HttpRequestMethodNotSupportedException error,
+        HttpServletRequest request
+    ) {
+<span class="fc" id="L121">        return ResponseEntity.status(HttpStatus.METHOD_NOT_ALLOWED)</span>
+<span class="fc" id="L122">            .body(errorBody(&quot;Method not allowed&quot;, request.getRequestURI()));</span>
+    }
+
+    @ExceptionHandler(HttpMediaTypeNotSupportedException.class)
+    public ResponseEntity&lt;Map&lt;String, Object&gt;&gt; handleMediaTypeNotSupported(
+        HttpMediaTypeNotSupportedException error,
+        HttpServletRequest request
+    ) {
+<span class="nc" id="L130">        return ResponseEntity.status(HttpStatus.UNSUPPORTED_MEDIA_TYPE)</span>
+<span class="nc" id="L131">            .body(errorBody(&quot;Content-Type must be application/json&quot;, request.getRequestURI()));</span>
+    }
+
+    @ExceptionHandler(HttpMediaTypeNotAcceptableException.class)
+    public ResponseEntity&lt;Map&lt;String, Object&gt;&gt; handleMediaTypeNotAcceptable(
+        HttpMediaTypeNotAcceptableException error,
+        HttpServletRequest request
+    ) {
+<span class="nc" id="L139">        return ResponseEntity.status(HttpStatus.NOT_ACCEPTABLE)</span>
+<span class="nc" id="L140">            .body(errorBody(&quot;Not acceptable&quot;, request.getRequestURI()));</span>
+    }
+
+    @ExceptionHandler(NoResourceFoundException.class)
+    public ResponseEntity&lt;Map&lt;String, Object&gt;&gt; handleNotFound(
+        NoResourceFoundException error,
+        HttpServletRequest request
+    ) {
+<span class="nc" id="L148">        return ResponseEntity.status(HttpStatus.NOT_FOUND)</span>
+<span class="nc" id="L149">            .body(errorBody(&quot;Not Found&quot;, request.getRequestURI()));</span>
+    }
+
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity&lt;Map&lt;String, Object&gt;&gt; handleUnexpected(Exception error, HttpServletRequest request) {
+<span class="nc" id="L154">        log.error(&quot;Unhandled API error path={}&quot;, request.getRequestURI(), error);</span>
+<span class="nc" id="L155">        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)</span>
+<span class="nc" id="L156">            .body(errorBody(&quot;Internal server error&quot;, request.getRequestURI()));</span>
+    }
+
+    private ResponseEntity&lt;Map&lt;String, String&gt;&gt; validationErrorForPath(String path) {
+<span class="nc bnc" id="L160" title="All 2 branches missed.">        if (path.endsWith(&quot;/signup&quot;)) {</span>
+<span class="nc" id="L161">            return ResponseEntity.status(HttpStatus.BAD_REQUEST)</span>
+<span class="nc" id="L162">                .body(Map.of(&quot;error&quot;, &quot;Invalid request body&quot;));</span>
+        }
+<span class="nc bnc" id="L164" title="All 2 branches missed.">        if (path.endsWith(&quot;/signin&quot;)) {</span>
+<span class="nc" id="L165">            return ResponseEntity.status(HttpStatus.BAD_REQUEST)</span>
+<span class="nc" id="L166">                .body(Map.of(&quot;message&quot;, &quot;Invalid request body&quot;));</span>
+        }
+<span class="nc bnc" id="L168" title="All 4 branches missed.">        if (path.endsWith(&quot;/create-problem&quot;) || path.endsWith(&quot;/create-test&quot;)) {</span>
+<span class="nc" id="L169">            return ResponseEntity.status(HttpStatus.BAD_REQUEST)</span>
+<span class="nc" id="L170">                .body(Map.of(&quot;message&quot;, &quot;Missing required fields&quot;));</span>
+        }
+<span class="nc bnc" id="L172" title="All 2 branches missed.">        if (path.endsWith(&quot;/submit-code&quot;)) {</span>
+<span class="nc" id="L173">            return ResponseEntity.status(HttpStatus.BAD_REQUEST)</span>
+<span class="nc" id="L174">                .body(Map.of(&quot;message&quot;, &quot;Missing required parameters&quot;));</span>
+        }
+<span class="nc" id="L176">        return ResponseEntity.status(HttpStatus.BAD_REQUEST)</span>
+<span class="nc" id="L177">            .body(Map.of(&quot;message&quot;, &quot;Invalid request body&quot;));</span>
+    }
+
+    private Map&lt;String, Object&gt; errorBody(String message, String path) {
+<span class="fc" id="L181">        Map&lt;String, Object&gt; body = new LinkedHashMap&lt;&gt;();</span>
+<span class="fc" id="L182">        body.put(&quot;timestamp&quot;, Instant.now().toString());</span>
+<span class="fc" id="L183">        body.put(&quot;message&quot;, message);</span>
+<span class="fc" id="L184">        body.put(&quot;path&quot;, path);</span>
+<span class="fc" id="L185">        return body;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

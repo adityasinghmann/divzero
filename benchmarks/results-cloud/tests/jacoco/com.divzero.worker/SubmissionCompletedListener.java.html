@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>SubmissionCompletedListener.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">divzero-api</a> &gt; <a href="index.source.html" class="el_package">com.divzero.worker</a> &gt; <span class="el_source">SubmissionCompletedListener.java</span></div><h1>SubmissionCompletedListener.java</h1><pre class="source lang-java linenums">package com.divzero.worker;
+
+import com.divzero.event.SubmissionCompletedEvent;
+import com.divzero.service.SubmissionService;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.kafka.annotation.KafkaListener;
+import org.springframework.messaging.handler.annotation.Payload;
+import org.springframework.stereotype.Component;
+
+<span class="fc" id="L11">@Slf4j</span>
+@Component
+@RequiredArgsConstructor
+public class SubmissionCompletedListener {
+
+    private final SubmissionService submissionService;
+
+    /**
+     * Per-instance group id (see CompletionGroupIdEnvironmentPostProcessor): every API instance
+     * must observe every completion event, because the client's SSE stream may live on any of
+     * them.
+     *
+     * &lt;p&gt;{@code latest}: each process starts a brand-new group, and with {@code earliest} it would
+     * replay the whole retained topic on every start. Nothing needs that history. The judge
+     * persists every verdict before it sends the event (the outbox relay and the dead-letter
+     * handler persist theirs and send none), so this listener's database write is only an
+     * idempotent re-confirmation, and a process that was not running when an event was sent holds
+     * no stream that could miss it.
+     */
+    @KafkaListener(
+        topics = &quot;${app.kafka.topics.submission-completed}&quot;,
+        groupId = &quot;${app.kafka.completion-group-id-instance}&quot;,
+        properties = &quot;auto.offset.reset=latest&quot;
+    )
+    public void handleSubmissionCompleted(@Payload SubmissionCompletedEvent event) {
+<span class="fc" id="L36">        log.info(</span>
+            &quot;Consumed SubmissionCompleted event submissionId={} status={}&quot;,
+<span class="fc" id="L38">            event.submissionId(),</span>
+<span class="fc" id="L39">            event.status()</span>
+        );
+<span class="fc" id="L41">        submissionService.handleSubmissionCompleted(event);</span>
+<span class="fc" id="L42">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

@@ -1,0 +1,584 @@
+{
+ "summary": {
+  "submissions": 20,
+  "delivered": {
+   "api": 20,
+   "api2": 20
+  },
+  "delivered_on_other_instance": 20,
+  "both_instances_same_verdict": 20,
+  "delivery_skew_ms": {
+   "n": 20,
+   "min": 1.268148422241211,
+   "p50": 2.6214122772216797,
+   "p95": 13.366222381591797,
+   "p99": 62.48307228088379,
+   "max": 62.48307228088379,
+   "mean": 6.835615634918213
+  }
+ },
+ "rows": [
+  {
+   "i": 0,
+   "submission_id": "cmxn7694x3e23tvjxvhdk19e363xirwsv4",
+   "submitted_to": "api",
+   "http": 202,
+   "t_accepted": 1797248198.3670373,
+   "streams": {
+    "api": {
+     "verdict": "ACCEPTED",
+     "t_verdict": 1797248201.1849356,
+     "statuses": [
+      "QUEUED",
+      "ACCEPTED"
+     ],
+     "connections": 1
+    },
+    "api2": {
+     "verdict": "ACCEPTED",
+     "t_verdict": 1797248201.2474186,
+     "statuses": [
+      "QUEUED",
+      "ACCEPTED"
+     ],
+     "connections": 1
+    }
+   },
+   "delivery_skew_ms": 62.48307228088379
+  },
+  {
+   "i": 1,
+   "submission_id": "cmxn76bls1fpgg5ixaexlw21ts0cz0avmtl",
+   "submitted_to": "api2",
+   "http": 202,
+   "t_accepted": 1797248201.5635464,
+   "streams": {
+    "api": {
+     "verdict": "ACCEPTED",
+     "t_verdict": 1797248203.8073826,
+     "statuses": [
+      "QUEUED",
+      "ACCEPTED"
+     ],
+     "connections": 1
+    },
+    "api2": {
+     "verdict": "ACCEPTED",
+     "t_verdict": 1797248203.809589,
+     "statuses": [
+      "QUEUED",
+      "ACCEPTED"
+     ],
+     "connections": 1
+    }
+   },
+   "delivery_skew_ms": 2.2063255310058594
+  },
+  {
+   "i": 2,
+   "submission_id": "cmxn76dda1vr514h5hvt8pau7kp4xbw3g4",
+   "submitted_to": "api",
+   "http": 202,
+   "t_accepted": 1797248203.8284886,
+   "streams": {
+    "api": {
+     "verdict": "ACCEPTED",
+     "t_verdict": 1797248205.9021187,
+     "statuses": [
+      "RUNNING",
+      "ACCEPTED"
+     ],
+     "connections": 1
+    },
+    "api2": {
+     "verdict": "ACCEPTED",
+     "t_verdict": 1797248205.905732,
+     "statuses": [
+      "RUNNING",
+      "ACCEPTED"
+     ],
+     "connections": 1
+    }
+   },
+   "delivery_skew_ms": 3.6132335662841797
+  },
+  {
+   "i": 3,
+   "submission_id": "cmxn76ezknf5xrxnjntdw2ks1pok7meqo5",
+   "submitted_to": "api2",
+   "http": 202,
+   "t_accepted": 1797248205.9255502,
+   "streams": {
+    "api": {
+     "verdict": "ACCEPTED",
+     "t_verdict": 1797248208.103512,
+     "statuses": [
+      "RUNNING",
+      "ACCEPTED"
+     ],
+     "connections": 1
+    },
+    "api2": {
+     "verdict": "ACCEPTED",
+     "t_verdict": 1797248208.1057873,
+     "statuses": [
+      "RUNNING",
+      "ACCEPTED"
+     ],
+     "connections": 1
+    }
+   },
+   "delivery_skew_ms": 2.275228500366211
+  },
+  {
+   "i": 4,
+   "submission_id": "cmxn76gow37qgu3wm5kaeb1ro2jrjqnt576",
+   "submitted_to": "api",
+   "http": 202,
+   "t_accepted": 1797248208.1395369,
+   "streams": {
+    "api": {
+     "verdict": "ACCEPTED",
+     "t_verdict": 1797248210.40426,
+     "statuses": [
+      "QUEUED",
+      "ACCEPTED"
+     ],
+     "connections": 1
+    },
+    "api2": {
+     "verdict": "ACCEPTED",
+     "t_verdict": 1797248210.4029918,
+     "statuses": [
+      "RUNNING",
+      "ACCEPTED"
+     ],
+     "connections": 1
+    }
+   },
+   "delivery_skew_ms": 1.268148422241211
+  },
+  {
+   "i": 5,
+   "submission_id": "cmxn76igj3jquzieu5bhzw2ohgvsnw483m0",
+   "submitted_to": "api2",
+   "http": 202,
+   "t_accepted": 1797248210.4278567,
+   "streams": {
+    "api": {
+     "verdict": "ACCEPTED",
+     "t_verdict": 1797248212.4185436,
+     "statuses": [
+      "RUNNING",
+      "ACCEPTED"
+     ],
+     "connections": 1
+    },
+    "api2": {
+     "verdict": "ACCEPTED",
+     "t_verdict": 1797248212.4237766,
+     "statuses": [
+      "RUNNING",
+      "ACCEPTED"
+     ],
+     "connections": 1
+    }
+   },
+   "delivery_skew_ms": 5.233049392700195
+  },
+  {
+   "i": 6,
+   "submission_id": "cmxn76k0k2qmhuu40bez7j1hlmjl7ulcedt",
+   "submitted_to": "api",
+   "http": 202,
+   "t_accepted": 1797248212.4462316,
+   "streams": {
+    "api": {
+     "verdict": "ACCEPTED",
+     "t_verdict": 1797248214.4396183,
+     "statuses": [
+      "QUEUED",
+      "ACCEPTED"
+     ],
+     "connections": 1
+    },
+    "api2": {
+     "verdict": "ACCEPTED",
+     "t_verdict": 1797248214.4355154,
+     "statuses": [
+      "RUNNING",
+      "ACCEPTED"
+     ],
+     "connections": 1
+    }
+   },
+   "delivery_skew_ms": 4.102945327758789
+  },
+  {
+   "i": 7,
+   "submission_id": "cmxn76lklvjzpjwb8ag51yg0mibuhtbls",
+   "submitted_to": "api2",
+   "http": 202,
+   "t_accepted": 1797248214.4576914,
+   "streams": {
+    "api": {
+     "verdict": "ACCEPTED",
+     "t_verdict": 1797248216.3929179,
+     "statuses": [
+      "QUEUED",
+      "ACCEPTED"
+     ],
+     "connections": 1
+    },
+    "api2": {
+     "verdict": "ACCEPTED",
+     "t_verdict": 1797248216.395139,
+     "statuses": [
+      "QUEUED",
+      "ACCEPTED"
+     ],
+     "connections": 1
+    }
+   },
+   "delivery_skew_ms": 2.2211074829101562
+  },
+  {
+   "i": 8,
+   "submission_id": "cmxn76n2u1jmfroahwh0b8y7vvsx78s8fx",
+   "submitted_to": "api",
+   "http": 202,
+   "t_accepted": 1797248216.411649,
+   "streams": {
+    "api": {
+     "verdict": "ACCEPTED",
+     "t_verdict": 1797248218.2793283,
+     "statuses": [
+      "QUEUED",
+      "ACCEPTED"
+     ],
+     "connections": 1
+    },
+    "api2": {
+     "verdict": "ACCEPTED",
+     "t_verdict": 1797248218.2814164,
+     "statuses": [
+      "RUNNING",
+      "ACCEPTED"
+     ],
+     "connections": 1
+    }
+   },
+   "delivery_skew_ms": 2.0880699157714844
+  },
+  {
+   "i": 9,
+   "submission_id": "cmxn76ojad2g0qfy5thmn3n1chn498igyg",
+   "submitted_to": "api2",
+   "http": 202,
+   "t_accepted": 1797248218.2992718,
+   "streams": {
+    "api2": {
+     "verdict": "ACCEPTED",
+     "t_verdict": 1797248220.2044523,
+     "statuses": [
+      "RUNNING",
+      "ACCEPTED"
+     ],
+     "connections": 1
+    },
+    "api": {
+     "verdict": "ACCEPTED",
+     "t_verdict": 1797248220.2070737,
+     "statuses": [
+      "QUEUED",
+      "RUNNING",
+      "ACCEPTED"
+     ],
+     "connections": 1
+    }
+   },
+   "delivery_skew_ms": 2.6214122772216797
+  },
+  {
+   "i": 10,
+   "submission_id": "cmxn76q0o27k0fcpw55v3w1vovbkhu8fg5x",
+   "submitted_to": "api",
+   "http": 202,
+   "t_accepted": 1797248220.2192428,
+   "streams": {
+    "api": {
+     "verdict": "ACCEPTED",
+     "t_verdict": 1797248222.4149597,
+     "statuses": [
+      "QUEUED",
+      "ACCEPTED"
+     ],
+     "connections": 1
+    },
+    "api2": {
+     "verdict": "ACCEPTED",
+     "t_verdict": 1797248222.417207,
+     "statuses": [
+      "RUNNING",
+      "ACCEPTED"
+     ],
+     "connections": 1
+    }
+   },
+   "delivery_skew_ms": 2.247333526611328
+  },
+  {
+   "i": 11,
+   "submission_id": "cmxn76rq51n02q9tpbj7ed1qxwnvinvpanf",
+   "submitted_to": "api2",
+   "http": 202,
+   "t_accepted": 1797248222.434111,
+   "streams": {
+    "api": {
+     "verdict": "ACCEPTED",
+     "t_verdict": 1797248224.2733371,
+     "statuses": [
+      "QUEUED",
+      "ACCEPTED"
+     ],
+     "connections": 1
+    },
+    "api2": {
+     "verdict": "ACCEPTED",
+     "t_verdict": 1797248224.27743,
+     "statuses": [
+      "RUNNING",
+      "ACCEPTED"
+     ],
+     "connections": 1
+    }
+   },
+   "delivery_skew_ms": 4.092931747436523
+  },
+  {
+   "i": 12,
+   "submission_id": "cmxn76t5pf93grhuedufe3qakfl3kaj9a5",
+   "submitted_to": "api",
+   "http": 202,
+   "t_accepted": 1797248224.2887638,
+   "streams": {
+    "api": {
+     "verdict": "ACCEPTED",
+     "t_verdict": 1797248226.2936924,
+     "statuses": [
+      "QUEUED",
+      "ACCEPTED"
+     ],
+     "connections": 1
+    },
+    "api2": {
+     "verdict": "ACCEPTED",
+     "t_verdict": 1797248226.297838,
+     "statuses": [
+      "RUNNING",
+      "ACCEPTED"
+     ],
+     "connections": 1
+    }
+   },
+   "delivery_skew_ms": 4.145622253417969
+  },
+  {
+   "i": 13,
+   "submission_id": "cmxn76upz2kmy26co7ac7t1h7tlnv9ybgw8",
+   "submitted_to": "api2",
+   "http": 202,
+   "t_accepted": 1797248226.3153393,
+   "streams": {
+    "api": {
+     "verdict": "ACCEPTED",
+     "t_verdict": 1797248228.3142056,
+     "statuses": [
+      "QUEUED",
+      "ACCEPTED"
+     ],
+     "connections": 1
+    },
+    "api2": {
+     "verdict": "ACCEPTED",
+     "t_verdict": 1797248228.3185225,
+     "statuses": [
+      "RUNNING",
+      "ACCEPTED"
+     ],
+     "connections": 1
+    }
+   },
+   "delivery_skew_ms": 4.316806793212891
+  },
+  {
+   "i": 14,
+   "submission_id": "cmxn76w9y27lv7niasmkoq1wn9ntq2czf1s",
+   "submitted_to": "api",
+   "http": 202,
+   "t_accepted": 1797248228.3312716,
+   "streams": {
+    "api2": {
+     "verdict": "ACCEPTED",
+     "t_verdict": 1797248230.3138008,
+     "statuses": [
+      "RUNNING",
+      "ACCEPTED"
+     ],
+     "connections": 1
+    },
+    "api": {
+     "verdict": "ACCEPTED",
+     "t_verdict": 1797248230.3151689,
+     "statuses": [
+      "QUEUED",
+      "ACCEPTED"
+     ],
+     "connections": 1
+    }
+   },
+   "delivery_skew_ms": 1.3680458068847656
+  },
+  {
+   "i": 15,
+   "submission_id": "cmxn76xtjifpbo5iw8pwkd3j1vfs7rwpn",
+   "submitted_to": "api2",
+   "http": 202,
+   "t_accepted": 1797248230.332816,
+   "streams": {
+    "api2": {
+     "verdict": "ACCEPTED",
+     "t_verdict": 1797248232.5061514,
+     "statuses": [
+      "RUNNING",
+      "ACCEPTED"
+     ],
+     "connections": 1
+    },
+    "api": {
+     "verdict": "ACCEPTED",
+     "t_verdict": 1797248232.5195177,
+     "statuses": [
+      "QUEUED",
+      "ACCEPTED"
+     ],
+     "connections": 1
+    }
+   },
+   "delivery_skew_ms": 13.366222381591797
+  },
+  {
+   "i": 16,
+   "submission_id": "cmxn76ziua8yl8lk6myl6uypqofowx1v7",
+   "submitted_to": "api",
+   "http": 202,
+   "t_accepted": 1797248232.5441473,
+   "streams": {
+    "api": {
+     "verdict": "ACCEPTED",
+     "t_verdict": 1797248234.7591145,
+     "statuses": [
+      "QUEUED",
+      "ACCEPTED"
+     ],
+     "connections": 1
+    },
+    "api2": {
+     "verdict": "ACCEPTED",
+     "t_verdict": 1797248234.7679226,
+     "statuses": [
+      "RUNNING",
+      "ACCEPTED"
+     ],
+     "connections": 1
+    }
+   },
+   "delivery_skew_ms": 8.808135986328125
+  },
+  {
+   "i": 17,
+   "submission_id": "cmxn7719b2vvksvkacijmo2yvm5g13nlsav",
+   "submitted_to": "api2",
+   "http": 202,
+   "t_accepted": 1797248234.7906234,
+   "streams": {
+    "api": {
+     "verdict": "ACCEPTED",
+     "t_verdict": 1797248236.9966033,
+     "statuses": [
+      "QUEUED",
+      "RUNNING",
+      "ACCEPTED"
+     ],
+     "connections": 1
+    },
+    "api2": {
+     "verdict": "ACCEPTED",
+     "t_verdict": 1797248237.0024655,
+     "statuses": [
+      "RUNNING",
+      "ACCEPTED"
+     ],
+     "connections": 1
+    }
+   },
+   "delivery_skew_ms": 5.862236022949219
+  },
+  {
+   "i": 18,
+   "submission_id": "cmxn772z814eb1jpqu13gy3ob5op2920mnh",
+   "submitted_to": "api",
+   "http": 202,
+   "t_accepted": 1797248237.0185285,
+   "streams": {
+    "api": {
+     "verdict": "ACCEPTED",
+     "t_verdict": 1797248239.193665,
+     "statuses": [
+      "QUEUED",
+      "ACCEPTED"
+     ],
+     "connections": 1
+    },
+    "api2": {
+     "verdict": "ACCEPTED",
+     "t_verdict": 1797248239.1960254,
+     "statuses": [
+      "RUNNING",
+      "ACCEPTED"
+     ],
+     "connections": 1
+    }
+   },
+   "delivery_skew_ms": 2.3603439331054688
+  },
+  {
+   "i": 19,
+   "submission_id": "cmxn774o91uykb7zhk58l51ub81qp9q35nh",
+   "submitted_to": "api2",
+   "http": 202,
+   "t_accepted": 1797248239.2142546,
+   "streams": {
+    "api": {
+     "verdict": "ACCEPTED",
+     "t_verdict": 1797248241.3914092,
+     "statuses": [
+      "RUNNING",
+      "ACCEPTED"
+     ],
+     "connections": 1
+    },
+    "api2": {
+     "verdict": "ACCEPTED",
+     "t_verdict": 1797248241.3934412,
+     "statuses": [
+      "RUNNING",
+      "ACCEPTED"
+     ],
+     "connections": 1
+    }
+   },
+   "delivery_skew_ms": 2.032041549682617
+  }
+ ]
+}

@@ -1,0 +1,249 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AppProperties.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">divzero-api</a> &gt; <a href="index.source.html" class="el_package">com.divzero.config</a> &gt; <span class="el_source">AppProperties.java</span></div><h1>AppProperties.java</h1><pre class="source lang-java linenums">package com.divzero.config;
+
+import jakarta.annotation.PostConstruct;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
+import lombok.Data;
+import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.validation.annotation.Validated;
+
+@Data
+@Validated
+@ConfigurationProperties(prefix = &quot;app&quot;)
+public class AppProperties {
+
+    /** HMAC-256 uses a 32-byte digest; a shorter key weakens the signature. */
+    private static final int MIN_JWT_SECRET_LENGTH = 32;
+
+    @NotBlank
+    private String frontendUrl = &quot;http://localhost:5173&quot;;
+
+    @Valid
+    private Jwt jwt = new Jwt();
+
+    @Valid
+    private Judge judge = new Judge();
+
+    @Valid
+    private Kafka kafka = new Kafka();
+
+    @Valid
+    private Cache cache = new Cache();
+
+    @Valid
+    private RateLimit rateLimit = new RateLimit();
+
+    @Valid
+    private Sse sse = new Sse();
+
+    @Valid
+    private Outbox outbox = new Outbox();
+
+    @Data
+    public static class Jwt {
+        /** No default: an unset JWT_SECRET must fail startup rather than silently sign with a known key. */
+        @NotBlank(message = &quot;must be supplied via the JWT_SECRET environment variable&quot;)
+        private String secret;
+
+        @Min(1)
+        private long expirationMs = 604800000L;
+    }
+
+    @Data
+    public static class Judge {
+        @NotBlank
+        private String dockerCommand = &quot;docker&quot;;
+
+        @NotBlank
+        private String dockerImage = &quot;frolvlad/alpine-gxx&quot;;
+
+        private String workspaceRoot = &quot;&quot;;
+
+        @NotBlank
+        private String memory = &quot;256m&quot;;
+
+        @NotBlank
+        private String cpus = &quot;0.5&quot;;
+
+        @Min(1)
+        private long executionTimeoutMs = 10000L;
+
+        @Min(1)
+        private long compileTimeoutMs = 120000L;
+
+        @Min(1)
+        private int outputLimitBytes = 1048576;
+
+        private String volumeLabel = &quot;&quot;;
+
+        /** Caps the process table inside the sandbox so a fork bomb cannot exhaust host PIDs. */
+        @Min(1)
+        private int pidsLimit = 64;
+
+        /** Mounts the container root read-only; /code (a bind mount) and /tmp stay writable. */
+        private boolean readOnlyRootfs = true;
+
+        /** Runs the sandbox as an unprivileged uid:gid (&quot;nobody&quot; on Alpine). */
+        @NotBlank
+        private String runAsUser = &quot;65534:65534&quot;;
+
+        /** Size of the writable /tmp tmpfs supplied when readOnlyRootfs is enabled. */
+        @Min(1)
+        private long tmpfsSizeBytes = 67108864L;
+
+        /**
+         * Whether this process consumes submissions and runs them in Docker. Disable it on the
+         * public API so only a separate, non-internet-facing judge process needs the Docker socket.
+         */
+        private boolean workerEnabled = true;
+    }
+
+    @Data
+    public static class Kafka {
+        @Valid
+        private Topics topics = new Topics();
+
+        @NotBlank
+        private String judgeGroupId = &quot;divzero-judge-workers&quot;;
+
+        @NotBlank
+        private String completionGroupId = &quot;divzero-submission-completion&quot;;
+
+        @NotBlank
+        private String deadLetterGroupId = &quot;divzero-dead-letter-handler&quot;;
+
+        @Min(1)
+        private int retryMaxAttempts = 3;
+
+        @Min(0)
+        private long retryBackoffMs = 2000L;
+
+        /**
+         * Bounds how long a publisher (the outbox relay, the judge) waits for the broker to
+         * acknowledge one record. A timeout is not proof the record was lost; see the outbox.
+         */
+        @Min(1)
+        private long publishTimeoutMs = 10000L;
+
+        @Min(1)
+        private int topicPartitions = 3;
+
+        @Min(1)
+        private short topicReplicas = 1;
+    }
+
+    @Data
+    public static class Topics {
+        @NotBlank
+        private String submissionCreated = &quot;divzero.submission.created&quot;;
+
+        @NotBlank
+        private String submissionCompleted = &quot;divzero.submission.completed&quot;;
+
+        @NotBlank
+        private String submissionCreatedDlt = &quot;divzero.submission.created.DLT&quot;;
+
+        @NotBlank
+        private String submissionCompletedDlt = &quot;divzero.submission.completed.DLT&quot;;
+    }
+
+    /**
+     * Bean-validation catches a blank secret; this catches a present-but-weak one.
+     * HMAC-256 keys shorter than the 32-byte digest size reduce the effective
+     * strength of the signature, so we refuse to boot with one.
+     */
+    @PostConstruct
+    void validateJwtSecret() {
+<span class="pc bpc" id="L158" title="1 of 2 branches missed.">        String secret = jwt == null ? null : jwt.getSecret();</span>
+<span class="pc bpc" id="L159" title="2 of 4 branches missed.">        if (secret == null || secret.isBlank()) {</span>
+<span class="nc" id="L160">            throw new IllegalStateException(</span>
+                &quot;app.jwt.secret is not set. Set the JWT_SECRET environment variable to a random &quot;
+                    + &quot;value of at least &quot; + MIN_JWT_SECRET_LENGTH + &quot; characters.&quot;
+            );
+        }
+<span class="pc bpc" id="L165" title="1 of 2 branches missed.">        if (secret.length() &lt; MIN_JWT_SECRET_LENGTH) {</span>
+<span class="nc" id="L166">            throw new IllegalStateException(</span>
+<span class="nc" id="L167">                &quot;app.jwt.secret is too short (&quot; + secret.length() + &quot; characters). Set the JWT_SECRET &quot;</span>
+                    + &quot;environment variable to a random value of at least &quot; + MIN_JWT_SECRET_LENGTH
+                    + &quot; characters.&quot;
+            );
+        }
+<span class="fc" id="L172">    }</span>
+
+    @Data
+    public static class RateLimit {
+        @Min(1)
+        private int submissionsPerWindow = 10;
+
+        @Min(1)
+        private long windowSeconds = 60L;
+    }
+
+    @Data
+    public static class Sse {
+        /**
+         * Lifetime of one submission-events stream. A stream normally ends much sooner, on the
+         * terminal verdict; past this the client reconciles from the status endpoint and, if the
+         * submission is still not terminal, opens a new stream.
+         */
+        @Min(1000)
+        private long emitterTimeoutMs = 300000L;
+
+        /**
+         * Interval between heartbeat comments. Keeps idle proxies from closing the connection,
+         * detects dead clients, and drives the database reconciliation read for open streams.
+         */
+        @Min(1000)
+        private long heartbeatIntervalMs = 15000L;
+
+        /** Concurrent streams one user may hold on one instance (tabs x in-flight submissions). */
+        @Min(1)
+        private int maxStreamsPerUser = 10;
+    }
+
+    /** The SubmissionCreated outbox and its relay (see SubmissionOutboxRelay). */
+    @Data
+    public static class Outbox {
+        /**
+         * Whether this process drains the outbox. Rows are claimed with SKIP LOCKED, so any number
+         * of instances may run it at once; at least one must, or submissions stay QUEUED.
+         */
+        private boolean relayEnabled = true;
+
+        /** Pause between drain passes when nothing woke the relay sooner (a commit does). */
+        @Min(10)
+        private long pollIntervalMs = 1000L;
+
+        @Min(1)
+        private int batchSize = 50;
+
+        /** Failed attempts after which a row is abandoned and its submission made INTERNAL_ERROR. */
+        @Min(1)
+        private int maxAttempts = 10;
+
+        /** Backoff after the first failure; doubles per failure up to maxBackoffMs. */
+        @Min(1)
+        private long initialBackoffMs = 1000L;
+
+        @Min(1)
+        private long maxBackoffMs = 60000L;
+
+        /** How long published and abandoned rows (which hold source code) are kept before purging. */
+        @Min(1000)
+        private long retentionMs = 86400000L;
+    }
+
+    @Data
+    public static class Cache {
+        @Min(1)
+        private long problemListTtlSeconds = 300L;
+
+        @Min(1)
+        private long problemDetailsTtlSeconds = 300L;
+
+        @Min(1)
+        private long leaderboardTtlSeconds = 120L;
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

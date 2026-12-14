@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>JwtAuthenticationFilter.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">divzero-api</a> &gt; <a href="index.source.html" class="el_package">com.divzero.security</a> &gt; <span class="el_source">JwtAuthenticationFilter.java</span></div><h1>JwtAuthenticationFilter.java</h1><pre class="source lang-java linenums">package com.divzero.security;
+
+import com.divzero.repository.UserRepository;
+import com.divzero.service.JwtService;
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import java.io.IOException;
+import java.util.List;
+import lombok.RequiredArgsConstructor;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.stereotype.Component;
+import org.springframework.web.filter.OncePerRequestFilter;
+
+@Component
+@RequiredArgsConstructor
+public class JwtAuthenticationFilter extends OncePerRequestFilter {
+
+    private final JwtService jwtService;
+    private final UserRepository userRepository;
+
+    @Override
+    protected void doFilterInternal(
+        HttpServletRequest request,
+        HttpServletResponse response,
+        FilterChain filterChain
+    ) throws ServletException, IOException {
+<span class="fc" id="L31">        String token = jwtService.extractToken(request.getHeader(&quot;Authorization&quot;));</span>
+<span class="pc bpc" id="L32" title="1 of 4 branches missed.">        if (token != null &amp;&amp; SecurityContextHolder.getContext().getAuthentication() == null) {</span>
+<span class="fc" id="L33">            jwtService.verify(token)</span>
+<span class="fc" id="L34">                .map(decoded -&gt; {</span>
+<span class="fc" id="L35">                    String subject = decoded.getSubject();</span>
+<span class="pc bpc" id="L36" title="2 of 4 branches missed.">                    return subject == null || subject.isBlank()</span>
+<span class="nc" id="L37">                        ? decoded.getClaim(&quot;id&quot;).asString()</span>
+<span class="fc" id="L38">                        : subject;</span>
+                })
+<span class="fc" id="L40">                .flatMap(userRepository::findById)</span>
+<span class="fc" id="L41">                .ifPresent(user -&gt; {</span>
+<span class="fc" id="L42">                    UsernamePasswordAuthenticationToken authentication =</span>
+                        new UsernamePasswordAuthenticationToken(
+<span class="fc" id="L44">                            user.getId(),</span>
+                            null,
+<span class="fc" id="L46">                            List.of(new SimpleGrantedAuthority(&quot;ROLE_&quot; + user.getRole().name()))</span>
+                        );
+<span class="fc" id="L48">                    SecurityContextHolder.getContext().setAuthentication(authentication);</span>
+<span class="fc" id="L49">                });</span>
+        }
+
+<span class="fc" id="L52">        filterChain.doFilter(request, response);</span>
+<span class="fc" id="L53">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

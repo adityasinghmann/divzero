@@ -1,0 +1,1 @@
+2026-12-14T11:12:11.246Z  INFO 1 --- [divzero-api] [           main] com.divzero.DivZeroApplication           : The following 1 profile is active: "bench"

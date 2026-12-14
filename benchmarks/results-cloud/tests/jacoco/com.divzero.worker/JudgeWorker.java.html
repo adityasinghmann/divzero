@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>JudgeWorker.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">divzero-api</a> &gt; <a href="index.source.html" class="el_package">com.divzero.worker</a> &gt; <span class="el_source">JudgeWorker.java</span></div><h1>JudgeWorker.java</h1><pre class="source lang-java linenums">package com.divzero.worker;
+
+import com.divzero.dto.JudgeResult;
+import com.divzero.event.SubmissionCompletedEvent;
+import com.divzero.event.SubmissionCreatedEvent;
+import com.divzero.event.SubmissionEventPublisher;
+import com.divzero.service.JudgeService;
+import com.divzero.service.SubmissionService;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.kafka.annotation.KafkaListener;
+import org.springframework.messaging.handler.annotation.Payload;
+import org.springframework.stereotype.Component;
+
+<span class="fc" id="L16">@Slf4j</span>
+@Component
+// Absent on API instances started with JUDGE_WORKER_ENABLED=false: those never touch Docker.
+@ConditionalOnProperty(prefix = &quot;app.judge&quot;, name = &quot;worker-enabled&quot;, havingValue = &quot;true&quot;, matchIfMissing = true)
+@RequiredArgsConstructor
+public class JudgeWorker {
+
+    private final SubmissionService submissionService;
+    private final JudgeService judgeService;
+    private final SubmissionEventPublisher eventPublisher;
+
+    /**
+     * Delivery is at least once (the outbox may re-send, Kafka may redeliver after a crash or
+     * rebalance), so this must tolerate duplicates: markRunning refuses a terminal submission,
+     * so a duplicate of a judged submission never runs the code again.
+     */
+    @KafkaListener(
+        topics = &quot;${app.kafka.topics.submission-created}&quot;,
+        groupId = &quot;${app.kafka.judge-group-id}&quot;
+    )
+    public void handleSubmissionCreated(@Payload SubmissionCreatedEvent event) {
+<span class="fc" id="L37">        log.info(</span>
+            &quot;Consumed SubmissionCreated event submissionId={} problemId={}&quot;,
+<span class="fc" id="L39">            event.submissionId(),</span>
+<span class="fc" id="L40">            event.problemId()</span>
+        );
+<span class="fc bfc" id="L42" title="All 2 branches covered.">        if (!submissionService.markRunning(event.submissionId())) {</span>
+<span class="fc" id="L43">            return;</span>
+        }
+<span class="fc" id="L45">        JudgeResult result = judgeService.judge(event);</span>
+<span class="fc" id="L46">        SubmissionCompletedEvent completed = SubmissionCompletedEvent.fromJudgeResult(event.submissionId(), result);</span>
+
+        // The verdict is persisted here, by the process that produced it, before anything is
+        // announced. Persistence therefore never depends on some API instance consuming the
+        // completion event, and the offset of this record is committed only after it (a crash
+        // before this line redelivers the record and the submission is judged again).
+<span class="fc" id="L52">        submissionService.handleSubmissionCompleted(completed);</span>
+
+        // A notification only: every API instance re-reads the committed row and pushes it to the
+        // SSE streams it holds. If it cannot be sent, nothing is lost; open streams pick the
+        // verdict up from the database on their next heartbeat, and retrying here would only
+        // re-run the listener for a submission that is already terminal.
+        try {
+<span class="fc" id="L59">            eventPublisher.publishSubmissionCompleted(completed);</span>
+<span class="fc" id="L60">        } catch (RuntimeException error) {</span>
+<span class="fc" id="L61">            log.warn(</span>
+                &quot;Verdict persisted but its completion notification was not published submissionId={}&quot;,
+<span class="fc" id="L63">                event.submissionId(),</span>
+                error
+            );
+<span class="fc" id="L66">        }</span>
+<span class="fc" id="L67">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>
