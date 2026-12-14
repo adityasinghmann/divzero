@@ -1,0 +1,23 @@
+{
+ "metrics": {
+  "http_req_duration": {
+   "min": 1.65,
+   "avg": 38.64,
+   "med": 36.0,
+   "p(90)": 66.86,
+   "p(95)": 77.86,
+   "p(99)": 101.29,
+   "max": 234.24
+  },
+  "http_reqs": {
+   "count": 76825,
+   "rate": 1279.854661
+  },
+  "http_req_failed": {
+   "passes": 0,
+   "fails": 76825,
+   "value": 0.0
+  }
+ },
+ "rebuilt_from": "none-problem-run1.txt"
+}

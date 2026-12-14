@@ -1,0 +1,23 @@
+{
+ "metrics": {
+  "http_req_duration": {
+   "min": 1.2,
+   "avg": 22.21,
+   "med": 20.21,
+   "p(90)": 38.8,
+   "p(95)": 45.77,
+   "p(99)": 61.76,
+   "max": 132.88
+  },
+  "http_reqs": {
+   "count": 132558,
+   "rate": 2208.766802
+  },
+  "http_req_failed": {
+   "passes": 0,
+   "fails": 132558,
+   "value": 0.0
+  }
+ },
+ "rebuilt_from": "redis-problems-run2.txt"
+}

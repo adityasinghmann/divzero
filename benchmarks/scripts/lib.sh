@@ -25,7 +25,10 @@ kafka() { docker exec -i "${PROJECT}-kafka-1" "$@"; }
 # Python and k6 run inside the compose network: they reach api:3000 directly and share the
 # Docker VM's clock with the application and docker-events timestamps.
 py() { docker run --rm -i --network "$NET" -v "$(winpath "$BENCH_DIR"):/bench" -w /bench -e PYTHONPATH=/bench/scripts "$PY_IMAGE" python -u "$@"; }
-k6run() { docker run --rm -i --network "$NET" -v "$(winpath "$BENCH_DIR"):/bench" -w /bench "$K6_IMAGE" "$@"; }
+# On a Linux host the bind mount keeps host permissions, and k6's image runs as uid 12345, which
+# cannot write --summary-export files into the checkout; run it as the calling user there.
+k6user() { command -v cygpath >/dev/null 2>&1 || printf -- '--user=%s:%s' "$(id -u)" "$(id -g)"; }
+k6run() { docker run --rm -i $(k6user) --network "$NET" -v "$(winpath "$BENCH_DIR"):/bench" -w /bench "$K6_IMAGE" "$@"; }
 
 # Waits until an API instance answers /api/health from inside the network.
 wait_api() {

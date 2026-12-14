@@ -1,0 +1,23 @@
+{
+ "metrics": {
+  "http_req_duration": {
+   "min": 4.14,
+   "avg": 56.41,
+   "med": 52.92,
+   "p(90)": 90.06,
+   "p(95)": 103.08,
+   "p(99)": 134.15,
+   "max": 242.42
+  },
+  "http_reqs": {
+   "count": 52564,
+   "rate": 875.566525
+  },
+  "http_req_failed": {
+   "passes": 0,
+   "fails": 52564,
+   "value": 0.0
+  }
+ },
+ "rebuilt_from": "vus50-run1.txt"
+}

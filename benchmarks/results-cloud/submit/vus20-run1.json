@@ -1,0 +1,23 @@
+{
+ "metrics": {
+  "http_req_duration": {
+   "min": 4.93,
+   "avg": 41.29,
+   "med": 37.62,
+   "p(90)": 67.18,
+   "p(95)": 78.47,
+   "p(99)": 104.44,
+   "max": 213.98
+  },
+  "http_reqs": {
+   "count": 28733,
+   "rate": 478.716359
+  },
+  "http_req_failed": {
+   "passes": 0,
+   "fails": 28733,
+   "value": 0.0
+  }
+ },
+ "rebuilt_from": "vus20-run1.txt"
+}

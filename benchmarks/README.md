@@ -47,6 +47,21 @@ RESULTS.md only need the `*.json` summaries.
 Tear down: `docker compose -p divzero-bench -f docker-compose.yml -f benchmarks/docker-compose.bench.yml --profile multi down -v`.
 This only removes the `divzero-bench` containers and volumes, never the dev stack's.
 
+## Running on GitHub Actions
+
+`.github/workflows/benchmarks.yml` runs the same scenarios on GitHub-hosted runners, one runner per
+group (reads, submit, e2e, reliability, throughput, tests), and uploads `results/` from each as an
+artifact. `.github/workflows/benchmarks-collect.yml` then merges the artifacts of one or more runs,
+rebuilds the tables, and commits them to `results-cloud/` (raw docker-event captures excluded).
+
+```bash
+gh workflow run benchmarks.yml                                   # all groups
+gh workflow run benchmarks.yml -f groups='["e2e","throughput"]'  # a subset
+gh workflow run benchmarks-collect.yml -f run_ids=<id>[,<id>...]
+```
+
+Results of the 2026-12-14 cloud run and a comparison with the laptop run: [RESULTS-CLOUD.md](RESULTS-CLOUD.md).
+
 ## Bench-only switches
 
 | Variable | Effect | Production value |

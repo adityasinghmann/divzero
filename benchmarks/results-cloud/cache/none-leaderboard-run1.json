@@ -1,0 +1,23 @@
+{
+ "metrics": {
+  "http_req_duration": {
+   "min": 6.95,
+   "avg": 113.0,
+   "med": 107.34,
+   "p(90)": 191.37,
+   "p(95)": 216.01,
+   "p(99)": 293.56,
+   "max": 525.28
+  },
+  "http_reqs": {
+   "count": 26500,
+   "rate": 441.024527
+  },
+  "http_req_failed": {
+   "passes": 0,
+   "fails": 26500,
+   "value": 0.0
+  }
+ },
+ "rebuilt_from": "none-leaderboard-run1.txt"
+}

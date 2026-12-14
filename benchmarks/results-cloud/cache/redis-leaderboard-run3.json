@@ -1,0 +1,23 @@
+{
+ "metrics": {
+  "http_req_duration": {
+   "min": 0.75914,
+   "avg": 15.79,
+   "med": 14.86,
+   "p(90)": 24.19,
+   "p(95)": 28.14,
+   "p(99)": 38.07,
+   "max": 107.24
+  },
+  "http_reqs": {
+   "count": 184954,
+   "rate": 3081.127443
+  },
+  "http_req_failed": {
+   "passes": 0,
+   "fails": 184954,
+   "value": 0.0
+  }
+ },
+ "rebuilt_from": "redis-leaderboard-run3.txt"
+}
