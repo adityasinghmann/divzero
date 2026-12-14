@@ -40,7 +40,9 @@ wait_api() {
 # Waits until a service's log contains a line (e.g. partitions assigned).
 wait_log() {
   local svc="$1" pattern="$2" deadline=$((SECONDS + ${3:-180}))
-  until dc logs --no-color "$svc" 2>/dev/null | grep -q -- "$pattern"; do
+  # grep reads the whole stream (no -q): with -q it exits at the first match, `docker logs` dies
+  # of SIGPIPE, and under pipefail the pipeline fails even though the line is there.
+  until dc logs --no-color "$svc" 2>/dev/null | grep -- "$pattern" >/dev/null; do
     [ $SECONDS -lt $deadline ] || { log "timed out waiting for '$pattern' in $svc"; return 1; }
     sleep 2
   done

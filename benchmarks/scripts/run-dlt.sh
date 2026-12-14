@@ -13,7 +13,7 @@ since=$(date -u +%Y-%m-%dT%H:%M:%SZ)
 kafka /opt/kafka/bin/kafka-console-consumer.sh --bootstrap-server localhost:9092 --topic divzero.submission.created \
   --from-beginning --max-messages 1 --timeout-ms 15000 --property print.headers=true --property print.key=true \
   2>/dev/null > "$out/sample-record.txt" || true
-type_header=$(grep -oE '__TypeId__:[A-Za-z0-9_.$]+' "$out/sample-record.txt" | head -1)
+type_header=$(grep -oE '__TypeId__:[A-Za-z0-9_.$]+' "$out/sample-record.txt" | head -1 || true)
 [ -n "$type_header" ] || type_header="__TypeId__:com.divzero.event.SubmissionCreatedEvent"
 
 sid="benchdlt$(date +%s)"
@@ -29,7 +29,7 @@ echo "sent_at=$t_sent" >> "$out/forged-record.txt"
 
 log "waiting for the dead-letter handler"
 for i in $(seq 1 60); do
-  dc logs --no-color --since "$since" api judge 2>&1 | grep -q "Dead-lettered submission does not exist submissionId=$sid" && break
+  dc logs --no-color --since "$since" api judge 2>&1 | grep "Dead-lettered submission does not exist submissionId=$sid" >/dev/null && break
   sleep 2
 done
 dc logs --no-color --since "$since" api judge > "$out/logs.txt" 2>&1
