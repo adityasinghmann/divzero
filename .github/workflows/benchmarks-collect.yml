@@ -1,13 +1,13 @@
 name: Collect benchmark results
 
-# Downloads the bench-* artifacts of one Benchmarks run, builds the RESULTS.md tables with
+# Downloads the bench-* artifacts of one or more Benchmarks runs, builds the RESULTS.md tables with
 # benchmarks/scripts/aggregate.py, and commits everything except the raw docker-event captures
 # to benchmarks/results-cloud/ on the chosen branch.
 on:
   workflow_dispatch:
     inputs:
-      run_id:
-        description: "Run id of the Benchmarks workflow"
+      run_ids:
+        description: "Comma-separated run ids of the Benchmarks workflow"
         required: true
       branch:
         description: "Branch to commit the results to"
@@ -25,12 +25,18 @@ jobs:
         with:
           ref: ${{ inputs.branch }}
 
-      - uses: actions/download-artifact@v4
-        with:
-          pattern: bench-*
-          run-id: ${{ inputs.run_id }}
-          github-token: ${{ github.token }}
-          path: /tmp/art
+      - name: Download bench-* artifacts (later run ids win for the same group)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p /tmp/art
+          for id in $(echo "${{ inputs.run_ids }}" | tr ',' ' '); do
+            for name in $(gh api "repos/${{ github.repository }}/actions/runs/$id/artifacts" --jq '.artifacts[].name' | grep '^bench-'); do
+              rm -rf "/tmp/art/$name"
+              gh run download "$id" -R "${{ github.repository }}" -n "$name" -D "/tmp/art/$name"
+            done
+          done
+          ls /tmp/art
 
       - name: Merge groups and aggregate
         run: |
@@ -49,7 +55,7 @@ jobs:
           python3 benchmarks/scripts/aggregate.py > "$out/TABLES.md" 2> "$out/aggregate-stderr.txt" || echo "aggregate.py exited $?" >> "$out/aggregate-stderr.txt"
           cp -r benchmarks/results/. "$out/"
           find "$out" -name '*-events.jsonl' -delete
-          echo "Benchmarks run: https://github.com/${{ github.repository }}/actions/runs/${{ inputs.run_id }}" > "$out/SOURCE.txt"
+          for id in $(echo "${{ inputs.run_ids }}" | tr ',' ' '); do echo "Benchmarks run: https://github.com/${{ github.repository }}/actions/runs/$id"; done > "$out/SOURCE.txt"
           git checkout -- benchmarks/results
           du -sh "$out"
 
@@ -58,5 +64,5 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add benchmarks/results-cloud
-          git commit -m "Benchmark results from GitHub Actions run ${{ inputs.run_id }}" || exit 0
+          git commit -m "Benchmark results from GitHub Actions runs ${{ inputs.run_ids }}" || exit 0
           git push origin HEAD:${{ inputs.branch }}
