@@ -1,0 +1,232 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>VerdictServiceImpl.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">divzero-api</a> &gt; <a href="index.source.html" class="el_package">com.divzero.service.impl</a> &gt; <span class="el_source">VerdictServiceImpl.java</span></div><h1>VerdictServiceImpl.java</h1><pre class="source lang-java linenums">package com.divzero.service.impl;
+
+import com.divzero.dto.CompileResult;
+import com.divzero.dto.ExecutionResult;
+import com.divzero.dto.JudgeResult;
+import com.divzero.entity.SubmissionStatus;
+import com.divzero.service.VerdictService;
+import java.util.Arrays;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+
+<span class="fc" id="L17">@Slf4j</span>
+@Service
+<span class="fc" id="L19">public class VerdictServiceImpl implements VerdictService {</span>
+
+    private static final String LANGUAGE = &quot;cpp&quot;;
+<span class="fc" id="L22">    private static final int OOM_KILLED_EXIT_CODE = 137;</span>
+
+    @Override
+    public JudgeResult compilationError(CompileResult compileResult) {
+<span class="pc bpc" id="L26" title="1 of 2 branches missed.">        String details = compileResult.processResult().stderr().isBlank()</span>
+<span class="nc" id="L27">            ? compileResult.processResult().stdout()</span>
+<span class="fc" id="L28">            : compileResult.processResult().stderr();</span>
+<span class="pc bpc" id="L29" title="1 of 2 branches missed.">        if (compileResult.processResult().timedOut()) {</span>
+<span class="nc bnc" id="L30" title="All 2 branches missed.">            details = details.isBlank() ? &quot;Compilation timed out.&quot; : details + &quot;\nCompilation timed out.&quot;;</span>
+        }
+
+<span class="fc" id="L33">        return result(</span>
+<span class="fc" id="L34">            SubmissionStatus.COMPILATION_ERROR,</span>
+<span class="fc" id="L35">            body(&quot;message&quot;, &quot;Compilation Error&quot;, &quot;errorDetails&quot;, details),</span>
+<span class="fc" id="L36">            compileResult.compileTimeMs(),</span>
+<span class="fc" id="L37">            0L,</span>
+<span class="fc" id="L38">            null,</span>
+<span class="fc" id="L39">            compileResult.logs()</span>
+        );
+    }
+
+    @Override
+    public Optional&lt;JudgeResult&gt; evaluateExecution(
+        CompileResult compileResult,
+        List&lt;ExecutionResult&gt; executions
+    ) {
+<span class="pc bpc" id="L48" title="1 of 2 branches missed.">        if (executions.isEmpty()) {</span>
+<span class="nc" id="L49">            return Optional.empty();</span>
+        }
+
+<span class="fc" id="L52">        ExecutionResult latest = executions.get(executions.size() - 1);</span>
+<span class="pc bpc" id="L53" title="1 of 4 branches missed.">        if (latest.timedOut() || latest.exitCode() == 124) {</span>
+<span class="fc" id="L54">            return Optional.of(result(</span>
+<span class="fc" id="L55">                SubmissionStatus.TIME_LIMIT_EXCEEDED,</span>
+<span class="fc" id="L56">                body(&quot;message&quot;, &quot;Time Limit Exceeded on test &quot; + latest.testId()),</span>
+<span class="fc" id="L57">                compileResult.compileTimeMs(),</span>
+<span class="fc" id="L58">                totalExecutionTime(executions),</span>
+<span class="fc" id="L59">                maxMemoryUsage(executions),</span>
+<span class="fc" id="L60">                judgeLogs(compileResult, executions)</span>
+            ));
+        }
+
+        // 137 = 128 + SIGKILL. Inside the sandbox the only sender of SIGKILL is the kernel OOM
+        // killer enforcing the container's memory limit (a host-side timeout kill is reported as
+        // timedOut and handled above), so this is the problem's memory limit, not a crash.
+<span class="fc bfc" id="L67" title="All 2 branches covered.">        if (latest.exitCode() == OOM_KILLED_EXIT_CODE) {</span>
+<span class="fc" id="L68">            return Optional.of(result(</span>
+<span class="fc" id="L69">                SubmissionStatus.MEMORY_LIMIT_EXCEEDED,</span>
+<span class="fc" id="L70">                body(&quot;message&quot;, &quot;Memory Limit Exceeded on test &quot; + latest.testId()),</span>
+<span class="fc" id="L71">                compileResult.compileTimeMs(),</span>
+<span class="fc" id="L72">                totalExecutionTime(executions),</span>
+<span class="fc" id="L73">                maxMemoryUsage(executions),</span>
+<span class="fc" id="L74">                judgeLogs(compileResult, executions)</span>
+            ));
+        }
+
+<span class="fc bfc" id="L78" title="All 2 branches covered.">        if (!latest.successful()) {</span>
+<span class="fc" id="L79">            Map&lt;String, Object&gt; runtimeErrorBody = body(</span>
+<span class="fc" id="L80">                &quot;message&quot;, &quot;Runtime Error on test &quot; + latest.testId(),</span>
+<span class="fc" id="L81">                &quot;exitCode&quot;, latest.exitCode()</span>
+            );
+            // stderr is only echoed for samples: a submission could print a hidden test's input
+            // to stderr and crash on purpose to exfiltrate it.
+<span class="fc bfc" id="L85" title="All 2 branches covered.">            if (latest.sample()) {</span>
+<span class="fc" id="L86">                runtimeErrorBody.put(&quot;stderr&quot;, latest.stderr().trim());</span>
+            }
+<span class="fc" id="L88">            return Optional.of(result(</span>
+<span class="fc" id="L89">                SubmissionStatus.RUNTIME_ERROR,</span>
+<span class="fc" id="L90">                runtimeErrorBody,</span>
+<span class="fc" id="L91">                compileResult.compileTimeMs(),</span>
+<span class="fc" id="L92">                totalExecutionTime(executions),</span>
+<span class="fc" id="L93">                maxMemoryUsage(executions),</span>
+<span class="fc" id="L94">                judgeLogs(compileResult, executions)</span>
+            ));
+        }
+
+<span class="fc" id="L98">        String cleanUserOutput = normalizeOutput(latest.stdout());</span>
+<span class="fc" id="L99">        String cleanExpectedOutput = normalizeOutput(latest.correctOutput());</span>
+<span class="fc bfc" id="L100" title="All 2 branches covered.">        if (!cleanUserOutput.equals(cleanExpectedOutput)) {</span>
+<span class="fc" id="L101">            Map&lt;String, Object&gt; wrongAnswerBody = body(</span>
+<span class="fc" id="L102">                &quot;message&quot;, &quot;Failed on test &quot; + latest.testId() + &quot; (Wrong Answer)&quot;</span>
+            );
+            // A hidden test's data never leaves the server, including the program's own output,
+            // which could simply echo the input back.
+<span class="fc bfc" id="L106" title="All 2 branches covered.">            if (latest.sample()) {</span>
+<span class="fc" id="L107">                wrongAnswerBody.put(&quot;input&quot;, latest.input());</span>
+<span class="fc" id="L108">                wrongAnswerBody.put(&quot;correctOutput&quot;, cleanExpectedOutput);</span>
+<span class="fc" id="L109">                wrongAnswerBody.put(&quot;userOutput&quot;, cleanUserOutput);</span>
+            }
+<span class="fc" id="L111">            return Optional.of(result(</span>
+<span class="fc" id="L112">                SubmissionStatus.WRONG_ANSWER,</span>
+<span class="fc" id="L113">                wrongAnswerBody,</span>
+<span class="fc" id="L114">                compileResult.compileTimeMs(),</span>
+<span class="fc" id="L115">                totalExecutionTime(executions),</span>
+<span class="fc" id="L116">                maxMemoryUsage(executions),</span>
+<span class="fc" id="L117">                judgeLogs(compileResult, executions)</span>
+            ));
+        }
+
+<span class="fc" id="L121">        return Optional.empty();</span>
+    }
+
+    @Override
+    public JudgeResult accepted(CompileResult compileResult, List&lt;ExecutionResult&gt; executions) {
+<span class="fc" id="L126">        return result(</span>
+<span class="fc" id="L127">            SubmissionStatus.ACCEPTED,</span>
+<span class="fc" id="L128">            body(&quot;message&quot;, &quot;Accepted&quot;, &quot;status&quot;, &quot;All tests passed!&quot;),</span>
+<span class="fc" id="L129">            compileResult.compileTimeMs(),</span>
+<span class="fc" id="L130">            totalExecutionTime(executions),</span>
+<span class="fc" id="L131">            maxMemoryUsage(executions),</span>
+<span class="fc" id="L132">            judgeLogs(compileResult, executions)</span>
+        );
+    }
+
+    @Override
+    public JudgeResult internalError(
+        CompileResult compileResult,
+        List&lt;ExecutionResult&gt; executions,
+        Exception error
+    ) {
+<span class="fc" id="L142">        log.error(&quot;Internal judge error&quot;, error);</span>
+<span class="fc" id="L143">        String logs = judgeLogs(compileResult, executions) + &quot;\n[internal]\n&quot; + error;</span>
+<span class="fc" id="L144">        return result(</span>
+<span class="fc" id="L145">            SubmissionStatus.INTERNAL_ERROR,</span>
+            // The exception stays in judgeLogs (server side); it is never handed to the client.
+<span class="fc" id="L147">            body(&quot;message&quot;, &quot;Error while submitting code&quot;),</span>
+<span class="fc bfc" id="L148" title="All 2 branches covered.">            compileResult == null ? 0L : compileResult.compileTimeMs(),</span>
+<span class="fc" id="L149">            totalExecutionTime(executions),</span>
+<span class="fc" id="L150">            maxMemoryUsage(executions),</span>
+<span class="fc" id="L151">            logs</span>
+        );
+    }
+
+    private JudgeResult result(
+        SubmissionStatus status,
+        Map&lt;String, Object&gt; responseBody,
+        long compileTimeMs,
+        long executionTimeMs,
+        Long memoryUsageKb,
+        String judgeLogs
+    ) {
+<span class="fc" id="L163">        return new JudgeResult(</span>
+<span class="fc" id="L164">            status,</span>
+<span class="fc" id="L165">            status.displayVerdict(),</span>
+<span class="fc" id="L166">            responseBody,</span>
+<span class="fc" id="L167">            compileTimeMs,</span>
+<span class="fc" id="L168">            executionTimeMs,</span>
+<span class="fc" id="L169">            memoryUsageKb,</span>
+<span class="fc" id="L170">            LANGUAGE,</span>
+<span class="fc" id="L171">            judgeLogs</span>
+        );
+    }
+
+    /**
+     * Makes output comparison insensitive to the differences that carry no meaning: line-ending
+     * style, trailing spaces at the end of a line, and blank lines at the end of the output.
+     *
+     * &lt;p&gt;Leading whitespace is deliberately preserved. Indentation can be part of a correct
+     * answer (trees, grids, formatted tables), so stripping it would accept wrong output.
+     */
+    private String normalizeOutput(String raw) {
+<span class="pc bpc" id="L183" title="1 of 2 branches missed.">        if (raw == null) {</span>
+<span class="nc" id="L184">            return &quot;&quot;;</span>
+        }
+
+<span class="fc" id="L187">        String[] lines = raw.replace(&quot;\r\n&quot;, &quot;\n&quot;).replace('\r', '\n').split(&quot;\n&quot;, -1);</span>
+<span class="fc bfc" id="L188" title="All 2 branches covered.">        for (int i = 0; i &lt; lines.length; i++) {</span>
+<span class="fc" id="L189">            lines[i] = lines[i].stripTrailing();</span>
+        }
+
+<span class="fc" id="L192">        int end = lines.length;</span>
+<span class="pc bpc" id="L193" title="1 of 4 branches missed.">        while (end &gt; 0 &amp;&amp; lines[end - 1].isEmpty()) {</span>
+<span class="fc" id="L194">            end--;</span>
+        }
+
+<span class="fc" id="L197">        return String.join(&quot;\n&quot;, Arrays.copyOf(lines, end));</span>
+    }
+
+    private long totalExecutionTime(List&lt;ExecutionResult&gt; executions) {
+<span class="fc" id="L201">        return executions.stream()</span>
+<span class="fc" id="L202">            .mapToLong(ExecutionResult::executionTimeMs)</span>
+<span class="fc" id="L203">            .sum();</span>
+    }
+
+    /** Null when no test reported a reading, so an unmeasured run is never reported as a number. */
+    private Long maxMemoryUsage(List&lt;ExecutionResult&gt; executions) {
+<span class="fc" id="L208">        return executions.stream()</span>
+<span class="fc" id="L209">            .map(ExecutionResult::memoryUsageKb)</span>
+<span class="fc" id="L210">            .filter(Objects::nonNull)</span>
+<span class="fc" id="L211">            .max(Long::compare)</span>
+<span class="fc" id="L212">            .orElse(null);</span>
+    }
+
+    private String judgeLogs(CompileResult compileResult, List&lt;ExecutionResult&gt; executions) {
+<span class="fc" id="L216">        StringBuilder logs = new StringBuilder();</span>
+<span class="fc bfc" id="L217" title="All 2 branches covered.">        if (compileResult != null) {</span>
+<span class="fc" id="L218">            logs.append(compileResult.logs());</span>
+        }
+<span class="fc" id="L220">        executions.forEach(execution -&gt; logs.append('\n').append(execution.logs()));</span>
+<span class="fc" id="L221">        return logs.toString();</span>
+    }
+
+    private Map&lt;String, Object&gt; body(Object... entries) {
+<span class="fc" id="L225">        Map&lt;String, Object&gt; body = new LinkedHashMap&lt;&gt;();</span>
+<span class="fc bfc" id="L226" title="All 2 branches covered.">        for (int i = 0; i &lt; entries.length; i += 2) {</span>
+<span class="fc" id="L227">            body.put((String) entries[i], entries[i + 1]);</span>
+        }
+<span class="fc" id="L229">        return body;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

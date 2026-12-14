@@ -2,13 +2,27 @@ package com.divzero.repository;
 
 import com.divzero.entity.SubmissionEntity;
 import com.divzero.entity.SubmissionStatus;
+import jakarta.persistence.LockModeType;
 import java.util.List;
+import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 public interface SubmissionRepository extends JpaRepository<SubmissionEntity, String> {
 
     List<SubmissionEntity> findByProblemIdAndUserIdOrderByTimeDesc(String problemId, String userId);
+
+    /**
+     * SELECT ... FOR UPDATE. Every status transition reads through this, so "is it terminal yet?"
+     * and the write that follows happen under one row lock and cannot interleave with another
+     * transition (judge markRunning, a completion on another instance, a failed publish). Must be
+     * called inside a transaction; the lock is held until it commits.
+     */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select s from SubmissionEntity s where s.id = :id")
+    Optional<SubmissionEntity> findByIdForUpdate(@Param("id") String id);
 
     boolean existsByUserIdAndProblemIdAndStatus(String userId, String problemId, SubmissionStatus status);
 

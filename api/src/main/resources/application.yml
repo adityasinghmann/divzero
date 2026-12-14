@@ -76,7 +76,6 @@ app:
     retry-max-attempts: ${KAFKA_RETRY_MAX_ATTEMPTS:3}
     retry-backoff-ms: ${KAFKA_RETRY_BACKOFF_MS:2000}
     publish-timeout-ms: ${KAFKA_PUBLISH_TIMEOUT_MS:10000}
-    submit-wait-timeout-ms: ${SUBMISSION_RESULT_WAIT_TIMEOUT_MS:5000}
     topic-partitions: ${KAFKA_TOPIC_PARTITIONS:3}
     topic-replicas: ${KAFKA_TOPIC_REPLICAS:1}
     topics:
@@ -91,6 +90,18 @@ app:
     problem-list-ttl-seconds: ${CACHE_PROBLEM_LIST_TTL_SECONDS:300}
     problem-details-ttl-seconds: ${CACHE_PROBLEM_DETAILS_TTL_SECONDS:300}
     leaderboard-ttl-seconds: ${CACHE_LEADERBOARD_TTL_SECONDS:120}
+  sse:
+    emitter-timeout-ms: ${SSE_EMITTER_TIMEOUT_MS:300000}
+    heartbeat-interval-ms: ${SSE_HEARTBEAT_INTERVAL_MS:15000}
+    max-streams-per-user: ${SSE_MAX_STREAMS_PER_USER:10}
+  outbox:
+    relay-enabled: ${OUTBOX_RELAY_ENABLED:true}
+    poll-interval-ms: ${OUTBOX_POLL_INTERVAL_MS:1000}
+    batch-size: ${OUTBOX_BATCH_SIZE:50}
+    max-attempts: ${OUTBOX_MAX_ATTEMPTS:10}
+    initial-backoff-ms: ${OUTBOX_INITIAL_BACKOFF_MS:1000}
+    max-backoff-ms: ${OUTBOX_MAX_BACKOFF_MS:60000}
+    retention-ms: ${OUTBOX_RETENTION_MS:86400000}
 
 logging:
   level:

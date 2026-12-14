@@ -24,6 +24,11 @@ public class JudgeWorker {
     private final JudgeService judgeService;
     private final SubmissionEventPublisher eventPublisher;
 
+    /**
+     * Delivery is at least once (the outbox may re-send, Kafka may redeliver after a crash or
+     * rebalance), so this must tolerate duplicates: markRunning refuses a terminal submission,
+     * so a duplicate of a judged submission never runs the code again.
+     */
     @KafkaListener(
         topics = "${app.kafka.topics.submission-created}",
         groupId = "${app.kafka.judge-group-id}"
@@ -38,8 +43,26 @@ public class JudgeWorker {
             return;
         }
         JudgeResult result = judgeService.judge(event);
-        eventPublisher.publishSubmissionCompleted(
-            SubmissionCompletedEvent.fromJudgeResult(event.submissionId(), result)
-        );
+        SubmissionCompletedEvent completed = SubmissionCompletedEvent.fromJudgeResult(event.submissionId(), result);
+
+        // The verdict is persisted here, by the process that produced it, before anything is
+        // announced. Persistence therefore never depends on some API instance consuming the
+        // completion event, and the offset of this record is committed only after it (a crash
+        // before this line redelivers the record and the submission is judged again).
+        submissionService.handleSubmissionCompleted(completed);
+
+        // A notification only: every API instance re-reads the committed row and pushes it to the
+        // SSE streams it holds. If it cannot be sent, nothing is lost; open streams pick the
+        // verdict up from the database on their next heartbeat, and retrying here would only
+        // re-run the listener for a submission that is already terminal.
+        try {
+            eventPublisher.publishSubmissionCompleted(completed);
+        } catch (RuntimeException error) {
+            log.warn(
+                "Verdict persisted but its completion notification was not published submissionId={}",
+                event.submissionId(),
+                error
+            );
+        }
     }
 }

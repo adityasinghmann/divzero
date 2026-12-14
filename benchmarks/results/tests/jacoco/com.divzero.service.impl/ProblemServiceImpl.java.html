@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ProblemServiceImpl.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">divzero-api</a> &gt; <a href="index.source.html" class="el_package">com.divzero.service.impl</a> &gt; <span class="el_source">ProblemServiceImpl.java</span></div><h1>ProblemServiceImpl.java</h1><pre class="source lang-java linenums">package com.divzero.service.impl;
+
+import com.divzero.dto.CreateProblemRequest;
+import com.divzero.dto.ProblemDetailsResponse;
+import com.divzero.dto.ProblemResponse;
+import com.divzero.entity.ProblemEntity;
+import com.divzero.repository.ProblemRepository;
+import com.divzero.service.CacheInvalidationService;
+import com.divzero.service.ProblemReadService;
+import com.divzero.service.ProblemService;
+import java.util.Map;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+<span class="fc" id="L19">@Slf4j</span>
+@Service
+@RequiredArgsConstructor
+public class ProblemServiceImpl implements ProblemService {
+
+    private final ProblemRepository problemRepository;
+    private final ProblemReadService problemReadService;
+    private final CacheInvalidationService cacheInvalidationService;
+
+    @Override
+    @Transactional
+    public ResponseEntity&lt;Object&gt; createProblem(String authorizationHeader, CreateProblemRequest request) {
+        // Admin authorization is enforced by @PreAuthorize on ProblemController.createProblem.
+        try {
+            // Null limits fall through to the entity's @PrePersist defaults, which mirror V4.
+<span class="fc" id="L34">            ProblemEntity problem = ProblemEntity.builder()</span>
+<span class="fc" id="L35">                .title(request.getTitle())</span>
+<span class="fc" id="L36">                .description(request.getDescription())</span>
+<span class="fc" id="L37">                .timeLimitMs(request.getTimeLimitMs())</span>
+<span class="fc" id="L38">                .memoryLimitMb(request.getMemoryLimitMb())</span>
+<span class="fc" id="L39">                .difficulty(request.getDifficulty())</span>
+<span class="fc" id="L40">                .build();</span>
+<span class="fc" id="L41">            ProblemResponse response = ProblemResponse.fromEntity(problemRepository.save(problem));</span>
+<span class="fc" id="L42">            cacheInvalidationService.evictProblemList();</span>
+
+<span class="fc" id="L44">            return ResponseEntity.status(HttpStatus.CREATED)</span>
+<span class="fc" id="L45">                .body(Map.of(&quot;status&quot;, &quot;ok&quot;, &quot;response&quot;, response));</span>
+<span class="nc" id="L46">        } catch (Exception error) {</span>
+<span class="nc" id="L47">            log.warn(&quot;Error while creating the problem&quot;, error);</span>
+<span class="nc" id="L48">            return ResponseEntity.status(HttpStatus.BAD_REQUEST)</span>
+<span class="nc" id="L49">                .body(Map.of(&quot;message&quot;, &quot;Error while creating the problem&quot;));</span>
+        }
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public ResponseEntity&lt;Object&gt; getProblems() {
+        try {
+<span class="fc" id="L57">            return ResponseEntity.ok(problemReadService.getProblemList());</span>
+<span class="nc" id="L58">        } catch (Exception error) {</span>
+<span class="nc" id="L59">            log.warn(&quot;Error while finding problems&quot;, error);</span>
+<span class="nc" id="L60">            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)</span>
+<span class="nc" id="L61">                .body(Map.of(&quot;message&quot;, &quot;Error while finding problems&quot;));</span>
+        }
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public ResponseEntity&lt;Object&gt; getProblemDetails(String problemId, boolean includeHidden) {
+<span class="pc bpc" id="L68" title="2 of 4 branches missed.">        if (problemId == null || problemId.isBlank()) {</span>
+<span class="nc" id="L69">            return ResponseEntity.status(HttpStatus.NOT_FOUND)</span>
+<span class="nc" id="L70">                .body(Map.of(&quot;message&quot;, &quot;Missing problem Id&quot;));</span>
+        }
+
+        try {
+<span class="fc" id="L74">            ProblemDetailsResponse problem = problemReadService.getProblemDetails(problemId);</span>
+<span class="pc bpc" id="L75" title="1 of 2 branches missed.">            if (problem == null) {</span>
+<span class="nc" id="L76">                return ResponseEntity.status(HttpStatus.NOT_FOUND)</span>
+<span class="nc" id="L77">                    .body(Map.of(&quot;message&quot;, &quot;Problem not found&quot;));</span>
+            }
+            // The cache holds every test; hidden ones are filtered here, per caller.
+<span class="fc bfc" id="L80" title="All 2 branches covered.">            return ResponseEntity.ok(includeHidden ? problem : problem.samplesOnly());</span>
+<span class="nc" id="L81">        } catch (Exception error) {</span>
+<span class="nc" id="L82">            log.warn(&quot;Error while finding problem details&quot;, error);</span>
+<span class="nc" id="L83">            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)</span>
+<span class="nc" id="L84">                .body(Map.of(&quot;message&quot;, &quot;Error while finding problem&quot;));</span>
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

@@ -1,4 +1,5 @@
 import { config } from './config';
+import { abortableSleep, type StreamOpenResult, type SubmissionStatusView, type WatchDeps } from './submissions';
 
 export const API_BASE = config.apiBase;
 
@@ -70,8 +71,49 @@ async function request<T>(
     }
     return { ok: false, message: errorMessage(body, res.status), status: res.status };
   }
-  // status is surfaced so callers can distinguish 200 (verdict inline) from 202 (still judging).
+  // status is surfaced so callers can tell 202 (accepted, judging asynchronously) from 200.
   return { ok: true, data: body as T, status: res.status };
+}
+
+/**
+ * Opens a Server-Sent Events stream with the same bearer token as every other request (native
+ * EventSource cannot send headers, and the token must never go in the URL). Errors before the
+ * stream starts come back as JSON, so both media types are accepted.
+ */
+async function openEventStream(
+  path: string,
+  token: string | null | undefined,
+  signal: AbortSignal,
+): Promise<StreamOpenResult> {
+  const headers: Record<string, string> = { Accept: 'text/event-stream, application/json' };
+  if (token) {
+    headers['Authorization'] = token;
+  }
+
+  let res: Response;
+  try {
+    res = await fetch(`${API_BASE}${path}`, { method: 'GET', headers, signal, cache: 'no-store' });
+  } catch (err) {
+    return { ok: false, message: err instanceof Error ? err.message : 'Network error', status: 0 };
+  }
+
+  const contentType = res.headers.get('Content-Type') ?? '';
+  if (res.ok && res.body && contentType.startsWith('text/event-stream')) {
+    return { ok: true, body: res.body };
+  }
+
+  const text = await res.text().catch(() => '');
+  let body: unknown = null;
+  try {
+    body = text ? JSON.parse(text) : null;
+  } catch {
+    body = null;
+  }
+  if (res.status === 401 && token) {
+    unauthorizedHandler?.();
+  }
+  // A 2xx that is not an event stream (e.g. a buffering proxy) is treated as a transient failure.
+  return { ok: false, message: errorMessage(body, res.status), status: res.ok ? 0 : res.status };
 }
 
 export const api = {
@@ -80,4 +122,16 @@ export const api = {
 
   post: <T>(path: string, body: unknown, token?: string | null) =>
     request<T>(path, { method: 'POST', body: JSON.stringify(body) }, token),
+
+  openEventStream,
 };
+
+/** Network bindings for watchSubmission, authenticated as `token`. */
+export function submissionWatchDeps(token: string | null): WatchDeps {
+  return {
+    openStream: (path, signal) => openEventStream(path, token, signal),
+    getStatus: (path) => request<SubmissionStatusView>(path, { method: 'GET', cache: 'no-store' }, token),
+    sleep: abortableSleep,
+    now: () => Date.now(),
+  };
+}

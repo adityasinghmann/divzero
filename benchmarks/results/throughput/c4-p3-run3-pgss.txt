@@ -1,0 +1,19 @@
+ calls | total_ms | mean_ms |                                                          query                                                           
+-------+----------+---------+--------------------------------------------------------------------------------------------------------------------------
+   247 |     3228 |   13.07 | select tce1_0."id",tce1_0."correctOutput",tce1_0."input",tce1_0."problemId",tce1_0."isSample" from "Test" tce1_0 where t
+   400 |     2447 |    6.12 | update "Submission" set "compileTimeMs"=$1,"executionTimeMs"=$2,"judgeLogs"=$3,"language"=$4,"memoryUsageKb"=$5,"problem
+  1325 |     2378 |    1.79 | select se1_0."id",se1_0."compileTimeMs",se1_0."executionTimeMs",se1_0."judgeLogs",se1_0."language",se1_0."memoryUsageKb"
+    22 |     1487 |   67.59 | DELETE FROM "SubmissionOutbox" WHERE "submissionId" IN ( SELECT "submissionId" FROM "SubmissionOutbox" WHERE "publishedA
+   200 |      452 |    2.26 | insert into "Submission" ("compileTimeMs","executionTimeMs","judgeLogs","language","memoryUsageKb","problemId","resultDe
+  1066 |      260 |    0.24 | select ue1_0."id",ue1_0."name",ue1_0."password",ue1_0."role",ue1_0."username" from "User" ue1_0 where ue1_0."id"=$1
+   200 |      201 |    1.01 | insert into "SubmissionOutbox" ("abandonedAt","attempts","createdAt","lastError","nextAttemptAt","payload","publishedAt"
+  1407 |      168 |    0.12 | SELECT * FROM "SubmissionOutbox" WHERE "publishedAt" IS NULL AND "abandonedAt" IS NULL AND "nextAttemptAt" <= $1 ORDER B
+     1 |      146 |  145.89 | select se1_0."id",se1_0."compileTimeMs",se1_0."executionTimeMs",se1_0."judgeLogs",se1_0."language",se1_0."memoryUsageKb"
+   666 |      124 |    0.19 | select se1_0."id",se1_0."compileTimeMs",se1_0."executionTimeMs",se1_0."judgeLogs",se1_0."language",se1_0."memoryUsageKb"
+   200 |      118 |    0.59 | select se1_0."id" from "Submission" se1_0 where se1_0."userId"=$1 and se1_0."problemId"=$2 and se1_0."status"=$3 fetch f
+     1 |      110 |  109.67 | select se1_0."id",se1_0."compileTimeMs",se1_0."executionTimeMs",se1_0."judgeLogs",se1_0."language",se1_0."memoryUsageKb"
+   247 |       95 |    0.38 | select pe1_0."id",pe1_0."description",pe1_0."difficulty",pe1_0."memoryLimitMb",pe1_0."timeLimitMs",pe1_0."title" from "P
+     1 |       88 |   87.69 | select se1_0."id",se1_0."compileTimeMs",se1_0."executionTimeMs",se1_0."judgeLogs",se1_0."language",se1_0."memoryUsageKb"
+     1 |       83 |   82.64 | select se1_0."id",se1_0."compileTimeMs",se1_0."executionTimeMs",se1_0."judgeLogs",se1_0."language",se1_0."memoryUsageKb"
+(15 rows)
+

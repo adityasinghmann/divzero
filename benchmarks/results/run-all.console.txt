@@ -1,0 +1,230 @@
+[09:45:07] === step ratelimit
+[09:45:51] api healthy
+{'sequential_status_sequence': [202, 202, 202, 202, 202, 202, 202, 202, 202, 202, 429, 429, 429, 429, 429], 'sequential_counts': {202: 10, 429: 5}, 'first_rejected_attempt': 11, 'retry_after_values': ['56', '59', '60'], 'rejection_body': {'message': 'Too many submissions. Try again shortly.', 'retryAfterSeconds': 56}, 'burst_counts': {202: 10, 429: 20}, 'rollover_counts': {202: 1}, 'accepted_ms': {'n': 20, 'min': 52.76036262512207, 'p50': 704.7679424285889, 'p95': 721.17018699646, 'p99': 3322.7663040161133, 'max': 3322.7663040161133, 'mean': 557.9203486442566}, 'rejected_ms': {'n': 25, 'min': 24.059057235717773, 'p50': 557.7402114868164, 'p95': 574.1794109344482, 'p99': 578.2153606414795, 'max': 578.2153606414795, 'mean': 455.18991470336914}}
+[09:48:07] === step e2e
+[09:48:09] warmup (discarded): 2 AC + 1 TLE
+[09:48:48] e2e run 1: 5 AC then 5 TLE
+ac #0: ACCEPTED total=8455ms accept=264.9ms events=['QUEUED', 'ACCEPTED']
+ac #1: ACCEPTED total=6454ms accept=82.9ms events=['RUNNING', 'ACCEPTED']
+ac #2: ACCEPTED total=7116ms accept=82.4ms events=['RUNNING', 'ACCEPTED']
+ac #3: ACCEPTED total=8065ms accept=144.2ms events=['RUNNING', 'ACCEPTED']
+ac #4: ACCEPTED total=11565ms accept=236.8ms events=['QUEUED', 'RUNNING', 'ACCEPTED']
+tle #0: TIME_LIMIT_EXCEEDED total=4749ms accept=115.0ms events=['RUNNING', 'TIME_LIMIT_EXCEEDED']
+tle #1: TIME_LIMIT_EXCEEDED total=4481ms accept=26.7ms events=['RUNNING', 'TIME_LIMIT_EXCEEDED']
+tle #2: TIME_LIMIT_EXCEEDED total=4166ms accept=42.9ms events=['RUNNING', 'TIME_LIMIT_EXCEEDED']
+tle #3: TIME_LIMIT_EXCEEDED total=8427ms accept=42.6ms events=['RUNNING', 'TIME_LIMIT_EXCEEDED']
+tle #4: TIME_LIMIT_EXCEEDED total=4413ms accept=38.9ms events=['RUNNING', 'TIME_LIMIT_EXCEEDED']
+
+ac (n=5, verdicts=['ACCEPTED'])
+phase                              p50       p95       max
+total                             8065     11565     11565
+accept                             144       265       265
+queue_wait                          20        79        79
+queue_outbox_publish                15        42        42
+judge_setup                        210       271       271
+container_ovh                     4748      8222      8222
+ovh_daemon_create_to_start        2663      2898      2898
+ovh_die_to_destroy                 331       602       602
+compile                           1577      1895      1895
+run                                794      1053      1053
+verdict_delivery                   247       424       424
+verdict_persist                    128       156       156
+verdict_publish                    119       268       268
+per_test_container_wall_ms         661       987       987
+app_compile_durationMs            2146      2388      2388
+app_run_durationMs_sum            5098      8805      8805
+sum_of_phases                     8065     11565     11565
+
+tle (n=5, verdicts=['TIME_LIMIT_EXCEEDED'])
+phase                              p50       p95       max
+total                             4481      8427      8427
+accept                              43       115       115
+queue_wait                           8        11        11
+queue_outbox_publish                 5         8         8
+judge_setup                        208      2186      2186
+container_ovh                     1055      2890      2890
+ovh_daemon_create_to_start         645      2535      2535
+ovh_die_to_destroy                 109       167       167
+compile                            960      1835      1835
+run                               2098      2182      2182
+verdict_delivery                    95       121       121
+verdict_persist                     61        76        76
+verdict_publish                     36        46        46
+per_test_container_wall_ms        2070      3038      3038
+app_compile_durationMs            1595      4942      4942
+app_run_durationMs_sum            2750      3328      3328
+sum_of_phases                     4481      8427      8427
+[09:50:22] e2e run 2: 5 AC then 5 TLE
+ac #0: ACCEPTED total=11091ms accept=480.9ms events=['QUEUED', 'RUNNING', 'ACCEPTED']
+ac #1: ACCEPTED total=13936ms accept=68.5ms events=['RUNNING', 'ACCEPTED']
+ac #2: TIME_LIMIT_EXCEEDED total=11261ms accept=53.6ms events=['RUNNING', 'TIME_LIMIT_EXCEEDED']
+ac #3: ACCEPTED total=9624ms accept=41.6ms events=['QUEUED', 'ACCEPTED']
+ac #4: ACCEPTED total=6181ms accept=77.4ms events=['RUNNING', 'ACCEPTED']
+tle #0: TIME_LIMIT_EXCEEDED total=4586ms accept=210.0ms events=['RUNNING', 'TIME_LIMIT_EXCEEDED']
+tle #1: TIME_LIMIT_EXCEEDED total=4333ms accept=95.6ms events=['QUEUED', 'TIME_LIMIT_EXCEEDED']
+tle #2: TIME_LIMIT_EXCEEDED total=3793ms accept=34.5ms events=['RUNNING', 'TIME_LIMIT_EXCEEDED']
+tle #3: TIME_LIMIT_EXCEEDED total=3779ms accept=39.9ms events=['RUNNING', 'TIME_LIMIT_EXCEEDED']
+tle #4: TIME_LIMIT_EXCEEDED total=4035ms accept=49.8ms events=['RUNNING', 'TIME_LIMIT_EXCEEDED']
+
+ac (n=5, verdicts=['ACCEPTED', 'TIME_LIMIT_EXCEEDED'])
+phase                              p50       p95       max
+total                            11091     13936     13936
+accept                              68       481       481
+queue_wait                          18       173       173
+queue_outbox_publish                 8        78        78
+judge_setup                        347       584       584
+container_ovh                     6706     10684     10684
+ovh_daemon_create_to_start        3203      3606      3606
+ovh_die_to_destroy                 828       997       997
+compile                           1083      1619      1619
+run                               1199      5056      5056
+verdict_delivery                   159       336       336
+verdict_persist                     72       121       121
+verdict_publish                     39       215       215
+per_test_container_wall_ms         865      1529      1529
+app_compile_durationMs            1788      2372      2372
+app_run_durationMs_sum            7732     11945     11945
+sum_of_phases                    11091     13936     13936
+
+tle (n=5, verdicts=['TIME_LIMIT_EXCEEDED'])
+phase                              p50       p95       max
+total                             4035      4586      4586
+accept                              50       210       210
+queue_wait                          10        20        20
+queue_outbox_publish                 7        15        15
+judge_setup                        115       251       251
+container_ovh                      593       733       733
+ovh_daemon_create_to_start         391       498       498
+ovh_die_to_destroy                  56        60        60
+compile                           1031      1432      1432
+run                               2062      2099      2099
+verdict_delivery                   100       137       137
+verdict_persist                     63        87        87
+verdict_publish                     35        50        50
+per_test_container_wall_ms        1893      2064      2064
+app_compile_durationMs            1517      1819      1819
+app_run_durationMs_sum            2445      2521      2521
+sum_of_phases                     4035      4586      4586
+[09:52:00] e2e run 3: 5 AC then 5 TLE
+ac #0: ACCEPTED total=6426ms accept=150.6ms events=['QUEUED', 'ACCEPTED']
+ac #1: ACCEPTED total=6355ms accept=47.9ms events=['RUNNING', 'ACCEPTED']
+ac #2: ACCEPTED total=5957ms accept=36.6ms events=['RUNNING', 'ACCEPTED']
+ac #3: ACCEPTED total=7116ms accept=136.0ms events=['RUNNING', 'ACCEPTED']
+ac #4: ACCEPTED total=5779ms accept=71.9ms events=['RUNNING', 'ACCEPTED']
+tle #0: TIME_LIMIT_EXCEEDED total=4340ms accept=209.9ms events=['QUEUED', 'RUNNING', 'TIME_LIMIT_EXCEEDED']
+tle #1: TIME_LIMIT_EXCEEDED total=4667ms accept=37.9ms events=['RUNNING', 'TIME_LIMIT_EXCEEDED']
+tle #2: TIME_LIMIT_EXCEEDED total=4072ms accept=38.8ms events=['RUNNING', 'TIME_LIMIT_EXCEEDED']
+tle #3: TIME_LIMIT_EXCEEDED total=3805ms accept=45.9ms events=['RUNNING', 'TIME_LIMIT_EXCEEDED']
+tle #4: TIME_LIMIT_EXCEEDED total=5700ms accept=60.3ms events=['RUNNING', 'TIME_LIMIT_EXCEEDED']
+
+ac (n=5, verdicts=['ACCEPTED'])
+phase                              p50       p95       max
+total                             6355      7116      7116
+accept                              72       151       151
+queue_wait                          11        26        26
+queue_outbox_publish                 9        12        12
+judge_setup                        108       235       235
+container_ovh                     4069      4544      4544
+ovh_daemon_create_to_start        2218      2399      2399
+ovh_die_to_destroy                 321       371       371
+compile                           1053      1378      1378
+run                                623       804       804
+verdict_delivery                   165       313       313
+verdict_persist                     74       125       125
+verdict_publish                     83       188       188
+per_test_container_wall_ms         532       604       604
+app_compile_durationMs            1389      1787      1787
+app_run_durationMs_sum            4466      4973      4973
+sum_of_phases                     6355      7116      7116
+
+tle (n=5, verdicts=['TIME_LIMIT_EXCEEDED'])
+phase                              p50       p95       max
+total                             4340      5700      5700
+accept                              46       210       210
+queue_wait                           9        63        63
+queue_outbox_publish                 6        28        28
+judge_setup                        157       237       237
+container_ovh                      652       998       998
+ovh_daemon_create_to_start         427       615       615
+ovh_die_to_destroy                  54        77        77
+compile                           1030      2307      2307
+run                               2063      2129      2129
+verdict_delivery                   115       175       175
+verdict_persist                     73       101       101
+verdict_publish                     42        73        73
+per_test_container_wall_ms        1861      2679      2679
+app_compile_durationMs            1470      2944      2944
+app_run_durationMs_sum            2480      2603      2603
+sum_of_phases                     4340      5700      5700
+[09:53:15] e2e runs complete
+[09:53:15] === step dlt
+[09:53:27] waiting for the dead-letter handler
+## listener attempts (judge log: Consumed SubmissionCreated event submissionId=benchdlt1792383804)
+judge-1 2026-10-19T04:23:27.433Z
+judge-1 2026-10-19T04:23:30.193Z
+judge-1 2026-10-19T04:23:32.212Z
+
+## error-handler log lines mentioning the record
+Caused by: java.lang.IllegalArgumentException: Submission not found: benchdlt1792383804
+
+## dead-letter handler
+judge-1 2026-10-19T04:23:33.085Z SubmissionCreated event reached DLT
+judge-1 2026-10-19T04:23:33.093Z Dead-lettered submission does not exist
+
+## record on divzero.submission.created.DLT (headers added by DeadLetterPublishingRecoverer)
+[09:53:52] step dlt FAILED (exit 1)
+[09:53:53] === step multi
+[09:54:34] api2 healthy
+0 api {'api': 'ACCEPTED', 'api2': 'ACCEPTED'} skew=166.55707359313965
+1 api2 {'api': 'ACCEPTED', 'api2': 'ACCEPTED'} skew=0.9562969207763672
+2 api {'api2': 'ACCEPTED', 'api': 'ACCEPTED'} skew=6.250858306884766
+3 api2 {'api2': 'ACCEPTED', 'api': 'ACCEPTED'} skew=5.6324005126953125
+4 api {'api': 'ACCEPTED', 'api2': 'ACCEPTED'} skew=9.87696647644043
+5 api2 {'api': 'ACCEPTED', 'api2': 'ACCEPTED'} skew=76.93934440612793
+6 api {'api2': 'ACCEPTED', 'api': 'ACCEPTED'} skew=3.560304641723633
+7 api2 {'api2': 'ACCEPTED', 'api': 'ACCEPTED'} skew=6.814002990722656
+8 api {'api2': 'ACCEPTED', 'api': 'ACCEPTED'} skew=20.705699920654297
+9 api2 {'api2': 'ACCEPTED', 'api': 'ACCEPTED'} skew=32.8671932220459
+10 api {'api2': 'ACCEPTED', 'api': 'ACCEPTED'} skew=22.383451461791992
+11 api2 {'api2': 'ACCEPTED', 'api': 'ACCEPTED'} skew=28.197050094604492
+12 api {'api2': 'ACCEPTED', 'api': 'ACCEPTED'} skew=17.82059669494629
+13 api2 {'api': 'ACCEPTED', 'api2': 'ACCEPTED'} skew=25.035381317138672
+14 api {'api2': 'ACCEPTED', 'api': 'ACCEPTED'} skew=42.209625244140625
+15 api2 {'api2': 'ACCEPTED', 'api': 'ACCEPTED'} skew=55.71579933166504
+16 api {'api2': 'ACCEPTED', 'api': 'ACCEPTED'} skew=27.879953384399414
+17 api2 {'api2': 'ACCEPTED', 'api': 'ACCEPTED'} skew=37.68610954284668
+18 api {'api': 'ACCEPTED', 'api2': 'ACCEPTED'} skew=12.542247772216797
+19 api2 {'api': 'ACCEPTED', 'api2': 'ACCEPTED'} skew=7.433176040649414
+{'submissions': 20, 'delivered': {'api': 20, 'api2': 20}, 'delivered_on_other_instance': 20, 'both_instances_same_verdict': 20, 'delivery_skew_ms': {'n': 20, 'min': 0.9562969207763672, 'p50': 20.705699920654297, 'p95': 76.93934440612793, 'p99': 166.55707359313965, 'max': 166.55707359313965, 'mean': 30.353176593780518}}
+api: 20 completion events consumed, group divzero-submission-completion-45b126d2-d726-4892-bf47-6729e50db66b-2
+divzero-submission-completion-45b126d2-d726-4892-bf47-6729e50db66b
+api2: 20 completion events consumed, group divzero-submission-completion-1de9a286-5713-429f-bdb1-8b34cda39941-2
+[09:57:39] === step submit
+[09:57:39] stopping judge; raising the rate limit on api for this test
+[09:58:12] api healthy
+[09:58:31] submit vus=20 run=1
+[09:59:41] submit vus=20 run=2
+[10:00:56] submit vus=20 run=3
+[10:02:32] submit vus=50 run=1
+[10:03:43] submit vus=50 run=2
+[10:04:55] submit vus=50 run=3
+[10:06:13] waiting for the outbox relay to drain
+  rows  |        first_created         |        last_published         | span_s | p50_relay_lag_ms | p95_relay_lag_ms | max_relay_lag_ms | abandoned 
+--------+------------------------------+-------------------------------+--------+------------------+------------------+------------------+-----------
+ 302528 | 2026-10-19 04:28:21.07323+00 | 2026-10-19 04:38:05.999292+00 |  584.9 |         117395.6 |         155174.6 |         160157.3 |         0
+(1 row)
+
+[10:08:10] cleaning up benchmark submissions
+ERROR:  VACUUM cannot run inside a transaction block
+[10:08:29] step submit FAILED (exit 1)
+[10:08:29] === step outage
+[10:08:38] stopping kafka
+[10:08:48] SUBMITTED 100: HTTP {202: 100}; kafka stays down for 60s more
+[10:09:49] starting kafka
+[10:09:50] waiting for every verdict
+[10:11:09] step outage FAILED (exit 1)
+[10:11:16] === step throughput
+[10:11:18] judge concurrency=1 partitions=3
+[10:11:52] api healthy
+[10:12:20] throughput c1-p3-run1: 200 submissions at once
+{'n': 200, 'accepted_202': 200, 'verdicts': 7, 'verdict_counts': {None: 193, 'ACCEPTED': 7}, 'first_verdict_s': 23.589526891708374, 'last_verdict_s': 71.51064229011536, 'verdicts_per_min_overall': 5.873251680443304, 'verdicts_per_min_p10_p90': None, 'sse_reconnects': 1284902, 'duplicate_terminal_events': 0}

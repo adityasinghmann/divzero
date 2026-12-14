@@ -1,0 +1,4 @@
+kafka_stopped=2026-10-19T04:49:54.757Z
+all_submitted=2026-10-19T04:50:09.928Z
+kafka_started=2026-10-19T04:51:10.667Z
+client_done=2026-10-19T05:03:38.526Z

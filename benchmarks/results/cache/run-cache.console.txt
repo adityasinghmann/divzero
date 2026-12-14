@@ -1,0 +1,29 @@
+[09:20:14] mode=redis: restarting api
+[09:20:43] api healthy
+[09:20:47] mode=redis endpoint=problems: warmup 15s
+[09:21:07] mode=redis endpoint=problems run=1
+[09:22:21] mode=redis endpoint=problems run=2
+[09:23:31] mode=redis endpoint=problems run=3
+[09:24:50] mode=redis endpoint=problem: warmup 15s
+[09:25:12] mode=redis endpoint=problem run=1
+[09:26:42] mode=redis endpoint=problem run=2
+[09:27:53] mode=redis endpoint=problem run=3
+[09:29:09] mode=redis endpoint=leaderboard: warmup 15s
+[09:29:27] mode=redis endpoint=leaderboard run=1
+[09:30:38] mode=redis endpoint=leaderboard run=2
+[09:31:49] mode=redis endpoint=leaderboard run=3
+[09:32:58] mode=none: restarting api
+[09:33:20] api healthy
+[09:33:24] mode=none endpoint=problems: warmup 15s
+[09:33:43] mode=none endpoint=problems run=1
+[09:34:53] mode=none endpoint=problems run=2
+[09:36:04] mode=none endpoint=problems run=3
+[09:37:17] mode=none endpoint=problem: warmup 15s
+[09:37:35] mode=none endpoint=problem run=1
+[09:38:45] mode=none endpoint=problem run=2
+[09:39:56] mode=none endpoint=problem run=3
+[09:41:09] mode=none endpoint=leaderboard: warmup 15s
+[09:41:27] mode=none endpoint=leaderboard run=1
+[09:42:36] mode=none endpoint=leaderboard run=2
+[09:43:45] mode=none endpoint=leaderboard run=3
+[09:44:57] cache runs complete

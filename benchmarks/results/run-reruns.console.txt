@@ -1,0 +1,39 @@
+[14:10:51] clean reruns: removing stray client containers
+[14:10:52] starting postgres, kafka, redis, api, judge
+ Container divzero-bench-judge-1 Recreate 
+ Container divzero-bench-judge-1 Recreated 
+ Container divzero-bench-postgres-1 Starting 
+ Container divzero-bench-redis-1 Starting 
+ Container divzero-bench-kafka-1 Starting 
+ Container divzero-bench-kafka-1 Started 
+ Container divzero-bench-postgres-1 Started 
+ Container divzero-bench-redis-1 Started 
+ Container divzero-bench-postgres-1 Waiting 
+ Container divzero-bench-kafka-1 Waiting 
+ Container divzero-bench-postgres-1 Waiting 
+ Container divzero-bench-redis-1 Waiting 
+ Container divzero-bench-kafka-1 Waiting 
+ Container divzero-bench-redis-1 Waiting 
+ Container divzero-bench-redis-1 Healthy 
+ Container divzero-bench-postgres-1 Healthy 
+ Container divzero-bench-redis-1 Healthy 
+ Container divzero-bench-postgres-1 Healthy 
+ Container divzero-bench-kafka-1 Healthy 
+ Container divzero-bench-kafka-1 Healthy 
+ Container divzero-bench-api-1 Starting 
+ Container divzero-bench-judge-1 Starting 
+ Container divzero-bench-judge-1 Started 
+ Container divzero-bench-api-1 Started 
+[14:12:27] api healthy
+NOTICE:  extension "pg_stat_statements" already exists, skipping
+ users | problems | tests | sample_tests | submissions | db_size 
+-------+----------+-------+--------------+-------------+---------
+   200 |       50 |   500 |          150 |        6978 | 220 MB
+(1 row)
+
+[14:12:31] judge concurrency=1 partitions=3
+[14:12:37] api healthy
+[14:13:12] throughput c1-p3-run1: 200 submissions at once
+time="2026-10-19T14:22:26+05:30" level=error msg="error waiting for container: unexpected EOF"
+[14:22:27] judge concurrency=2 partitions=3
+[14:23:14] clean reruns finished

@@ -1,0 +1,47 @@
+{
+ "kind": "tle",
+ "problem": {
+  "id": "cmvepit1l3ihjyk4cwxxlb1a530lyzmsmcm",
+  "title": "Array Sum #01",
+  "family": "array-sum"
+ },
+ "rows": [
+  {
+   "i": 0,
+   "submission_id": "cmveqv8z78y8lbnsgaav32hzxivcijnd3t",
+   "t_send": 1792383516.7409787,
+   "t_accepted": 1792383517.0403068,
+   "events": [
+    {
+     "t": 1792383517.0959241,
+     "status": "QUEUED",
+     "terminal": false,
+     "connection": 1,
+     "verdict": "Queued",
+     "result": null,
+     "compileTimeMs": 0,
+     "executionTimeMs": 0,
+     "memoryUsageKb": null
+    },
+    {
+     "t": 1792383521.8403018,
+     "status": "TIME_LIMIT_EXCEEDED",
+     "terminal": true,
+     "connection": 1,
+     "verdict": "Time Limit Exceeded",
+     "result": {
+      "message": "Time Limit Exceeded on test cmvepiuhurudoqzyg6v5z252rxmtiflwkb"
+     },
+     "compileTimeMs": 1963,
+     "executionTimeMs": 2399,
+     "memoryUsageKb": 5868
+    }
+   ],
+   "connections": 1,
+   "t_verdict": 1792383521.8403018,
+   "verdict": "TIME_LIMIT_EXCEEDED",
+   "compileTimeMs": 1963,
+   "executionTimeMs": 2399
+  }
+ ]
+}

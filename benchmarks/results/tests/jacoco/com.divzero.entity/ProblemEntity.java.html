@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ProblemEntity.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">divzero-api</a> &gt; <a href="index.source.html" class="el_package">com.divzero.entity</a> &gt; <span class="el_source">ProblemEntity.java</span></div><h1>ProblemEntity.java</h1><pre class="source lang-java linenums">package com.divzero.entity;
+
+import com.divzero.util.IdGenerator;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.Id;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.Table;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+@Getter
+@Setter
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+@Entity
+@Table(name = &quot;`Problem`&quot;)
+public class ProblemEntity {
+
+    public static final long DEFAULT_TIME_LIMIT_MS = 2000L;
+    public static final int DEFAULT_MEMORY_LIMIT_MB = 256;
+
+    @Id
+    @Column(name = &quot;`id`&quot;, nullable = false)
+    private String id;
+
+    @Column(name = &quot;`title`&quot;, nullable = false)
+    private String title;
+
+    @Column(name = &quot;`description`&quot;, nullable = false)
+    private String description;
+
+    @Column(name = &quot;`timeLimitMs`&quot;, nullable = false)
+    private Long timeLimitMs;
+
+    @Column(name = &quot;`memoryLimitMb`&quot;, nullable = false)
+    private Integer memoryLimitMb;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = &quot;`difficulty`&quot;, nullable = false, columnDefinition = &quot;TEXT&quot;)
+    private Difficulty difficulty;
+
+    @PrePersist
+    void prePersist() {
+<span class="pc bpc" id="L51" title="3 of 4 branches missed.">        if (id == null || id.isBlank()) {</span>
+<span class="fc" id="L52">            id = IdGenerator.cuid();</span>
+        }
+        // Mirrors the column defaults in V4 so an omitted limit does not fail the NOT NULL insert.
+<span class="pc bpc" id="L55" title="1 of 2 branches missed.">        if (timeLimitMs == null) {</span>
+<span class="fc" id="L56">            timeLimitMs = DEFAULT_TIME_LIMIT_MS;</span>
+        }
+<span class="pc bpc" id="L58" title="1 of 2 branches missed.">        if (memoryLimitMb == null) {</span>
+<span class="fc" id="L59">            memoryLimitMb = DEFAULT_MEMORY_LIMIT_MB;</span>
+        }
+<span class="pc bpc" id="L61" title="1 of 2 branches missed.">        if (difficulty == null) {</span>
+<span class="fc" id="L62">            difficulty = Difficulty.MEDIUM;</span>
+        }
+<span class="fc" id="L64">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

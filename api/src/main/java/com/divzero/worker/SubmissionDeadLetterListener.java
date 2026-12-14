@@ -30,20 +30,26 @@ public class SubmissionDeadLetterListener {
             event.submissionId(),
             event.problemId()
         );
-        submissionService.handleSubmissionCompleted(
-            new SubmissionCompletedEvent(
-                event.submissionId(),
-                SubmissionStatus.INTERNAL_ERROR,
-                SubmissionStatus.INTERNAL_ERROR.displayVerdict(),
-                internalErrorResponse(),
-                0L,
-                0L,
-                null,
-                event.language(),
-                "[dead-letter]\nSubmissionCreated event reached dead-letter topic.",
-                Instant.now()
-            )
-        );
+        try {
+            submissionService.handleSubmissionCompleted(
+                new SubmissionCompletedEvent(
+                    event.submissionId(),
+                    SubmissionStatus.INTERNAL_ERROR,
+                    SubmissionStatus.INTERNAL_ERROR.displayVerdict(),
+                    internalErrorResponse(),
+                    0L,
+                    0L,
+                    null,
+                    event.language(),
+                    "[dead-letter]\nSubmissionCreated event reached dead-letter topic.",
+                    Instant.now()
+                )
+            );
+        } catch (IllegalArgumentException missingSubmission) {
+            // There is no row to mark. Rethrowing would only retry this record and then try to
+            // dead-letter the dead letter (a topic that does not exist), forever.
+            log.error("Dead-lettered submission does not exist submissionId={}", event.submissionId());
+        }
     }
 
     @KafkaListener(

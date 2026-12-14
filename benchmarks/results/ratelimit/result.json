@@ -1,0 +1,465 @@
+{
+ "summary": {
+  "sequential_status_sequence": [
+   202,
+   202,
+   202,
+   202,
+   202,
+   202,
+   202,
+   202,
+   202,
+   202,
+   429,
+   429,
+   429,
+   429,
+   429
+  ],
+  "sequential_counts": {
+   "202": 10,
+   "429": 5
+  },
+  "first_rejected_attempt": 11,
+  "retry_after_values": [
+   "56",
+   "59",
+   "60"
+  ],
+  "rejection_body": {
+   "message": "Too many submissions. Try again shortly.",
+   "retryAfterSeconds": 56
+  },
+  "burst_counts": {
+   "202": 10,
+   "429": 20
+  },
+  "rollover_counts": {
+   "202": 1
+  },
+  "accepted_ms": {
+   "n": 20,
+   "min": 52.76036262512207,
+   "p50": 704.7679424285889,
+   "p95": 721.17018699646,
+   "p99": 3322.7663040161133,
+   "max": 3322.7663040161133,
+   "mean": 557.9203486442566
+  },
+  "rejected_ms": {
+   "n": 25,
+   "min": 24.059057235717773,
+   "p50": 557.7402114868164,
+   "p95": 574.1794109344482,
+   "p99": 578.2153606414795,
+   "max": 578.2153606414795,
+   "mean": 455.18991470336914
+  }
+ },
+ "raw": {
+  "sequential": [
+   {
+    "status": 202,
+    "retry_after": null,
+    "body": null,
+    "ms": 3322.7663040161133,
+    "t": 1792383360.5008516
+   },
+   {
+    "status": 202,
+    "retry_after": null,
+    "body": null,
+    "ms": 84.00440216064453,
+    "t": 1792383363.832328
+   },
+   {
+    "status": 202,
+    "retry_after": null,
+    "body": null,
+    "ms": 187.6237392425537,
+    "t": 1792383363.9164956
+   },
+   {
+    "status": 202,
+    "retry_after": null,
+    "body": null,
+    "ms": 52.76036262512207,
+    "t": 1792383364.1043
+   },
+   {
+    "status": 202,
+    "retry_after": null,
+    "body": null,
+    "ms": 65.96493721008301,
+    "t": 1792383364.1573203
+   },
+   {
+    "status": 202,
+    "retry_after": null,
+    "body": null,
+    "ms": 64.67652320861816,
+    "t": 1792383364.2235024
+   },
+   {
+    "status": 202,
+    "retry_after": null,
+    "body": null,
+    "ms": 63.45844268798828,
+    "t": 1792383364.288414
+   },
+   {
+    "status": 202,
+    "retry_after": null,
+    "body": null,
+    "ms": 78.84883880615234,
+    "t": 1792383364.35206
+   },
+   {
+    "status": 202,
+    "retry_after": null,
+    "body": null,
+    "ms": 62.3927116394043,
+    "t": 1792383364.4314153
+   },
+   {
+    "status": 202,
+    "retry_after": null,
+    "body": null,
+    "ms": 61.49005889892578,
+    "t": 1792383364.4940214
+   },
+   {
+    "status": 429,
+    "retry_after": "56",
+    "body": {
+     "message": "Too many submissions. Try again shortly.",
+     "retryAfterSeconds": 56
+    },
+    "ms": 34.93857383728027,
+    "t": 1792383364.5557363
+   },
+   {
+    "status": 429,
+    "retry_after": "56",
+    "body": {
+     "message": "Too many submissions. Try again shortly.",
+     "retryAfterSeconds": 56
+    },
+    "ms": 24.059057235717773,
+    "t": 1792383364.5909755
+   },
+   {
+    "status": 429,
+    "retry_after": "56",
+    "body": {
+     "message": "Too many submissions. Try again shortly.",
+     "retryAfterSeconds": 56
+    },
+    "ms": 31.250715255737305,
+    "t": 1792383364.615152
+   },
+   {
+    "status": 429,
+    "retry_after": "56",
+    "body": {
+     "message": "Too many submissions. Try again shortly.",
+     "retryAfterSeconds": 56
+    },
+    "ms": 25.005817413330078,
+    "t": 1792383364.646564
+   },
+   {
+    "status": 429,
+    "retry_after": "56",
+    "body": {
+     "message": "Too many submissions. Try again shortly.",
+     "retryAfterSeconds": 56
+    },
+    "ms": 24.09076690673828,
+    "t": 1792383364.6717257
+   }
+  ],
+  "burst": [
+   {
+    "status": 202,
+    "retry_after": null,
+    "body": null,
+    "ms": 721.17018699646,
+    "t": 1792383420.55828
+   },
+   {
+    "status": 429,
+    "retry_after": "60",
+    "body": {
+     "message": "Too many submissions. Try again shortly.",
+     "retryAfterSeconds": 60
+    },
+    "ms": 569.298267364502,
+    "t": 1792383420.56518
+   },
+   {
+    "status": 429,
+    "retry_after": "60",
+    "body": {
+     "message": "Too many submissions. Try again shortly.",
+     "retryAfterSeconds": 60
+    },
+    "ms": 574.1794109344482,
+    "t": 1792383420.564781
+   },
+   {
+    "status": 202,
+    "retry_after": null,
+    "body": null,
+    "ms": 718.123197555542,
+    "t": 1792383420.5665665
+   },
+   {
+    "status": 202,
+    "retry_after": null,
+    "body": null,
+    "ms": 711.1444473266602,
+    "t": 1792383420.566946
+   },
+   {
+    "status": 429,
+    "retry_after": "60",
+    "body": {
+     "message": "Too many submissions. Try again shortly.",
+     "retryAfterSeconds": 60
+    },
+    "ms": 567.8458213806152,
+    "t": 1792383420.567414
+   },
+   {
+    "status": 429,
+    "retry_after": "60",
+    "body": {
+     "message": "Too many submissions. Try again shortly.",
+     "retryAfterSeconds": 60
+    },
+    "ms": 560.8861446380615,
+    "t": 1792383420.5693595
+   },
+   {
+    "status": 429,
+    "retry_after": "59",
+    "body": {
+     "message": "Too many submissions. Try again shortly.",
+     "retryAfterSeconds": 59
+    },
+    "ms": 571.5279579162598,
+    "t": 1792383420.5679414
+   },
+   {
+    "status": 202,
+    "retry_after": null,
+    "body": null,
+    "ms": 711.1084461212158,
+    "t": 1792383420.5744848
+   },
+   {
+    "status": 429,
+    "retry_after": "59",
+    "body": {
+     "message": "Too many submissions. Try again shortly.",
+     "retryAfterSeconds": 59
+    },
+    "ms": 569.3893432617188,
+    "t": 1792383420.5697045
+   },
+   {
+    "status": 429,
+    "retry_after": "60",
+    "body": {
+     "message": "Too many submissions. Try again shortly.",
+     "retryAfterSeconds": 60
+    },
+    "ms": 570.2440738677979,
+    "t": 1792383420.5676928
+   },
+   {
+    "status": 202,
+    "retry_after": null,
+    "body": null,
+    "ms": 708.367109298706,
+    "t": 1792383420.5778906
+   },
+   {
+    "status": 429,
+    "retry_after": "60",
+    "body": {
+     "message": "Too many submissions. Try again shortly.",
+     "retryAfterSeconds": 60
+    },
+    "ms": 566.2579536437988,
+    "t": 1792383420.5700848
+   },
+   {
+    "status": 202,
+    "retry_after": null,
+    "body": null,
+    "ms": 704.9000263214111,
+    "t": 1792383420.575449
+   },
+   {
+    "status": 429,
+    "retry_after": "60",
+    "body": {
+     "message": "Too many submissions. Try again shortly.",
+     "retryAfterSeconds": 60
+    },
+    "ms": 560.6727600097656,
+    "t": 1792383420.5781
+   },
+   {
+    "status": 429,
+    "retry_after": "60",
+    "body": {
+     "message": "Too many submissions. Try again shortly.",
+     "retryAfterSeconds": 60
+    },
+    "ms": 543.2403087615967,
+    "t": 1792383420.5821311
+   },
+   {
+    "status": 429,
+    "retry_after": "59",
+    "body": {
+     "message": "Too many submissions. Try again shortly.",
+     "retryAfterSeconds": 59
+    },
+    "ms": 557.1563243865967,
+    "t": 1792383420.5788007
+   },
+   {
+    "status": 202,
+    "retry_after": null,
+    "body": null,
+    "ms": 715.0435447692871,
+    "t": 1792383420.570912
+   },
+   {
+    "status": 429,
+    "retry_after": "60",
+    "body": {
+     "message": "Too many submissions. Try again shortly.",
+     "retryAfterSeconds": 60
+    },
+    "ms": 556.9024085998535,
+    "t": 1792383420.5799396
+   },
+   {
+    "status": 429,
+    "retry_after": "60",
+    "body": {
+     "message": "Too many submissions. Try again shortly.",
+     "retryAfterSeconds": 60
+    },
+    "ms": 557.7402114868164,
+    "t": 1792383420.5795739
+   },
+   {
+    "status": 429,
+    "retry_after": "60",
+    "body": {
+     "message": "Too many submissions. Try again shortly.",
+     "retryAfterSeconds": 60
+    },
+    "ms": 561.805009841919,
+    "t": 1792383420.5775023
+   },
+   {
+    "status": 429,
+    "retry_after": "60",
+    "body": {
+     "message": "Too many submissions. Try again shortly.",
+     "retryAfterSeconds": 60
+    },
+    "ms": 555.6321144104004,
+    "t": 1792383420.5782676
+   },
+   {
+    "status": 429,
+    "retry_after": "59",
+    "body": {
+     "message": "Too many submissions. Try again shortly.",
+     "retryAfterSeconds": 59
+    },
+    "ms": 555.2031993865967,
+    "t": 1792383420.583335
+   },
+   {
+    "status": 202,
+    "retry_after": null,
+    "body": null,
+    "ms": 706.2983512878418,
+    "t": 1792383420.580236
+   },
+   {
+    "status": 429,
+    "retry_after": "60",
+    "body": {
+     "message": "Too many submissions. Try again shortly.",
+     "retryAfterSeconds": 60
+    },
+    "ms": 554.8946857452393,
+    "t": 1792383420.5809116
+   },
+   {
+    "status": 429,
+    "retry_after": "60",
+    "body": {
+     "message": "Too many submissions. Try again shortly.",
+     "retryAfterSeconds": 60
+    },
+    "ms": 557.7986240386963,
+    "t": 1792383420.5806005
+   },
+   {
+    "status": 429,
+    "retry_after": "60",
+    "body": {
+     "message": "Too many submissions. Try again shortly.",
+     "retryAfterSeconds": 60
+    },
+    "ms": 551.5129566192627,
+    "t": 1792383420.5835435
+   },
+   {
+    "status": 202,
+    "retry_after": null,
+    "body": null,
+    "ms": 713.4974002838135,
+    "t": 1792383420.5657172
+   },
+   {
+    "status": 202,
+    "retry_after": null,
+    "body": null,
+    "ms": 704.7679424285889,
+    "t": 1792383420.5758595
+   },
+   {
+    "status": 429,
+    "retry_after": "60",
+    "body": {
+     "message": "Too many submissions. Try again shortly.",
+     "retryAfterSeconds": 60
+    },
+    "ms": 578.2153606414795,
+    "t": 1792383420.5599854
+   }
+  ],
+  "rollover": [
+   {
+    "status": 202,
+    "retry_after": null,
+    "body": null,
+    "ms": 389.29057121276855,
+    "t": 1792383479.4323611
+   }
+  ]
+ }
+}

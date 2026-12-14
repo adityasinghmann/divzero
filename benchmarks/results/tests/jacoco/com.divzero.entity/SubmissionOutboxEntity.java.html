@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>SubmissionOutboxEntity.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">divzero-api</a> &gt; <a href="index.source.html" class="el_package">com.divzero.entity</a> &gt; <span class="el_source">SubmissionOutboxEntity.java</span></div><h1>SubmissionOutboxEntity.java</h1><pre class="source lang-java linenums">package com.divzero.entity;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.PostLoad;
+import jakarta.persistence.PostPersist;
+import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
+import java.time.Instant;
+import java.util.Map;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
+import org.springframework.data.domain.Persistable;
+
+/**
+ * A SubmissionCreated event waiting to be published (see V7__submission_outbox.sql). Written in
+ * the same transaction as its submission and drained by SubmissionOutboxRelay.
+ *
+ * &lt;p&gt;Persistable because the id is the submission's, assigned rather than generated: without it
+ * Spring Data would treat every new row as existing and merge it (a needless SELECT per insert).
+ */
+@Getter
+@Setter
+@NoArgsConstructor
+@Entity
+@Table(name = &quot;`SubmissionOutbox`&quot;)
+public class SubmissionOutboxEntity implements Persistable&lt;String&gt; {
+
+    @Id
+    @Column(name = &quot;`submissionId`&quot;, nullable = false)
+    private String submissionId;
+
+    /** The SubmissionCreatedEvent exactly as it will be sent; it carries the source code. */
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(name = &quot;`payload`&quot;, nullable = false, columnDefinition = &quot;JSONB&quot;)
+    private Map&lt;String, Object&gt; payload;
+
+    @Column(name = &quot;`createdAt`&quot;, nullable = false, columnDefinition = &quot;TIMESTAMPTZ&quot;)
+    private Instant createdAt;
+
+    /** Failed publication attempts so far. */
+    @Column(name = &quot;`attempts`&quot;, nullable = false)
+    private int attempts;
+
+    @Column(name = &quot;`nextAttemptAt`&quot;, nullable = false, columnDefinition = &quot;TIMESTAMPTZ&quot;)
+    private Instant nextAttemptAt;
+
+    @Column(name = &quot;`lastError`&quot;, columnDefinition = &quot;TEXT&quot;)
+    private String lastError;
+
+    /** Set only once the broker has acknowledged the record. */
+    @Column(name = &quot;`publishedAt`&quot;, columnDefinition = &quot;TIMESTAMPTZ&quot;)
+    private Instant publishedAt;
+
+    /** Set when the relay gave up; the submission was made INTERNAL_ERROR in the same transaction. */
+    @Column(name = &quot;`abandonedAt`&quot;, columnDefinition = &quot;TIMESTAMPTZ&quot;)
+    private Instant abandonedAt;
+
+    @Transient
+    private boolean isNew = true;
+
+    public static SubmissionOutboxEntity pending(String submissionId, Map&lt;String, Object&gt; payload, Instant now) {
+<span class="fc" id="L67">        SubmissionOutboxEntity entity = new SubmissionOutboxEntity();</span>
+<span class="fc" id="L68">        entity.submissionId = submissionId;</span>
+<span class="fc" id="L69">        entity.payload = payload;</span>
+<span class="fc" id="L70">        entity.createdAt = now;</span>
+<span class="fc" id="L71">        entity.nextAttemptAt = now;</span>
+<span class="fc" id="L72">        return entity;</span>
+    }
+
+    @Override
+    public String getId() {
+<span class="nc" id="L77">        return submissionId;</span>
+    }
+
+    @Override
+    public boolean isNew() {
+<span class="fc" id="L82">        return isNew;</span>
+    }
+
+    @PostLoad
+    @PostPersist
+    void markNotNew() {
+<span class="fc" id="L88">        isNew = false;</span>
+<span class="fc" id="L89">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

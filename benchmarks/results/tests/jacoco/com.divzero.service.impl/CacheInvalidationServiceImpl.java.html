@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CacheInvalidationServiceImpl.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">divzero-api</a> &gt; <a href="index.source.html" class="el_package">com.divzero.service.impl</a> &gt; <span class="el_source">CacheInvalidationServiceImpl.java</span></div><h1>CacheInvalidationServiceImpl.java</h1><pre class="source lang-java linenums">package com.divzero.service.impl;
+
+import com.divzero.config.CacheNames;
+import com.divzero.service.CacheInvalidationService;
+import java.util.function.Consumer;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.cache.Cache;
+import org.springframework.cache.CacheManager;
+import org.springframework.cache.transaction.TransactionAwareCacheDecorator;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
+
+/**
+ * Evicts cache entries after the surrounding transaction commits, and never lets a cache failure
+ * reach the caller.
+ *
+ * &lt;p&gt;Evicting inside the transaction would let a concurrent reader re-cache the old value before
+ * the write commits, so evictions are deferred to afterCommit here. Spring propagates exceptions
+ * thrown from afterCommit to the caller, so with Redis down a write that had already committed
+ * would still answer 500; the failure is therefore caught and logged: a stale entry for one TTL
+ * is far better than reporting a successful write as failed. (The cache manager itself is not
+ * transaction-aware, see CacheConfig; a decorator, if one is present, is unwrapped.)
+ */
+<span class="fc" id="L26">@Slf4j</span>
+@Service
+@RequiredArgsConstructor
+public class CacheInvalidationServiceImpl implements CacheInvalidationService {
+
+    private final CacheManager cacheManager;
+
+    @Override
+    public void evictProblemList() {
+<span class="fc" id="L35">        afterCommit(CacheNames.PROBLEM_LIST, &quot;all entries&quot;, Cache::clear);</span>
+<span class="fc" id="L36">    }</span>
+
+    @Override
+    public void evictProblemDetails(String problemId) {
+<span class="pc bpc" id="L40" title="2 of 4 branches missed.">        if (problemId == null || problemId.isBlank()) {</span>
+<span class="nc" id="L41">            return;</span>
+        }
+<span class="fc" id="L43">        afterCommit(CacheNames.PROBLEM_DETAILS, &quot;key=&quot; + problemId, cache -&gt; cache.evict(problemId));</span>
+<span class="fc" id="L44">    }</span>
+
+    @Override
+    public void evictAllProblemDetails() {
+<span class="nc" id="L48">        afterCommit(CacheNames.PROBLEM_DETAILS, &quot;all entries&quot;, Cache::clear);</span>
+<span class="nc" id="L49">    }</span>
+
+    @Override
+    public void evictLeaderboard() {
+<span class="fc" id="L53">        afterCommit(CacheNames.LEADERBOARD, &quot;all entries&quot;, Cache::clear);</span>
+<span class="fc" id="L54">    }</span>
+
+    private void afterCommit(String cacheName, String what, Consumer&lt;Cache&gt; action) {
+<span class="fc" id="L57">        Cache cache = cacheManager.getCache(cacheName);</span>
+<span class="pc bpc" id="L58" title="1 of 2 branches missed.">        if (cache == null) {</span>
+<span class="nc" id="L59">            return;</span>
+        }
+<span class="fc bfc" id="L61" title="All 2 branches covered.">        Cache target = cache instanceof TransactionAwareCacheDecorator decorator</span>
+<span class="fc" id="L62">            ? decorator.getTargetCache()</span>
+<span class="fc" id="L63">            : cache;</span>
+
+<span class="fc" id="L65">        Runnable evict = () -&gt; {</span>
+            try {
+<span class="fc" id="L67">                action.accept(target);</span>
+<span class="fc" id="L68">                log.info(&quot;Evicted cache={} {}&quot;, cacheName, what);</span>
+<span class="fc" id="L69">            } catch (RuntimeException error) {</span>
+<span class="fc" id="L70">                log.warn(&quot;Failed to evict cache={} {}&quot;, cacheName, what, error);</span>
+            }
+<span class="fc" id="L72">        };</span>
+
+<span class="fc bfc" id="L74" title="All 2 branches covered.">        if (TransactionSynchronizationManager.isSynchronizationActive()) {</span>
+<span class="fc" id="L75">            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {</span>
+                @Override
+                public void afterCommit() {
+<span class="fc" id="L78">                    evict.run();</span>
+<span class="fc" id="L79">                }</span>
+            });
+<span class="fc" id="L81">        } else {</span>
+<span class="fc" id="L82">            evict.run();</span>
+        }
+<span class="fc" id="L84">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

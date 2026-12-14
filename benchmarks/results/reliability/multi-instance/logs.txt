@@ -1,0 +1,1127 @@
+api-1   | 2026-10-19T04:24:28.198Z  INFO 1 --- [divzero-api] [ntainer#1-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-divzero-dead-letter-handler-3, groupId=divzero-dead-letter-handler] Request joining group due to: group is already rebalancing
+api2-1  | 
+api2-1  |   .   ____          _            __ _ _
+api2-1  |  /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+api2-1  | ( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+api2-1  |  \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+api2-1  |   '  |____| .__|_| |_|_| |_\__, | / / / /
+api2-1  |  =========|_|==============|___/=/_/_/_/
+api2-1  | 
+api2-1  |  :: Spring Boot ::                (v3.3.6)
+api2-1  | 
+api2-1  | 2026-10-19T04:24:01.354Z  INFO 1 --- [divzero-api] [           main] com.divzero.DivZeroApplication           : Starting DivZeroApplication v1.0.0 using Java 17.0.20.1 with PID 1 (/app/app.jar started by root in /app)
+api2-1  | 2026-10-19T04:24:01.363Z  INFO 1 --- [divzero-api] [           main] com.divzero.DivZeroApplication           : The following 1 profile is active: "bench"
+api2-1  | 2026-10-19T04:24:06.475Z  INFO 1 --- [divzero-api] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Multiple Spring Data modules found, entering strict repository configuration mode
+api2-1  | 2026-10-19T04:24:06.487Z  INFO 1 --- [divzero-api] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+api2-1  | 2026-10-19T04:24:06.916Z  INFO 1 --- [divzero-api] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 403 ms. Found 5 JPA repository interfaces.
+api2-1  | 2026-10-19T04:24:06.953Z  INFO 1 --- [divzero-api] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Multiple Spring Data modules found, entering strict repository configuration mode
+api2-1  | 2026-10-19T04:24:06.955Z  INFO 1 --- [divzero-api] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data Redis repositories in DEFAULT mode.
+api2-1  | 2026-10-19T04:24:07.033Z  INFO 1 --- [divzero-api] [           main] .RepositoryConfigurationExtensionSupport : Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.divzero.repository.ProblemRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+api2-1  | 2026-10-19T04:24:07.034Z  INFO 1 --- [divzero-api] [           main] .RepositoryConfigurationExtensionSupport : Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.divzero.repository.SubmissionOutboxRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+api2-1  | 2026-10-19T04:24:07.035Z  INFO 1 --- [divzero-api] [           main] .RepositoryConfigurationExtensionSupport : Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.divzero.repository.SubmissionRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+api2-1  | 2026-10-19T04:24:07.035Z  INFO 1 --- [divzero-api] [           main] .RepositoryConfigurationExtensionSupport : Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.divzero.repository.TestCaseRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+api2-1  | 2026-10-19T04:24:07.035Z  INFO 1 --- [divzero-api] [           main] .RepositoryConfigurationExtensionSupport : Spring Data Redis - Could not safely identify store assignment for repository candidate interface com.divzero.repository.UserRepository; If you want this repository to be a Redis repository, consider annotating your entities with one of these annotations: org.springframework.data.redis.core.RedisHash (preferred), or consider extending one of the following types with your repository: org.springframework.data.keyvalue.repository.KeyValueRepository
+api2-1  | 2026-10-19T04:24:07.036Z  INFO 1 --- [divzero-api] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 49 ms. Found 0 Redis repository interfaces.
+api2-1  | 2026-10-19T04:24:09.025Z  INFO 1 --- [divzero-api] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 3000 (http)
+api2-1  | 2026-10-19T04:24:09.055Z  INFO 1 --- [divzero-api] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+api2-1  | 2026-10-19T04:24:09.055Z  INFO 1 --- [divzero-api] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.33]
+api2-1  | 2026-10-19T04:24:09.124Z  INFO 1 --- [divzero-api] [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+api2-1  | 2026-10-19T04:24:09.126Z  INFO 1 --- [divzero-api] [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 7621 ms
+api2-1  | 2026-10-19T04:24:10.171Z  INFO 1 --- [divzero-api] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+api2-1  | 2026-10-19T04:24:10.927Z  INFO 1 --- [divzero-api] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@50ac1249
+api2-1  | 2026-10-19T04:24:10.934Z  INFO 1 --- [divzero-api] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+api2-1  | 2026-10-19T04:24:11.064Z  INFO 1 --- [divzero-api] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://postgres:5432/divzero (PostgreSQL 16.14)
+api2-1  | 2026-10-19T04:24:11.481Z  INFO 1 --- [divzero-api] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 7 migrations (execution time 00:00.222s)
+api2-1  | 2026-10-19T04:24:11.530Z  INFO 1 --- [divzero-api] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 7
+api2-1  | 2026-10-19T04:24:11.539Z  INFO 1 --- [divzero-api] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+api2-1  | 2026-10-19T04:24:12.145Z  INFO 1 --- [divzero-api] [           main] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+api2-1  | 2026-10-19T04:24:12.547Z  INFO 1 --- [divzero-api] [           main] org.hibernate.Version                    : HHH000412: Hibernate ORM core version 6.5.3.Final
+api2-1  | 2026-10-19T04:24:12.843Z  INFO 1 --- [divzero-api] [           main] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
+api2-1  | 2026-10-19T04:24:14.978Z  INFO 1 --- [divzero-api] [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+api2-1  | 2026-10-19T04:24:19.419Z  INFO 1 --- [divzero-api] [           main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+api2-1  | 2026-10-19T04:24:19.613Z  INFO 1 --- [divzero-api] [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+api2-1  | 2026-10-19T04:24:20.609Z  INFO 1 --- [divzero-api] [           main] o.s.d.j.r.query.QueryEnhancerFactory     : Hibernate is in classpath; If applicable, HQL parser will be used.
+api2-1  | 2026-10-19T04:24:24.393Z  INFO 1 --- [divzero-api] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint beneath base path '/actuator'
+api2-1  | 2026-10-19T04:24:26.116Z  INFO 1 --- [divzero-api] [           main] o.a.k.clients.admin.AdminClientConfig    : AdminClientConfig values: 
+api-1   | 2026-10-19T04:24:28.347Z  INFO 1 --- [divzero-api] [ntainer#2-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-divzero-dead-letter-handler-1, groupId=divzero-dead-letter-handler] Request joining group due to: group is already rebalancing
+api2-1  | 	auto.include.jmx.reporter = true
+api2-1  | 	bootstrap.controllers = []
+api2-1  | 	bootstrap.servers = [kafka:9092]
+api2-1  | 	client.dns.lookup = use_all_dns_ips
+api2-1  | 	client.id = divzero-api-admin-0
+api2-1  | 	connections.max.idle.ms = 300000
+api2-1  | 	default.api.timeout.ms = 60000
+api2-1  | 	enable.metrics.push = true
+api2-1  | 	metadata.max.age.ms = 300000
+api2-1  | 	metric.reporters = []
+api2-1  | 	metrics.num.samples = 2
+api2-1  | 	metrics.recording.level = INFO
+api2-1  | 	metrics.sample.window.ms = 30000
+api2-1  | 	receive.buffer.bytes = 65536
+api2-1  | 	reconnect.backoff.max.ms = 1000
+api2-1  | 	reconnect.backoff.ms = 50
+api2-1  | 	request.timeout.ms = 30000
+api2-1  | 	retries = 2147483647
+api2-1  | 	retry.backoff.max.ms = 1000
+api2-1  | 	retry.backoff.ms = 100
+api2-1  | 	sasl.client.callback.handler.class = null
+api2-1  | 	sasl.jaas.config = null
+api2-1  | 	sasl.kerberos.kinit.cmd = /usr/bin/kinit
+api2-1  | 	sasl.kerberos.min.time.before.relogin = 60000
+api2-1  | 	sasl.kerberos.service.name = null
+api2-1  | 	sasl.kerberos.ticket.renew.jitter = 0.05
+api2-1  | 	sasl.kerberos.ticket.renew.window.factor = 0.8
+api2-1  | 	sasl.login.callback.handler.class = null
+api-1   | 2026-10-19T04:24:28.523Z  INFO 1 --- [divzero-api] [ntainer#2-0-C-1] k.c.c.i.ConsumerRebalanceListenerInvoker : [Consumer clientId=consumer-divzero-dead-letter-handler-1, groupId=divzero-dead-letter-handler] Revoke previously assigned partitions divzero.submission.completed.DLT-2
+api-1   | 2026-10-19T04:24:28.523Z  INFO 1 --- [divzero-api] [ntainer#1-0-C-1] k.c.c.i.ConsumerRebalanceListenerInvoker : [Consumer clientId=consumer-divzero-dead-letter-handler-3, groupId=divzero-dead-letter-handler] Revoke previously assigned partitions divzero.submission.created.DLT-2
+api-1   | 2026-10-19T04:24:28.609Z  INFO 1 --- [divzero-api] [ntainer#2-0-C-1] o.s.k.l.KafkaMessageListenerContainer    : divzero-dead-letter-handler: partitions revoked: [divzero.submission.completed.DLT-2]
+api-1   | 2026-10-19T04:24:28.609Z  INFO 1 --- [divzero-api] [ntainer#1-0-C-1] o.s.k.l.KafkaMessageListenerContainer    : divzero-dead-letter-handler: partitions revoked: [divzero.submission.created.DLT-2]
+api-1   | 2026-10-19T04:24:28.629Z  INFO 1 --- [divzero-api] [ntainer#2-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-divzero-dead-letter-handler-1, groupId=divzero-dead-letter-handler] (Re-)joining group
+api-1   | 2026-10-19T04:24:28.629Z  INFO 1 --- [divzero-api] [ntainer#1-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-divzero-dead-letter-handler-3, groupId=divzero-dead-letter-handler] (Re-)joining group
+api-1   | 2026-10-19T04:24:28.717Z  INFO 1 --- [divzero-api] [ntainer#2-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-divzero-dead-letter-handler-1, groupId=divzero-dead-letter-handler] Successfully joined group with generation Generation{generationId=10, memberId='consumer-divzero-dead-letter-handler-1-e5a61271-f24b-434e-9f5e-89bfbd064d7b', protocol='range'}
+api-1   | 2026-10-19T04:24:28.717Z  INFO 1 --- [divzero-api] [ntainer#1-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-divzero-dead-letter-handler-3, groupId=divzero-dead-letter-handler] Successfully joined group with generation Generation{generationId=10, memberId='consumer-divzero-dead-letter-handler-3-c7482386-9b4d-4b23-9f87-052f6fb5b4cc', protocol='range'}
+api2-1  | 	sasl.login.class = null
+api2-1  | 	sasl.login.connect.timeout.ms = null
+api2-1  | 	sasl.login.read.timeout.ms = null
+api2-1  | 	sasl.login.refresh.buffer.seconds = 300
+api2-1  | 	sasl.login.refresh.min.period.seconds = 60
+api2-1  | 	sasl.login.refresh.window.factor = 0.8
+api2-1  | 	sasl.login.refresh.window.jitter = 0.05
+api2-1  | 	sasl.login.retry.backoff.max.ms = 10000
+api2-1  | 	sasl.login.retry.backoff.ms = 100
+api2-1  | 	sasl.mechanism = GSSAPI
+api2-1  | 	sasl.oauthbearer.clock.skew.seconds = 30
+api2-1  | 	sasl.oauthbearer.expected.audience = null
+api2-1  | 	sasl.oauthbearer.expected.issuer = null
+api2-1  | 	sasl.oauthbearer.jwks.endpoint.refresh.ms = 3600000
+api2-1  | 	sasl.oauthbearer.jwks.endpoint.retry.backoff.max.ms = 10000
+api2-1  | 	sasl.oauthbearer.jwks.endpoint.retry.backoff.ms = 100
+api2-1  | 	sasl.oauthbearer.jwks.endpoint.url = null
+api2-1  | 	sasl.oauthbearer.scope.claim.name = scope
+api2-1  | 	sasl.oauthbearer.sub.claim.name = sub
+api-1   | 2026-10-19T04:24:28.792Z  INFO 1 --- [divzero-api] [ntainer#1-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-divzero-dead-letter-handler-3, groupId=divzero-dead-letter-handler] Successfully synced group in generation Generation{generationId=10, memberId='consumer-divzero-dead-letter-handler-3-c7482386-9b4d-4b23-9f87-052f6fb5b4cc', protocol='range'}
+api2-1  | 	sasl.oauthbearer.token.endpoint.url = null
+api2-1  | 	security.protocol = PLAINTEXT
+api2-1  | 	security.providers = null
+api2-1  | 	send.buffer.bytes = 131072
+api-1   | 2026-10-19T04:24:28.793Z  INFO 1 --- [divzero-api] [ntainer#2-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-divzero-dead-letter-handler-1, groupId=divzero-dead-letter-handler] Successfully synced group in generation Generation{generationId=10, memberId='consumer-divzero-dead-letter-handler-1-e5a61271-f24b-434e-9f5e-89bfbd064d7b', protocol='range'}
+api-1   | 2026-10-19T04:24:28.797Z  INFO 1 --- [divzero-api] [ntainer#1-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-divzero-dead-letter-handler-3, groupId=divzero-dead-letter-handler] Notifying assignor about the new Assignment(partitions=[divzero.submission.created.DLT-2])
+api-1   | 2026-10-19T04:24:28.798Z  INFO 1 --- [divzero-api] [ntainer#2-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-divzero-dead-letter-handler-1, groupId=divzero-dead-letter-handler] Notifying assignor about the new Assignment(partitions=[divzero.submission.completed.DLT-2])
+api2-1  | 	socket.connection.setup.timeout.max.ms = 30000
+api-1   | 2026-10-19T04:24:28.798Z  INFO 1 --- [divzero-api] [ntainer#1-0-C-1] k.c.c.i.ConsumerRebalanceListenerInvoker : [Consumer clientId=consumer-divzero-dead-letter-handler-3, groupId=divzero-dead-letter-handler] Adding newly assigned partitions: divzero.submission.created.DLT-2
+api-1   | 2026-10-19T04:24:28.799Z  INFO 1 --- [divzero-api] [ntainer#2-0-C-1] k.c.c.i.ConsumerRebalanceListenerInvoker : [Consumer clientId=consumer-divzero-dead-letter-handler-1, groupId=divzero-dead-letter-handler] Adding newly assigned partitions: divzero.submission.completed.DLT-2
+api-1   | 2026-10-19T04:24:28.823Z  INFO 1 --- [divzero-api] [ntainer#2-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-divzero-dead-letter-handler-1, groupId=divzero-dead-letter-handler] Found no committed offset for partition divzero.submission.completed.DLT-2
+api-1   | 2026-10-19T04:24:28.821Z  INFO 1 --- [divzero-api] [ntainer#1-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-divzero-dead-letter-handler-3, groupId=divzero-dead-letter-handler] Found no committed offset for partition divzero.submission.created.DLT-2
+api-1   | 2026-10-19T04:24:28.843Z  INFO 1 --- [divzero-api] [ntainer#1-0-C-1] o.a.k.c.c.internals.SubscriptionState    : [Consumer clientId=consumer-divzero-dead-letter-handler-3, groupId=divzero-dead-letter-handler] Resetting offset for partition divzero.submission.created.DLT-2 to position FetchPosition{offset=0, offsetEpoch=Optional.empty, currentLeader=LeaderAndEpoch{leader=Optional[kafka:9092 (id: 1 rack: null)], epoch=0}}.
+api-1   | 2026-10-19T04:24:28.845Z  INFO 1 --- [divzero-api] [ntainer#2-0-C-1] o.a.k.c.c.internals.SubscriptionState    : [Consumer clientId=consumer-divzero-dead-letter-handler-1, groupId=divzero-dead-letter-handler] Resetting offset for partition divzero.submission.completed.DLT-2 to position FetchPosition{offset=0, offsetEpoch=Optional.empty, currentLeader=LeaderAndEpoch{leader=Optional[kafka:9092 (id: 1 rack: null)], epoch=0}}.
+api-1   | 2026-10-19T04:24:28.845Z  INFO 1 --- [divzero-api] [ntainer#1-0-C-1] o.s.k.l.KafkaMessageListenerContainer    : divzero-dead-letter-handler: partitions assigned: [divzero.submission.created.DLT-2]
+api-1   | 2026-10-19T04:24:28.845Z  INFO 1 --- [divzero-api] [ntainer#2-0-C-1] o.s.k.l.KafkaMessageListenerContainer    : divzero-dead-letter-handler: partitions assigned: [divzero.submission.completed.DLT-2]
+api-1   | 2026-10-19T04:24:42.978Z  INFO 1 --- [divzero-api] [ntainer#2-0-C-1] org.apache.kafka.clients.NetworkClient   : [Consumer clientId=consumer-divzero-dead-letter-handler-1, groupId=divzero-dead-letter-handler] Node -1 disconnected.
+api-1   | 2026-10-19T04:24:42.978Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] org.apache.kafka.clients.NetworkClient   : [Consumer clientId=consumer-divzero-submission-completion-45b126d2-d726-4892-bf47-6729e50db66b-2, groupId=divzero-submission-completion-45b126d2-d726-4892-bf47-6729e50db66b] Node -1 disconnected.
+api-1   | 2026-10-19T04:24:43.062Z  INFO 1 --- [divzero-api] [ntainer#1-0-C-1] org.apache.kafka.clients.NetworkClient   : [Consumer clientId=consumer-divzero-dead-letter-handler-3, groupId=divzero-dead-letter-handler] Node -1 disconnected.
+api-1   | 2026-10-19T04:24:43.606Z  INFO 1 --- [divzero-api] [io-3000-exec-20] c.d.service.impl.SubmissionServiceImpl   : Submission queued submissionId=cmver33u13lpv4jp02cnst9ylm17iutgd1 userId=04300bbe-2ca3-42de-a21d-6e9614f9ebf1 problemId=cmvepit1l3ihjyk4cwxxlb1a530lyzmsmcm
+api-1   | 2026-10-19T04:24:43.740Z  INFO 1 --- [divzero-api] [   outbox-relay] c.d.event.SubmissionEventPublisherImpl   : Published Kafka event topic=divzero.submission.created key=cmver33u13lpv4jp02cnst9ylm17iutgd1
+api2-1  | 	socket.connection.setup.timeout.ms = 10000
+api2-1  | 	ssl.cipher.suites = null
+api2-1  | 	ssl.enabled.protocols = [TLSv1.2, TLSv1.3]
+api2-1  | 	ssl.endpoint.identification.algorithm = https
+api2-1  | 	ssl.engine.factory.class = null
+api-1   | 2026-10-19T04:24:58.638Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.worker.SubmissionCompletedListener   : Consumed SubmissionCompleted event submissionId=cmver33u13lpv4jp02cnst9ylm17iutgd1 status=ACCEPTED
+api-1   | 2026-10-19T04:24:58.739Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.SubmissionServiceImpl   : Ignoring duplicate completion event submissionId=cmver33u13lpv4jp02cnst9ylm17iutgd1 currentStatus=ACCEPTED eventStatus=ACCEPTED
+api-1   | 2026-10-19T04:25:09.259Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.worker.SubmissionCompletedListener   : Consumed SubmissionCompleted event submissionId=cmver3h5x142gkh597slc7xqhtj15zktjn status=ACCEPTED
+api-1   | 2026-10-19T04:25:09.273Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.SubmissionServiceImpl   : Ignoring duplicate completion event submissionId=cmver3h5x142gkh597slc7xqhtj15zktjn currentStatus=ACCEPTED eventStatus=ACCEPTED
+api2-1  | 	ssl.key.password = null
+api2-1  | 	ssl.keymanager.algorithm = SunX509
+api2-1  | 	ssl.keystore.certificate.chain = null
+api2-1  | 	ssl.keystore.key = null
+api2-1  | 	ssl.keystore.location = null
+api2-1  | 	ssl.keystore.password = null
+api2-1  | 	ssl.keystore.type = JKS
+api2-1  | 	ssl.protocol = TLSv1.3
+api2-1  | 	ssl.provider = null
+api-1   | 2026-10-19T04:25:09.494Z  INFO 1 --- [divzero-api] [nio-3000-exec-4] c.d.service.impl.SubmissionServiceImpl   : Submission queued submissionId=cmver3ntq1qgcagvhgfciuco2tx7xabqe5 userId=5fc95c6a-87f4-40c5-a158-3bbe1a2cd685 problemId=cmvepit1l3ihjyk4cwxxlb1a530lyzmsmcm
+api-1   | 2026-10-19T04:25:09.539Z  INFO 1 --- [divzero-api] [-api-producer-1] org.apache.kafka.clients.NetworkClient   : [Producer clientId=divzero-api-producer-1] Node -1 disconnected.
+api-1   | 2026-10-19T04:25:09.576Z  INFO 1 --- [divzero-api] [   outbox-relay] c.d.event.SubmissionEventPublisherImpl   : Published Kafka event topic=divzero.submission.created key=cmver3ntq1qgcagvhgfciuco2tx7xabqe5
+api-1   | 2026-10-19T04:25:16.431Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.worker.SubmissionCompletedListener   : Consumed SubmissionCompleted event submissionId=cmver3ntq1qgcagvhgfciuco2tx7xabqe5 status=ACCEPTED
+api2-1  | 	ssl.secure.random.implementation = null
+api2-1  | 	ssl.trustmanager.algorithm = PKIX
+api2-1  | 	ssl.truststore.certificates = null
+api2-1  | 	ssl.truststore.location = null
+api2-1  | 	ssl.truststore.password = null
+api-1   | 2026-10-19T04:25:16.445Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.SubmissionServiceImpl   : Ignoring duplicate completion event submissionId=cmver3ntq1qgcagvhgfciuco2tx7xabqe5 currentStatus=ACCEPTED eventStatus=ACCEPTED
+api-1   | 2026-10-19T04:25:23.400Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.worker.SubmissionCompletedListener   : Consumed SubmissionCompleted event submissionId=cmver3tbz2o3b8cvfyumdz24bsg8qmlyeeg status=ACCEPTED
+api-1   | 2026-10-19T04:25:23.415Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.SubmissionServiceImpl   : Ignoring duplicate completion event submissionId=cmver3tbz2o3b8cvfyumdz24bsg8qmlyeeg currentStatus=ACCEPTED eventStatus=ACCEPTED
+api-1   | 2026-10-19T04:25:23.650Z  INFO 1 --- [divzero-api] [io-3000-exec-30] c.d.service.impl.SubmissionServiceImpl   : Submission queued submissionId=cmver3yr81swn4fiobcbql1iahi67m9b3xc userId=e429afd4-a91d-48bd-9a25-124ea34dd541 problemId=cmvepit1l3ihjyk4cwxxlb1a530lyzmsmcm
+api2-1  | 	ssl.truststore.type = JKS
+api2-1  | 
+api2-1  | 2026-10-19T04:24:26.286Z  INFO 1 --- [divzero-api] [           main] o.a.kafka.common.utils.AppInfoParser     : Kafka version: 3.7.1
+api2-1  | 2026-10-19T04:24:26.287Z  INFO 1 --- [divzero-api] [           main] o.a.kafka.common.utils.AppInfoParser     : Kafka commitId: e2494e6ffb89f828
+api2-1  | 2026-10-19T04:24:26.287Z  INFO 1 --- [divzero-api] [           main] o.a.kafka.common.utils.AppInfoParser     : Kafka startTimeMs: 1792383866284
+api2-1  | 2026-10-19T04:24:26.743Z  INFO 1 --- [divzero-api] [ero-api-admin-0] o.a.kafka.common.utils.AppInfoParser     : App info kafka.admin.client for divzero-api-admin-0 unregistered
+api2-1  | 2026-10-19T04:24:26.750Z  INFO 1 --- [divzero-api] [ero-api-admin-0] o.apache.kafka.common.metrics.Metrics    : Metrics scheduler closed
+api-1   | 2026-10-19T04:25:23.691Z  INFO 1 --- [divzero-api] [   outbox-relay] c.d.event.SubmissionEventPublisherImpl   : Published Kafka event topic=divzero.submission.created key=cmver3yr81swn4fiobcbql1iahi67m9b3xc
+api-1   | 2026-10-19T04:25:31.011Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.worker.SubmissionCompletedListener   : Consumed SubmissionCompleted event submissionId=cmver3yr81swn4fiobcbql1iahi67m9b3xc status=ACCEPTED
+api-1   | 2026-10-19T04:25:31.017Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.SubmissionServiceImpl   : Ignoring duplicate completion event submissionId=cmver3yr81swn4fiobcbql1iahi67m9b3xc currentStatus=ACCEPTED eventStatus=ACCEPTED
+api-1   | 2026-10-19T04:25:37.479Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.worker.SubmissionCompletedListener   : Consumed SubmissionCompleted event submissionId=cmver44ics5kglzajavtq1ra08sf0cvtz1 status=ACCEPTED
+api2-1  | 2026-10-19T04:24:26.751Z  INFO 1 --- [divzero-api] [ero-api-admin-0] o.apache.kafka.common.metrics.Metrics    : Closing reporter org.apache.kafka.common.metrics.JmxReporter
+api2-1  | 2026-10-19T04:24:26.751Z  INFO 1 --- [divzero-api] [ero-api-admin-0] o.apache.kafka.common.metrics.Metrics    : Metrics reporters closed
+api2-1  | 2026-10-19T04:24:26.832Z  INFO 1 --- [divzero-api] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 3000 (http) with context path '/'
+api2-1  | 2026-10-19T04:24:26.886Z  INFO 1 --- [divzero-api] [           main] o.a.k.clients.consumer.ConsumerConfig    : ConsumerConfig values: 
+api2-1  | 	allow.auto.create.topics = true
+api2-1  | 	auto.commit.interval.ms = 5000
+api2-1  | 	auto.include.jmx.reporter = true
+api2-1  | 	auto.offset.reset = earliest
+api2-1  | 	bootstrap.servers = [kafka:9092]
+api-1   | 2026-10-19T04:25:37.598Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.SubmissionServiceImpl   : Ignoring duplicate completion event submissionId=cmver44ics5kglzajavtq1ra08sf0cvtz1 currentStatus=ACCEPTED eventStatus=ACCEPTED
+api-1   | 2026-10-19T04:25:37.761Z  INFO 1 --- [divzero-api] [io-3000-exec-15] c.d.service.impl.SubmissionServiceImpl   : Submission queued submissionId=cmver49ni2m13iizotgqvylyye5b7hc7eq userId=9fce30d1-6e33-45e8-820c-8b9c6cf7649f problemId=cmvepit1l3ihjyk4cwxxlb1a530lyzmsmcm
+api2-1  | 	check.crcs = true
+api2-1  | 	client.dns.lookup = use_all_dns_ips
+api2-1  | 	client.id = consumer-divzero-dead-letter-handler-1
+api2-1  | 	client.rack = 
+api2-1  | 	connections.max.idle.ms = 540000
+api2-1  | 	default.api.timeout.ms = 60000
+api2-1  | 	enable.auto.commit = false
+api2-1  | 	enable.metrics.push = true
+api2-1  | 	exclude.internal.topics = true
+api2-1  | 	fetch.max.bytes = 52428800
+api2-1  | 	fetch.max.wait.ms = 500
+api2-1  | 	fetch.min.bytes = 1
+api2-1  | 	group.id = divzero-dead-letter-handler
+api2-1  | 	group.instance.id = null
+api2-1  | 	group.protocol = classic
+api2-1  | 	group.remote.assignor = null
+api2-1  | 	heartbeat.interval.ms = 3000
+api-1   | 2026-10-19T04:25:37.776Z  INFO 1 --- [divzero-api] [   outbox-relay] c.d.event.SubmissionEventPublisherImpl   : Published Kafka event topic=divzero.submission.created key=cmver49ni2m13iizotgqvylyye5b7hc7eq
+api-1   | 2026-10-19T04:25:45.167Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.worker.SubmissionCompletedListener   : Consumed SubmissionCompleted event submissionId=cmver49ni2m13iizotgqvylyye5b7hc7eq status=ACCEPTED
+api2-1  | 	interceptor.classes = []
+api2-1  | 	internal.leave.group.on.close = true
+api2-1  | 	internal.throw.on.fetch.stable.offset.unsupported = false
+api2-1  | 	isolation.level = read_uncommitted
+api-1   | 2026-10-19T04:25:45.179Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.SubmissionServiceImpl   : Ignoring duplicate completion event submissionId=cmver49ni2m13iizotgqvylyye5b7hc7eq currentStatus=ACCEPTED eventStatus=ACCEPTED
+api-1   | 2026-10-19T04:25:52.466Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.worker.SubmissionCompletedListener   : Consumed SubmissionCompleted event submissionId=cmver4ffc1fyv02hd2k6qb15e3mkn8ew9k1 status=ACCEPTED
+api-1   | 2026-10-19T04:25:52.474Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.SubmissionServiceImpl   : Ignoring duplicate completion event submissionId=cmver4ffc1fyv02hd2k6qb15e3mkn8ew9k1 currentStatus=ACCEPTED eventStatus=ACCEPTED
+api-1   | 2026-10-19T04:25:52.543Z  INFO 1 --- [divzero-api] [io-3000-exec-26] c.d.service.impl.SubmissionServiceImpl   : Submission queued submissionId=cmver4l2236bbbpx31sgr4ukcg7kimf39q userId=8cfeb723-db68-4cc5-ad88-3bb5c8ac1966 problemId=cmvepit1l3ihjyk4cwxxlb1a530lyzmsmcm
+api-1   | 2026-10-19T04:25:52.562Z  INFO 1 --- [divzero-api] [   outbox-relay] c.d.event.SubmissionEventPublisherImpl   : Published Kafka event topic=divzero.submission.created key=cmver4l2236bbbpx31sgr4ukcg7kimf39q
+api-1   | 2026-10-19T04:26:00.972Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.worker.SubmissionCompletedListener   : Consumed SubmissionCompleted event submissionId=cmver4l2236bbbpx31sgr4ukcg7kimf39q status=ACCEPTED
+api-1   | 2026-10-19T04:26:01.001Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.SubmissionServiceImpl   : Ignoring duplicate completion event submissionId=cmver4l2236bbbpx31sgr4ukcg7kimf39q currentStatus=ACCEPTED eventStatus=ACCEPTED
+api2-1  | 	key.deserializer = class org.springframework.kafka.support.serializer.ErrorHandlingDeserializer
+api2-1  | 	max.partition.fetch.bytes = 1048576
+api-1   | 2026-10-19T04:26:08.413Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.worker.SubmissionCompletedListener   : Consumed SubmissionCompleted event submissionId=cmver4rpi2v4dwltbt0i5n29lt0uxlt5iok status=ACCEPTED
+api-1   | 2026-10-19T04:26:08.445Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.SubmissionServiceImpl   : Ignoring duplicate completion event submissionId=cmver4rpi2v4dwltbt0i5n29lt0uxlt5iok currentStatus=ACCEPTED eventStatus=ACCEPTED
+api2-1  | 	max.poll.interval.ms = 300000
+api2-1  | 	max.poll.records = 500
+api2-1  | 	metadata.max.age.ms = 300000
+api2-1  | 	metric.reporters = []
+api2-1  | 	metrics.num.samples = 2
+api2-1  | 	metrics.recording.level = INFO
+api2-1  | 	metrics.sample.window.ms = 30000
+api2-1  | 	partition.assignment.strategy = [class org.apache.kafka.clients.consumer.RangeAssignor, class org.apache.kafka.clients.consumer.CooperativeStickyAssignor]
+api2-1  | 	receive.buffer.bytes = 65536
+api2-1  | 	reconnect.backoff.max.ms = 1000
+api2-1  | 	reconnect.backoff.ms = 50
+api2-1  | 	request.timeout.ms = 30000
+api2-1  | 	retry.backoff.max.ms = 1000
+api2-1  | 	retry.backoff.ms = 100
+api2-1  | 	sasl.client.callback.handler.class = null
+api2-1  | 	sasl.jaas.config = null
+api2-1  | 	sasl.kerberos.kinit.cmd = /usr/bin/kinit
+api2-1  | 	sasl.kerberos.min.time.before.relogin = 60000
+api2-1  | 	sasl.kerberos.service.name = null
+api2-1  | 	sasl.kerberos.ticket.renew.jitter = 0.05
+api2-1  | 	sasl.kerberos.ticket.renew.window.factor = 0.8
+api-1   | 2026-10-19T04:26:08.650Z  INFO 1 --- [divzero-api] [io-3000-exec-15] c.d.service.impl.SubmissionServiceImpl   : Submission queued submissionId=cmver4xh130lrsys90whnp44unlklvguyv userId=f911d5de-2359-4461-8678-1800460b9798 problemId=cmvepit1l3ihjyk4cwxxlb1a530lyzmsmcm
+api-1   | 2026-10-19T04:26:08.690Z  INFO 1 --- [divzero-api] [   outbox-relay] c.d.event.SubmissionEventPublisherImpl   : Published Kafka event topic=divzero.submission.created key=cmver4xh130lrsys90whnp44unlklvguyv
+api2-1  | 	sasl.login.callback.handler.class = null
+api2-1  | 	sasl.login.class = null
+api2-1  | 	sasl.login.connect.timeout.ms = null
+api2-1  | 	sasl.login.read.timeout.ms = null
+api2-1  | 	sasl.login.refresh.buffer.seconds = 300
+api2-1  | 	sasl.login.refresh.min.period.seconds = 60
+api2-1  | 	sasl.login.refresh.window.factor = 0.8
+api2-1  | 	sasl.login.refresh.window.jitter = 0.05
+api2-1  | 	sasl.login.retry.backoff.max.ms = 10000
+api2-1  | 	sasl.login.retry.backoff.ms = 100
+api-1   | 2026-10-19T04:26:16.004Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.worker.SubmissionCompletedListener   : Consumed SubmissionCompleted event submissionId=cmver4xh130lrsys90whnp44unlklvguyv status=ACCEPTED
+api-1   | 2026-10-19T04:26:16.048Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.SubmissionServiceImpl   : Ignoring duplicate completion event submissionId=cmver4xh130lrsys90whnp44unlklvguyv currentStatus=ACCEPTED eventStatus=ACCEPTED
+api-1   | 2026-10-19T04:26:25.033Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.worker.SubmissionCompletedListener   : Consumed SubmissionCompleted event submissionId=cmver53ccyvclvsgbh2ij1mhbm0zyu37it status=ACCEPTED
+api-1   | 2026-10-19T04:26:25.140Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.SubmissionServiceImpl   : Ignoring duplicate completion event submissionId=cmver53ccyvclvsgbh2ij1mhbm0zyu37it currentStatus=ACCEPTED eventStatus=ACCEPTED
+api-1   | 2026-10-19T04:26:25.505Z  INFO 1 --- [divzero-api] [io-3000-exec-26] c.d.service.impl.SubmissionServiceImpl   : Submission queued submissionId=cmver5ah12u82sfghyqhxd2lq03w1oxx22y userId=d31d2f8e-64f6-4563-9b96-9d6427c3e48d problemId=cmvepit1l3ihjyk4cwxxlb1a530lyzmsmcm
+api-1   | 2026-10-19T04:26:25.555Z  INFO 1 --- [divzero-api] [   outbox-relay] c.d.event.SubmissionEventPublisherImpl   : Published Kafka event topic=divzero.submission.created key=cmver5ah12u82sfghyqhxd2lq03w1oxx22y
+api2-1  | 	sasl.mechanism = GSSAPI
+api-1   | 2026-10-19T04:26:34.593Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.worker.SubmissionCompletedListener   : Consumed SubmissionCompleted event submissionId=cmver5ah12u82sfghyqhxd2lq03w1oxx22y status=ACCEPTED
+api-1   | 2026-10-19T04:26:34.657Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.SubmissionServiceImpl   : Ignoring duplicate completion event submissionId=cmver5ah12u82sfghyqhxd2lq03w1oxx22y currentStatus=ACCEPTED eventStatus=ACCEPTED
+api-1   | 2026-10-19T04:26:42.206Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.worker.SubmissionCompletedListener   : Consumed SubmissionCompleted event submissionId=cmver5hroshxrpow8fjos2wooioqu5eghp status=ACCEPTED
+api2-1  | 	sasl.oauthbearer.clock.skew.seconds = 30
+api2-1  | 	sasl.oauthbearer.expected.audience = null
+api-1   | 2026-10-19T04:26:42.212Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.SubmissionServiceImpl   : Ignoring duplicate completion event submissionId=cmver5hroshxrpow8fjos2wooioqu5eghp currentStatus=ACCEPTED eventStatus=ACCEPTED
+api-1   | 2026-10-19T04:26:42.410Z  INFO 1 --- [divzero-api] [io-3000-exec-20] c.d.service.impl.SubmissionServiceImpl   : Submission queued submissionId=cmver5nis5pvonv6ys3a12760y7m2sz8ye userId=85023f60-d7ca-4e52-b83a-b5d1b608013d problemId=cmvepit1l3ihjyk4cwxxlb1a530lyzmsmcm
+api-1   | 2026-10-19T04:26:42.462Z  INFO 1 --- [divzero-api] [   outbox-relay] c.d.event.SubmissionEventPublisherImpl   : Published Kafka event topic=divzero.submission.created key=cmver5nis5pvonv6ys3a12760y7m2sz8ye
+api-1   | 2026-10-19T04:26:51.037Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.worker.SubmissionCompletedListener   : Consumed SubmissionCompleted event submissionId=cmver5nis5pvonv6ys3a12760y7m2sz8ye status=ACCEPTED
+api-1   | 2026-10-19T04:26:51.106Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.SubmissionServiceImpl   : Ignoring duplicate completion event submissionId=cmver5nis5pvonv6ys3a12760y7m2sz8ye currentStatus=ACCEPTED eventStatus=ACCEPTED
+api-1   | 2026-10-19T04:27:00.679Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.worker.SubmissionCompletedListener   : Consumed SubmissionCompleted event submissionId=cmver5ugwgv354kpi0ysi1oy3d3e60udif status=ACCEPTED
+api-1   | 2026-10-19T04:27:00.725Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.SubmissionServiceImpl   : Ignoring duplicate completion event submissionId=cmver5ugwgv354kpi0ysi1oy3d3e60udif currentStatus=ACCEPTED eventStatus=ACCEPTED
+api-1   | 2026-10-19T04:27:00.992Z  INFO 1 --- [divzero-api] [io-3000-exec-28] c.d.service.impl.SubmissionServiceImpl   : Submission queued submissionId=cmver61v022nvhwhmtex1badj85uuhkfbj userId=3830265f-4c78-40bb-99e9-5c7ee869f8b2 problemId=cmvepit1l3ihjyk4cwxxlb1a530lyzmsmcm
+api-1   | 2026-10-19T04:27:01.029Z  INFO 1 --- [divzero-api] [   outbox-relay] c.d.event.SubmissionEventPublisherImpl   : Published Kafka event topic=divzero.submission.created key=cmver61v022nvhwhmtex1badj85uuhkfbj
+api-1   | 2026-10-19T04:27:08.480Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.worker.SubmissionCompletedListener   : Consumed SubmissionCompleted event submissionId=cmver61v022nvhwhmtex1badj85uuhkfbj status=ACCEPTED
+api-1   | 2026-10-19T04:27:08.526Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.SubmissionServiceImpl   : Ignoring duplicate completion event submissionId=cmver61v022nvhwhmtex1badj85uuhkfbj currentStatus=ACCEPTED eventStatus=ACCEPTED
+api-1   | 2026-10-19T04:27:17.959Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.worker.SubmissionCompletedListener   : Consumed SubmissionCompleted event submissionId=cmver67v228sqwbqy96hm32am7qz38stdbt status=ACCEPTED
+api-1   | 2026-10-19T04:27:18.019Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.SubmissionServiceImpl   : Ignoring duplicate completion event submissionId=cmver67v228sqwbqy96hm32am7qz38stdbt currentStatus=ACCEPTED eventStatus=ACCEPTED
+api-1   | 2026-10-19T04:27:18.310Z  INFO 1 --- [divzero-api] [io-3000-exec-20] c.d.service.impl.SubmissionServiceImpl   : Submission queued submissionId=cmver6f803p7pj3pqme1j317cm5jsg1q4kx userId=d90593a2-aa25-4d5e-88d5-5900b1b48019 problemId=cmvepit1l3ihjyk4cwxxlb1a530lyzmsmcm
+api-1   | 2026-10-19T04:27:18.346Z  INFO 1 --- [divzero-api] [   outbox-relay] c.d.event.SubmissionEventPublisherImpl   : Published Kafka event topic=divzero.submission.created key=cmver6f803p7pj3pqme1j317cm5jsg1q4kx
+api-1   | 2026-10-19T04:27:25.175Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.worker.SubmissionCompletedListener   : Consumed SubmissionCompleted event submissionId=cmver6f803p7pj3pqme1j317cm5jsg1q4kx status=ACCEPTED
+api-1   | 2026-10-19T04:27:25.187Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.SubmissionServiceImpl   : Ignoring duplicate completion event submissionId=cmver6f803p7pj3pqme1j317cm5jsg1q4kx currentStatus=ACCEPTED eventStatus=ACCEPTED
+api-1   | 2026-10-19T04:27:32.666Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.worker.SubmissionCompletedListener   : Consumed SubmissionCompleted event submissionId=cmver6koi3hzoehw4s51xq1ha9r8syjf9mo status=ACCEPTED
+api-1   | 2026-10-19T04:27:32.678Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.SubmissionServiceImpl   : Ignoring duplicate completion event submissionId=cmver6koi3hzoehw4s51xq1ha9r8syjf9mo currentStatus=ACCEPTED eventStatus=ACCEPTED
+api2-1  | 	sasl.oauthbearer.expected.issuer = null
+api2-1  | 	sasl.oauthbearer.jwks.endpoint.refresh.ms = 3600000
+api2-1  | 	sasl.oauthbearer.jwks.endpoint.retry.backoff.max.ms = 10000
+api2-1  | 	sasl.oauthbearer.jwks.endpoint.retry.backoff.ms = 100
+api2-1  | 	sasl.oauthbearer.jwks.endpoint.url = null
+api2-1  | 	sasl.oauthbearer.scope.claim.name = scope
+api2-1  | 	sasl.oauthbearer.sub.claim.name = sub
+api2-1  | 	sasl.oauthbearer.token.endpoint.url = null
+api2-1  | 	security.protocol = PLAINTEXT
+api2-1  | 	security.providers = null
+api2-1  | 	send.buffer.bytes = 131072
+api2-1  | 	session.timeout.ms = 45000
+api2-1  | 	socket.connection.setup.timeout.max.ms = 30000
+api2-1  | 	socket.connection.setup.timeout.ms = 10000
+api2-1  | 	ssl.cipher.suites = null
+api2-1  | 	ssl.enabled.protocols = [TLSv1.2, TLSv1.3]
+api2-1  | 	ssl.endpoint.identification.algorithm = https
+api2-1  | 	ssl.engine.factory.class = null
+api2-1  | 	ssl.key.password = null
+api2-1  | 	ssl.keymanager.algorithm = SunX509
+api2-1  | 	ssl.keystore.certificate.chain = null
+api2-1  | 	ssl.keystore.key = null
+api2-1  | 	ssl.keystore.location = null
+api2-1  | 	ssl.keystore.password = null
+api2-1  | 	ssl.keystore.type = JKS
+api2-1  | 	ssl.protocol = TLSv1.3
+api2-1  | 	ssl.provider = null
+api2-1  | 	ssl.secure.random.implementation = null
+api2-1  | 	ssl.trustmanager.algorithm = PKIX
+api2-1  | 	ssl.truststore.certificates = null
+api2-1  | 	ssl.truststore.location = null
+api2-1  | 	ssl.truststore.password = null
+api2-1  | 	ssl.truststore.type = JKS
+api2-1  | 	value.deserializer = class org.springframework.kafka.support.serializer.ErrorHandlingDeserializer
+api2-1  | 
+api2-1  | 2026-10-19T04:24:26.943Z  INFO 1 --- [divzero-api] [           main] o.a.k.c.t.i.KafkaMetricsCollector        : initializing Kafka metrics collector
+api2-1  | 2026-10-19T04:24:27.011Z  INFO 1 --- [divzero-api] [           main] o.a.kafka.common.utils.AppInfoParser     : Kafka version: 3.7.1
+api2-1  | 2026-10-19T04:24:27.011Z  INFO 1 --- [divzero-api] [           main] o.a.kafka.common.utils.AppInfoParser     : Kafka commitId: e2494e6ffb89f828
+api2-1  | 2026-10-19T04:24:27.012Z  INFO 1 --- [divzero-api] [           main] o.a.kafka.common.utils.AppInfoParser     : Kafka startTimeMs: 1792383867011
+api2-1  | 2026-10-19T04:24:27.016Z  INFO 1 --- [divzero-api] [           main] o.a.k.c.c.internals.LegacyKafkaConsumer  : [Consumer clientId=consumer-divzero-dead-letter-handler-1, groupId=divzero-dead-letter-handler] Subscribed to topic(s): divzero.submission.completed.DLT
+api2-1  | 2026-10-19T04:24:27.024Z  INFO 1 --- [divzero-api] [           main] o.a.k.clients.consumer.ConsumerConfig    : ConsumerConfig values: 
+api2-1  | 	allow.auto.create.topics = true
+api2-1  | 	auto.commit.interval.ms = 5000
+api2-1  | 	auto.include.jmx.reporter = true
+api2-1  | 	auto.offset.reset = latest
+api2-1  | 	bootstrap.servers = [kafka:9092]
+api2-1  | 	check.crcs = true
+api2-1  | 	client.dns.lookup = use_all_dns_ips
+api2-1  | 	client.id = consumer-divzero-submission-completion-1de9a286-5713-429f-bdb1-8b34cda39941-2
+api2-1  | 	client.rack = 
+api2-1  | 	connections.max.idle.ms = 540000
+api2-1  | 	default.api.timeout.ms = 60000
+api2-1  | 	enable.auto.commit = false
+api2-1  | 	enable.metrics.push = true
+api2-1  | 	exclude.internal.topics = true
+api2-1  | 	fetch.max.bytes = 52428800
+api2-1  | 	fetch.max.wait.ms = 500
+api2-1  | 	fetch.min.bytes = 1
+api2-1  | 	group.id = divzero-submission-completion-1de9a286-5713-429f-bdb1-8b34cda39941
+api2-1  | 	group.instance.id = null
+api2-1  | 	group.protocol = classic
+api2-1  | 	group.remote.assignor = null
+api2-1  | 	heartbeat.interval.ms = 3000
+api2-1  | 	interceptor.classes = []
+api2-1  | 	internal.leave.group.on.close = true
+api2-1  | 	internal.throw.on.fetch.stable.offset.unsupported = false
+api2-1  | 	isolation.level = read_uncommitted
+api2-1  | 	key.deserializer = class org.springframework.kafka.support.serializer.ErrorHandlingDeserializer
+api2-1  | 	max.partition.fetch.bytes = 1048576
+api2-1  | 	max.poll.interval.ms = 300000
+api2-1  | 	max.poll.records = 500
+api2-1  | 	metadata.max.age.ms = 300000
+api2-1  | 	metric.reporters = []
+api2-1  | 	metrics.num.samples = 2
+api2-1  | 	metrics.recording.level = INFO
+api2-1  | 	metrics.sample.window.ms = 30000
+api2-1  | 	partition.assignment.strategy = [class org.apache.kafka.clients.consumer.RangeAssignor, class org.apache.kafka.clients.consumer.CooperativeStickyAssignor]
+api2-1  | 	receive.buffer.bytes = 65536
+api2-1  | 	reconnect.backoff.max.ms = 1000
+api2-1  | 	reconnect.backoff.ms = 50
+api2-1  | 	request.timeout.ms = 30000
+api2-1  | 	retry.backoff.max.ms = 1000
+api2-1  | 	retry.backoff.ms = 100
+api2-1  | 	sasl.client.callback.handler.class = null
+api2-1  | 	sasl.jaas.config = null
+api2-1  | 	sasl.kerberos.kinit.cmd = /usr/bin/kinit
+api2-1  | 	sasl.kerberos.min.time.before.relogin = 60000
+api2-1  | 	sasl.kerberos.service.name = null
+api2-1  | 	sasl.kerberos.ticket.renew.jitter = 0.05
+api2-1  | 	sasl.kerberos.ticket.renew.window.factor = 0.8
+api2-1  | 	sasl.login.callback.handler.class = null
+api2-1  | 	sasl.login.class = null
+api2-1  | 	sasl.login.connect.timeout.ms = null
+api2-1  | 	sasl.login.read.timeout.ms = null
+api2-1  | 	sasl.login.refresh.buffer.seconds = 300
+api2-1  | 	sasl.login.refresh.min.period.seconds = 60
+api2-1  | 	sasl.login.refresh.window.factor = 0.8
+api2-1  | 	sasl.login.refresh.window.jitter = 0.05
+api2-1  | 	sasl.login.retry.backoff.max.ms = 10000
+api2-1  | 	sasl.login.retry.backoff.ms = 100
+api2-1  | 	sasl.mechanism = GSSAPI
+api2-1  | 	sasl.oauthbearer.clock.skew.seconds = 30
+api2-1  | 	sasl.oauthbearer.expected.audience = null
+api2-1  | 	sasl.oauthbearer.expected.issuer = null
+api2-1  | 	sasl.oauthbearer.jwks.endpoint.refresh.ms = 3600000
+api2-1  | 	sasl.oauthbearer.jwks.endpoint.retry.backoff.max.ms = 10000
+api2-1  | 	sasl.oauthbearer.jwks.endpoint.retry.backoff.ms = 100
+api2-1  | 	sasl.oauthbearer.jwks.endpoint.url = null
+api2-1  | 	sasl.oauthbearer.scope.claim.name = scope
+api2-1  | 	sasl.oauthbearer.sub.claim.name = sub
+api2-1  | 	sasl.oauthbearer.token.endpoint.url = null
+api2-1  | 	security.protocol = PLAINTEXT
+api2-1  | 	security.providers = null
+api2-1  | 	send.buffer.bytes = 131072
+api2-1  | 	session.timeout.ms = 45000
+api2-1  | 	socket.connection.setup.timeout.max.ms = 30000
+api2-1  | 	socket.connection.setup.timeout.ms = 10000
+api2-1  | 	ssl.cipher.suites = null
+api2-1  | 	ssl.enabled.protocols = [TLSv1.2, TLSv1.3]
+api2-1  | 	ssl.endpoint.identification.algorithm = https
+api2-1  | 	ssl.engine.factory.class = null
+api2-1  | 	ssl.key.password = null
+api2-1  | 	ssl.keymanager.algorithm = SunX509
+api2-1  | 	ssl.keystore.certificate.chain = null
+api2-1  | 	ssl.keystore.key = null
+api2-1  | 	ssl.keystore.location = null
+api2-1  | 	ssl.keystore.password = null
+api2-1  | 	ssl.keystore.type = JKS
+api2-1  | 	ssl.protocol = TLSv1.3
+api2-1  | 	ssl.provider = null
+api2-1  | 	ssl.secure.random.implementation = null
+api2-1  | 	ssl.trustmanager.algorithm = PKIX
+api2-1  | 	ssl.truststore.certificates = null
+api2-1  | 	ssl.truststore.location = null
+api2-1  | 	ssl.truststore.password = null
+api2-1  | 	ssl.truststore.type = JKS
+api2-1  | 	value.deserializer = class org.springframework.kafka.support.serializer.ErrorHandlingDeserializer
+api2-1  | 
+api2-1  | 2026-10-19T04:24:27.024Z  INFO 1 --- [divzero-api] [           main] o.a.k.c.t.i.KafkaMetricsCollector        : initializing Kafka metrics collector
+api2-1  | 2026-10-19T04:24:27.033Z  INFO 1 --- [divzero-api] [           main] o.a.kafka.common.utils.AppInfoParser     : Kafka version: 3.7.1
+api2-1  | 2026-10-19T04:24:27.034Z  INFO 1 --- [divzero-api] [           main] o.a.kafka.common.utils.AppInfoParser     : Kafka commitId: e2494e6ffb89f828
+api2-1  | 2026-10-19T04:24:27.034Z  INFO 1 --- [divzero-api] [           main] o.a.kafka.common.utils.AppInfoParser     : Kafka startTimeMs: 1792383867033
+api2-1  | 2026-10-19T04:24:27.035Z  INFO 1 --- [divzero-api] [           main] o.a.k.c.c.internals.LegacyKafkaConsumer  : [Consumer clientId=consumer-divzero-submission-completion-1de9a286-5713-429f-bdb1-8b34cda39941-2, groupId=divzero-submission-completion-1de9a286-5713-429f-bdb1-8b34cda39941] Subscribed to topic(s): divzero.submission.completed
+api2-1  | 2026-10-19T04:24:27.039Z  INFO 1 --- [divzero-api] [           main] o.a.k.clients.consumer.ConsumerConfig    : ConsumerConfig values: 
+api2-1  | 	allow.auto.create.topics = true
+api2-1  | 	auto.commit.interval.ms = 5000
+api2-1  | 	auto.include.jmx.reporter = true
+api2-1  | 	auto.offset.reset = earliest
+api2-1  | 	bootstrap.servers = [kafka:9092]
+api2-1  | 	check.crcs = true
+api2-1  | 	client.dns.lookup = use_all_dns_ips
+api2-1  | 	client.id = consumer-divzero-dead-letter-handler-3
+api2-1  | 	client.rack = 
+api2-1  | 	connections.max.idle.ms = 540000
+api2-1  | 	default.api.timeout.ms = 60000
+api2-1  | 	enable.auto.commit = false
+api2-1  | 	enable.metrics.push = true
+api2-1  | 	exclude.internal.topics = true
+api2-1  | 	fetch.max.bytes = 52428800
+api2-1  | 	fetch.max.wait.ms = 500
+api2-1  | 	fetch.min.bytes = 1
+api2-1  | 	group.id = divzero-dead-letter-handler
+api2-1  | 	group.instance.id = null
+api2-1  | 	group.protocol = classic
+api2-1  | 	group.remote.assignor = null
+api2-1  | 	heartbeat.interval.ms = 3000
+api2-1  | 	interceptor.classes = []
+api2-1  | 	internal.leave.group.on.close = true
+api2-1  | 	internal.throw.on.fetch.stable.offset.unsupported = false
+api2-1  | 	isolation.level = read_uncommitted
+api2-1  | 	key.deserializer = class org.springframework.kafka.support.serializer.ErrorHandlingDeserializer
+api2-1  | 	max.partition.fetch.bytes = 1048576
+api2-1  | 	max.poll.interval.ms = 300000
+api2-1  | 	max.poll.records = 500
+api2-1  | 	metadata.max.age.ms = 300000
+api2-1  | 	metric.reporters = []
+api2-1  | 	metrics.num.samples = 2
+api2-1  | 	metrics.recording.level = INFO
+api2-1  | 	metrics.sample.window.ms = 30000
+api2-1  | 	partition.assignment.strategy = [class org.apache.kafka.clients.consumer.RangeAssignor, class org.apache.kafka.clients.consumer.CooperativeStickyAssignor]
+api2-1  | 	receive.buffer.bytes = 65536
+api2-1  | 	reconnect.backoff.max.ms = 1000
+api2-1  | 	reconnect.backoff.ms = 50
+api2-1  | 	request.timeout.ms = 30000
+api2-1  | 	retry.backoff.max.ms = 1000
+api2-1  | 	retry.backoff.ms = 100
+api2-1  | 	sasl.client.callback.handler.class = null
+api2-1  | 	sasl.jaas.config = null
+api2-1  | 	sasl.kerberos.kinit.cmd = /usr/bin/kinit
+api2-1  | 	sasl.kerberos.min.time.before.relogin = 60000
+api2-1  | 	sasl.kerberos.service.name = null
+api2-1  | 	sasl.kerberos.ticket.renew.jitter = 0.05
+api2-1  | 	sasl.kerberos.ticket.renew.window.factor = 0.8
+api2-1  | 	sasl.login.callback.handler.class = null
+api2-1  | 	sasl.login.class = null
+api2-1  | 	sasl.login.connect.timeout.ms = null
+api2-1  | 	sasl.login.read.timeout.ms = null
+api2-1  | 	sasl.login.refresh.buffer.seconds = 300
+api2-1  | 	sasl.login.refresh.min.period.seconds = 60
+api2-1  | 	sasl.login.refresh.window.factor = 0.8
+api2-1  | 	sasl.login.refresh.window.jitter = 0.05
+api2-1  | 	sasl.login.retry.backoff.max.ms = 10000
+api2-1  | 	sasl.login.retry.backoff.ms = 100
+api2-1  | 	sasl.mechanism = GSSAPI
+api2-1  | 	sasl.oauthbearer.clock.skew.seconds = 30
+api2-1  | 	sasl.oauthbearer.expected.audience = null
+api2-1  | 	sasl.oauthbearer.expected.issuer = null
+api2-1  | 	sasl.oauthbearer.jwks.endpoint.refresh.ms = 3600000
+api2-1  | 	sasl.oauthbearer.jwks.endpoint.retry.backoff.max.ms = 10000
+api2-1  | 	sasl.oauthbearer.jwks.endpoint.retry.backoff.ms = 100
+api2-1  | 	sasl.oauthbearer.jwks.endpoint.url = null
+api2-1  | 	sasl.oauthbearer.scope.claim.name = scope
+api2-1  | 	sasl.oauthbearer.sub.claim.name = sub
+api2-1  | 	sasl.oauthbearer.token.endpoint.url = null
+api2-1  | 	security.protocol = PLAINTEXT
+api2-1  | 	security.providers = null
+api2-1  | 	send.buffer.bytes = 131072
+api2-1  | 	session.timeout.ms = 45000
+api2-1  | 	socket.connection.setup.timeout.max.ms = 30000
+api2-1  | 	socket.connection.setup.timeout.ms = 10000
+api2-1  | 	ssl.cipher.suites = null
+api2-1  | 	ssl.enabled.protocols = [TLSv1.2, TLSv1.3]
+api2-1  | 	ssl.endpoint.identification.algorithm = https
+api2-1  | 	ssl.engine.factory.class = null
+api2-1  | 	ssl.key.password = null
+api2-1  | 	ssl.keymanager.algorithm = SunX509
+api2-1  | 	ssl.keystore.certificate.chain = null
+api2-1  | 	ssl.keystore.key = null
+api2-1  | 	ssl.keystore.location = null
+api2-1  | 	ssl.keystore.password = null
+api2-1  | 	ssl.keystore.type = JKS
+api2-1  | 	ssl.protocol = TLSv1.3
+api2-1  | 	ssl.provider = null
+api2-1  | 	ssl.secure.random.implementation = null
+api2-1  | 	ssl.trustmanager.algorithm = PKIX
+api2-1  | 	ssl.truststore.certificates = null
+api2-1  | 	ssl.truststore.location = null
+api2-1  | 	ssl.truststore.password = null
+api2-1  | 	ssl.truststore.type = JKS
+api2-1  | 	value.deserializer = class org.springframework.kafka.support.serializer.ErrorHandlingDeserializer
+api2-1  | 
+api2-1  | 2026-10-19T04:24:27.040Z  INFO 1 --- [divzero-api] [           main] o.a.k.c.t.i.KafkaMetricsCollector        : initializing Kafka metrics collector
+api2-1  | 2026-10-19T04:24:27.043Z  INFO 1 --- [divzero-api] [ntainer#2-0-C-1] org.apache.kafka.clients.Metadata        : [Consumer clientId=consumer-divzero-dead-letter-handler-1, groupId=divzero-dead-letter-handler] Cluster ID: Some(5L6g3nShT-eMCtK--X86sw)
+api2-1  | 2026-10-19T04:24:27.047Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] org.apache.kafka.clients.Metadata        : [Consumer clientId=consumer-divzero-submission-completion-1de9a286-5713-429f-bdb1-8b34cda39941-2, groupId=divzero-submission-completion-1de9a286-5713-429f-bdb1-8b34cda39941] Cluster ID: Some(5L6g3nShT-eMCtK--X86sw)
+api2-1  | 2026-10-19T04:24:27.050Z  INFO 1 --- [divzero-api] [           main] o.a.kafka.common.utils.AppInfoParser     : Kafka version: 3.7.1
+api2-1  | 2026-10-19T04:24:27.050Z  INFO 1 --- [divzero-api] [           main] o.a.kafka.common.utils.AppInfoParser     : Kafka commitId: e2494e6ffb89f828
+api2-1  | 2026-10-19T04:24:27.050Z  INFO 1 --- [divzero-api] [           main] o.a.kafka.common.utils.AppInfoParser     : Kafka startTimeMs: 1792383867050
+api2-1  | 2026-10-19T04:24:27.051Z  INFO 1 --- [divzero-api] [           main] o.a.k.c.c.internals.LegacyKafkaConsumer  : [Consumer clientId=consumer-divzero-dead-letter-handler-3, groupId=divzero-dead-letter-handler] Subscribed to topic(s): divzero.submission.created.DLT
+api2-1  | 2026-10-19T04:24:27.054Z  INFO 1 --- [divzero-api] [ntainer#2-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-divzero-dead-letter-handler-1, groupId=divzero-dead-letter-handler] Discovered group coordinator kafka:9092 (id: 2147483646 rack: null)
+api2-1  | 2026-10-19T04:24:27.054Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-divzero-submission-completion-1de9a286-5713-429f-bdb1-8b34cda39941-2, groupId=divzero-submission-completion-1de9a286-5713-429f-bdb1-8b34cda39941] Discovered group coordinator kafka:9092 (id: 2147483646 rack: null)
+api2-1  | 2026-10-19T04:24:27.058Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-divzero-submission-completion-1de9a286-5713-429f-bdb1-8b34cda39941-2, groupId=divzero-submission-completion-1de9a286-5713-429f-bdb1-8b34cda39941] (Re-)joining group
+api2-1  | 2026-10-19T04:24:27.059Z  INFO 1 --- [divzero-api] [ntainer#2-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-divzero-dead-letter-handler-1, groupId=divzero-dead-letter-handler] (Re-)joining group
+api2-1  | 2026-10-19T04:24:27.064Z  INFO 1 --- [divzero-api] [ntainer#1-0-C-1] org.apache.kafka.clients.Metadata        : [Consumer clientId=consumer-divzero-dead-letter-handler-3, groupId=divzero-dead-letter-handler] Cluster ID: Some(5L6g3nShT-eMCtK--X86sw)
+api2-1  | 2026-10-19T04:24:27.065Z  INFO 1 --- [divzero-api] [ntainer#1-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-divzero-dead-letter-handler-3, groupId=divzero-dead-letter-handler] Discovered group coordinator kafka:9092 (id: 2147483646 rack: null)
+api2-1  | 2026-10-19T04:24:27.067Z  INFO 1 --- [divzero-api] [ntainer#1-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-divzero-dead-letter-handler-3, groupId=divzero-dead-letter-handler] (Re-)joining group
+api2-1  | 2026-10-19T04:24:27.096Z  INFO 1 --- [divzero-api] [           main] com.divzero.DivZeroApplication           : Started DivZeroApplication in 26.727 seconds (process running for 29.047)
+api2-1  | 2026-10-19T04:24:27.123Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-divzero-submission-completion-1de9a286-5713-429f-bdb1-8b34cda39941-2, groupId=divzero-submission-completion-1de9a286-5713-429f-bdb1-8b34cda39941] Request joining group due to: need to re-join with the given member-id: consumer-divzero-submission-completion-1de9a286-5713-429f-bdb1-8b34cda39941-2-3c5a8b03-6217-42f4-ac0d-8dd44478acf4
+api2-1  | 2026-10-19T04:24:27.123Z  INFO 1 --- [divzero-api] [ntainer#2-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-divzero-dead-letter-handler-1, groupId=divzero-dead-letter-handler] Request joining group due to: need to re-join with the given member-id: consumer-divzero-dead-letter-handler-1-a06c35a4-99a5-45db-aa33-5a62c6c9058f
+api2-1  | 2026-10-19T04:24:27.123Z  INFO 1 --- [divzero-api] [ntainer#1-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-divzero-dead-letter-handler-3, groupId=divzero-dead-letter-handler] Request joining group due to: need to re-join with the given member-id: consumer-divzero-dead-letter-handler-3-37b1ca1f-da3c-4f74-b159-a4b1e3a82b91
+api2-1  | 2026-10-19T04:24:27.124Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-divzero-submission-completion-1de9a286-5713-429f-bdb1-8b34cda39941-2, groupId=divzero-submission-completion-1de9a286-5713-429f-bdb1-8b34cda39941] (Re-)joining group
+api2-1  | 2026-10-19T04:24:27.124Z  INFO 1 --- [divzero-api] [ntainer#1-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-divzero-dead-letter-handler-3, groupId=divzero-dead-letter-handler] (Re-)joining group
+api2-1  | 2026-10-19T04:24:27.124Z  INFO 1 --- [divzero-api] [ntainer#2-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-divzero-dead-letter-handler-1, groupId=divzero-dead-letter-handler] (Re-)joining group
+api2-1  | 2026-10-19T04:24:27.154Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-divzero-submission-completion-1de9a286-5713-429f-bdb1-8b34cda39941-2, groupId=divzero-submission-completion-1de9a286-5713-429f-bdb1-8b34cda39941] Successfully joined group with generation Generation{generationId=1, memberId='consumer-divzero-submission-completion-1de9a286-5713-429f-bdb1-8b34cda39941-2-3c5a8b03-6217-42f4-ac0d-8dd44478acf4', protocol='range'}
+api2-1  | 2026-10-19T04:24:27.165Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-divzero-submission-completion-1de9a286-5713-429f-bdb1-8b34cda39941-2, groupId=divzero-submission-completion-1de9a286-5713-429f-bdb1-8b34cda39941] Finished assignment for group at generation 1: {consumer-divzero-submission-completion-1de9a286-5713-429f-bdb1-8b34cda39941-2-3c5a8b03-6217-42f4-ac0d-8dd44478acf4=Assignment(partitions=[divzero.submission.completed-0, divzero.submission.completed-1, divzero.submission.completed-2])}
+api2-1  | 2026-10-19T04:24:27.219Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-divzero-submission-completion-1de9a286-5713-429f-bdb1-8b34cda39941-2, groupId=divzero-submission-completion-1de9a286-5713-429f-bdb1-8b34cda39941] Successfully synced group in generation Generation{generationId=1, memberId='consumer-divzero-submission-completion-1de9a286-5713-429f-bdb1-8b34cda39941-2-3c5a8b03-6217-42f4-ac0d-8dd44478acf4', protocol='range'}
+api2-1  | 2026-10-19T04:24:27.221Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-divzero-submission-completion-1de9a286-5713-429f-bdb1-8b34cda39941-2, groupId=divzero-submission-completion-1de9a286-5713-429f-bdb1-8b34cda39941] Notifying assignor about the new Assignment(partitions=[divzero.submission.completed-0, divzero.submission.completed-1, divzero.submission.completed-2])
+api2-1  | 2026-10-19T04:24:27.225Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] k.c.c.i.ConsumerRebalanceListenerInvoker : [Consumer clientId=consumer-divzero-submission-completion-1de9a286-5713-429f-bdb1-8b34cda39941-2, groupId=divzero-submission-completion-1de9a286-5713-429f-bdb1-8b34cda39941] Adding newly assigned partitions: divzero.submission.completed-0, divzero.submission.completed-1, divzero.submission.completed-2
+api2-1  | 2026-10-19T04:24:27.248Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-divzero-submission-completion-1de9a286-5713-429f-bdb1-8b34cda39941-2, groupId=divzero-submission-completion-1de9a286-5713-429f-bdb1-8b34cda39941] Found no committed offset for partition divzero.submission.completed-2
+api2-1  | 2026-10-19T04:24:27.248Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-divzero-submission-completion-1de9a286-5713-429f-bdb1-8b34cda39941-2, groupId=divzero-submission-completion-1de9a286-5713-429f-bdb1-8b34cda39941] Found no committed offset for partition divzero.submission.completed-1
+api2-1  | 2026-10-19T04:24:27.249Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-divzero-submission-completion-1de9a286-5713-429f-bdb1-8b34cda39941-2, groupId=divzero-submission-completion-1de9a286-5713-429f-bdb1-8b34cda39941] Found no committed offset for partition divzero.submission.completed-0
+api2-1  | 2026-10-19T04:24:27.257Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-divzero-submission-completion-1de9a286-5713-429f-bdb1-8b34cda39941-2, groupId=divzero-submission-completion-1de9a286-5713-429f-bdb1-8b34cda39941] Found no committed offset for partition divzero.submission.completed-2
+api2-1  | 2026-10-19T04:24:27.258Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-divzero-submission-completion-1de9a286-5713-429f-bdb1-8b34cda39941-2, groupId=divzero-submission-completion-1de9a286-5713-429f-bdb1-8b34cda39941] Found no committed offset for partition divzero.submission.completed-1
+api2-1  | 2026-10-19T04:24:27.258Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-divzero-submission-completion-1de9a286-5713-429f-bdb1-8b34cda39941-2, groupId=divzero-submission-completion-1de9a286-5713-429f-bdb1-8b34cda39941] Found no committed offset for partition divzero.submission.completed-0
+api2-1  | 2026-10-19T04:24:27.288Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] o.a.k.c.c.internals.SubscriptionState    : [Consumer clientId=consumer-divzero-submission-completion-1de9a286-5713-429f-bdb1-8b34cda39941-2, groupId=divzero-submission-completion-1de9a286-5713-429f-bdb1-8b34cda39941] Resetting offset for partition divzero.submission.completed-2 to position FetchPosition{offset=19, offsetEpoch=Optional.empty, currentLeader=LeaderAndEpoch{leader=Optional[kafka:9092 (id: 1 rack: null)], epoch=0}}.
+api2-1  | 2026-10-19T04:24:27.290Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] o.a.k.c.c.internals.SubscriptionState    : [Consumer clientId=consumer-divzero-submission-completion-1de9a286-5713-429f-bdb1-8b34cda39941-2, groupId=divzero-submission-completion-1de9a286-5713-429f-bdb1-8b34cda39941] Resetting offset for partition divzero.submission.completed-1 to position FetchPosition{offset=23, offsetEpoch=Optional.empty, currentLeader=LeaderAndEpoch{leader=Optional[kafka:9092 (id: 1 rack: null)], epoch=0}}.
+api2-1  | 2026-10-19T04:24:27.290Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] o.a.k.c.c.internals.SubscriptionState    : [Consumer clientId=consumer-divzero-submission-completion-1de9a286-5713-429f-bdb1-8b34cda39941-2, groupId=divzero-submission-completion-1de9a286-5713-429f-bdb1-8b34cda39941] Resetting offset for partition divzero.submission.completed-0 to position FetchPosition{offset=16, offsetEpoch=Optional.empty, currentLeader=LeaderAndEpoch{leader=Optional[kafka:9092 (id: 1 rack: null)], epoch=0}}.
+api2-1  | 2026-10-19T04:24:27.320Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] o.s.k.l.KafkaMessageListenerContainer    : divzero-submission-completion-1de9a286-5713-429f-bdb1-8b34cda39941: partitions assigned: [divzero.submission.completed-0, divzero.submission.completed-1, divzero.submission.completed-2]
+api2-1  | 2026-10-19T04:24:28.686Z  INFO 1 --- [divzero-api] [ntainer#2-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-divzero-dead-letter-handler-1, groupId=divzero-dead-letter-handler] Successfully joined group with generation Generation{generationId=10, memberId='consumer-divzero-dead-letter-handler-1-a06c35a4-99a5-45db-aa33-5a62c6c9058f', protocol='range'}
+api2-1  | 2026-10-19T04:24:28.686Z  INFO 1 --- [divzero-api] [ntainer#1-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-divzero-dead-letter-handler-3, groupId=divzero-dead-letter-handler] Successfully joined group with generation Generation{generationId=10, memberId='consumer-divzero-dead-letter-handler-3-37b1ca1f-da3c-4f74-b159-a4b1e3a82b91', protocol='range'}
+api2-1  | 2026-10-19T04:24:28.791Z  INFO 1 --- [divzero-api] [ntainer#1-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-divzero-dead-letter-handler-3, groupId=divzero-dead-letter-handler] Successfully synced group in generation Generation{generationId=10, memberId='consumer-divzero-dead-letter-handler-3-37b1ca1f-da3c-4f74-b159-a4b1e3a82b91', protocol='range'}
+api2-1  | 2026-10-19T04:24:28.791Z  INFO 1 --- [divzero-api] [ntainer#2-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-divzero-dead-letter-handler-1, groupId=divzero-dead-letter-handler] Successfully synced group in generation Generation{generationId=10, memberId='consumer-divzero-dead-letter-handler-1-a06c35a4-99a5-45db-aa33-5a62c6c9058f', protocol='range'}
+api2-1  | 2026-10-19T04:24:28.796Z  INFO 1 --- [divzero-api] [ntainer#2-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-divzero-dead-letter-handler-1, groupId=divzero-dead-letter-handler] Notifying assignor about the new Assignment(partitions=[divzero.submission.completed.DLT-1])
+api2-1  | 2026-10-19T04:24:28.798Z  INFO 1 --- [divzero-api] [ntainer#1-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-divzero-dead-letter-handler-3, groupId=divzero-dead-letter-handler] Notifying assignor about the new Assignment(partitions=[divzero.submission.created.DLT-1])
+api2-1  | 2026-10-19T04:24:28.799Z  INFO 1 --- [divzero-api] [ntainer#1-0-C-1] k.c.c.i.ConsumerRebalanceListenerInvoker : [Consumer clientId=consumer-divzero-dead-letter-handler-3, groupId=divzero-dead-letter-handler] Adding newly assigned partitions: divzero.submission.created.DLT-1
+api2-1  | 2026-10-19T04:24:28.801Z  INFO 1 --- [divzero-api] [ntainer#2-0-C-1] k.c.c.i.ConsumerRebalanceListenerInvoker : [Consumer clientId=consumer-divzero-dead-letter-handler-1, groupId=divzero-dead-letter-handler] Adding newly assigned partitions: divzero.submission.completed.DLT-1
+api2-1  | 2026-10-19T04:24:28.817Z  INFO 1 --- [divzero-api] [ntainer#2-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-divzero-dead-letter-handler-1, groupId=divzero-dead-letter-handler] Found no committed offset for partition divzero.submission.completed.DLT-1
+api2-1  | 2026-10-19T04:24:28.818Z  INFO 1 --- [divzero-api] [ntainer#1-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-divzero-dead-letter-handler-3, groupId=divzero-dead-letter-handler] Found no committed offset for partition divzero.submission.created.DLT-1
+api2-1  | 2026-10-19T04:24:28.876Z  INFO 1 --- [divzero-api] [ntainer#1-0-C-1] o.a.k.c.c.internals.SubscriptionState    : [Consumer clientId=consumer-divzero-dead-letter-handler-3, groupId=divzero-dead-letter-handler] Resetting offset for partition divzero.submission.created.DLT-1 to position FetchPosition{offset=0, offsetEpoch=Optional.empty, currentLeader=LeaderAndEpoch{leader=Optional[kafka:9092 (id: 1 rack: null)], epoch=0}}.
+api2-1  | 2026-10-19T04:24:28.876Z  INFO 1 --- [divzero-api] [ntainer#2-0-C-1] o.a.k.c.c.internals.SubscriptionState    : [Consumer clientId=consumer-divzero-dead-letter-handler-1, groupId=divzero-dead-letter-handler] Resetting offset for partition divzero.submission.completed.DLT-1 to position FetchPosition{offset=0, offsetEpoch=Optional.empty, currentLeader=LeaderAndEpoch{leader=Optional[kafka:9092 (id: 1 rack: null)], epoch=0}}.
+api2-1  | 2026-10-19T04:24:28.883Z  INFO 1 --- [divzero-api] [ntainer#1-0-C-1] o.s.k.l.KafkaMessageListenerContainer    : divzero-dead-letter-handler: partitions assigned: [divzero.submission.created.DLT-1]
+api2-1  | 2026-10-19T04:24:28.883Z  INFO 1 --- [divzero-api] [ntainer#2-0-C-1] o.s.k.l.KafkaMessageListenerContainer    : divzero-dead-letter-handler: partitions assigned: [divzero.submission.completed.DLT-1]
+api2-1  | 2026-10-19T04:24:33.882Z  INFO 1 --- [divzero-api] [nio-3000-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+api2-1  | 2026-10-19T04:24:33.886Z  INFO 1 --- [divzero-api] [nio-3000-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+api2-1  | 2026-10-19T04:24:33.942Z  INFO 1 --- [divzero-api] [nio-3000-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 55 ms
+api2-1  | 2026-10-19T04:24:58.804Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.worker.SubmissionCompletedListener   : Consumed SubmissionCompleted event submissionId=cmver33u13lpv4jp02cnst9ylm17iutgd1 status=ACCEPTED
+api2-1  | 2026-10-19T04:24:58.892Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.SubmissionServiceImpl   : Ignoring duplicate completion event submissionId=cmver33u13lpv4jp02cnst9ylm17iutgd1 currentStatus=ACCEPTED eventStatus=ACCEPTED
+api2-1  | 2026-10-19T04:25:00.911Z  INFO 1 --- [divzero-api] [nio-3000-exec-4] c.d.service.impl.SubmissionServiceImpl   : Submission queued submissionId=cmver3h5x142gkh597slc7xqhtj15zktjn userId=5a4c9aec-87e3-409d-a8ff-e62fb962fe1a problemId=cmvepit1l3ihjyk4cwxxlb1a530lyzmsmcm
+api2-1  | 2026-10-19T04:25:01.024Z  INFO 1 --- [divzero-api] [   outbox-relay] o.a.k.clients.producer.ProducerConfig    : ProducerConfig values: 
+api2-1  | 	acks = -1
+api2-1  | 	auto.include.jmx.reporter = true
+api2-1  | 	batch.size = 16384
+api2-1  | 	bootstrap.servers = [kafka:9092]
+api2-1  | 	buffer.memory = 33554432
+api2-1  | 	client.dns.lookup = use_all_dns_ips
+api2-1  | 	client.id = divzero-api-producer-1
+api2-1  | 	compression.type = none
+api2-1  | 	connections.max.idle.ms = 540000
+api2-1  | 	delivery.timeout.ms = 120000
+api2-1  | 	enable.idempotence = true
+api2-1  | 	enable.metrics.push = true
+api2-1  | 	interceptor.classes = []
+api2-1  | 	key.serializer = class org.apache.kafka.common.serialization.StringSerializer
+api2-1  | 	linger.ms = 0
+api2-1  | 	max.block.ms = 60000
+api2-1  | 	max.in.flight.requests.per.connection = 5
+api2-1  | 	max.request.size = 1048576
+api2-1  | 	metadata.max.age.ms = 300000
+api2-1  | 	metadata.max.idle.ms = 300000
+api2-1  | 	metric.reporters = []
+api2-1  | 	metrics.num.samples = 2
+api2-1  | 	metrics.recording.level = INFO
+api2-1  | 	metrics.sample.window.ms = 30000
+api2-1  | 	partitioner.adaptive.partitioning.enable = true
+api2-1  | 	partitioner.availability.timeout.ms = 0
+api2-1  | 	partitioner.class = null
+api2-1  | 	partitioner.ignore.keys = false
+api2-1  | 	receive.buffer.bytes = 32768
+api2-1  | 	reconnect.backoff.max.ms = 1000
+api2-1  | 	reconnect.backoff.ms = 50
+api2-1  | 	request.timeout.ms = 30000
+api2-1  | 	retries = 2147483647
+api2-1  | 	retry.backoff.max.ms = 1000
+api2-1  | 	retry.backoff.ms = 100
+api2-1  | 	sasl.client.callback.handler.class = null
+api2-1  | 	sasl.jaas.config = null
+api2-1  | 	sasl.kerberos.kinit.cmd = /usr/bin/kinit
+api2-1  | 	sasl.kerberos.min.time.before.relogin = 60000
+api2-1  | 	sasl.kerberos.service.name = null
+api2-1  | 	sasl.kerberos.ticket.renew.jitter = 0.05
+api2-1  | 	sasl.kerberos.ticket.renew.window.factor = 0.8
+api2-1  | 	sasl.login.callback.handler.class = null
+api2-1  | 	sasl.login.class = null
+api2-1  | 	sasl.login.connect.timeout.ms = null
+api2-1  | 	sasl.login.read.timeout.ms = null
+api2-1  | 	sasl.login.refresh.buffer.seconds = 300
+api2-1  | 	sasl.login.refresh.min.period.seconds = 60
+api2-1  | 	sasl.login.refresh.window.factor = 0.8
+api2-1  | 	sasl.login.refresh.window.jitter = 0.05
+api2-1  | 	sasl.login.retry.backoff.max.ms = 10000
+api2-1  | 	sasl.login.retry.backoff.ms = 100
+api2-1  | 	sasl.mechanism = GSSAPI
+api2-1  | 	sasl.oauthbearer.clock.skew.seconds = 30
+api2-1  | 	sasl.oauthbearer.expected.audience = null
+api2-1  | 	sasl.oauthbearer.expected.issuer = null
+api2-1  | 	sasl.oauthbearer.jwks.endpoint.refresh.ms = 3600000
+api2-1  | 	sasl.oauthbearer.jwks.endpoint.retry.backoff.max.ms = 10000
+api2-1  | 	sasl.oauthbearer.jwks.endpoint.retry.backoff.ms = 100
+api2-1  | 	sasl.oauthbearer.jwks.endpoint.url = null
+api2-1  | 	sasl.oauthbearer.scope.claim.name = scope
+api2-1  | 	sasl.oauthbearer.sub.claim.name = sub
+api2-1  | 	sasl.oauthbearer.token.endpoint.url = null
+api2-1  | 	security.protocol = PLAINTEXT
+api2-1  | 	security.providers = null
+api2-1  | 	send.buffer.bytes = 131072
+api2-1  | 	socket.connection.setup.timeout.max.ms = 30000
+api2-1  | 	socket.connection.setup.timeout.ms = 10000
+api2-1  | 	ssl.cipher.suites = null
+api2-1  | 	ssl.enabled.protocols = [TLSv1.2, TLSv1.3]
+api2-1  | 	ssl.endpoint.identification.algorithm = https
+api2-1  | 	ssl.engine.factory.class = null
+api2-1  | 	ssl.key.password = null
+api2-1  | 	ssl.keymanager.algorithm = SunX509
+api2-1  | 	ssl.keystore.certificate.chain = null
+api2-1  | 	ssl.keystore.key = null
+api2-1  | 	ssl.keystore.location = null
+api2-1  | 	ssl.keystore.password = null
+api2-1  | 	ssl.keystore.type = JKS
+api2-1  | 	ssl.protocol = TLSv1.3
+api2-1  | 	ssl.provider = null
+api2-1  | 	ssl.secure.random.implementation = null
+api2-1  | 	ssl.trustmanager.algorithm = PKIX
+api2-1  | 	ssl.truststore.certificates = null
+api2-1  | 	ssl.truststore.location = null
+api2-1  | 	ssl.truststore.password = null
+api2-1  | 	ssl.truststore.type = JKS
+api2-1  | 	transaction.timeout.ms = 60000
+api2-1  | 	transactional.id = null
+api2-1  | 	value.serializer = class org.springframework.kafka.support.serializer.JsonSerializer
+api2-1  | 
+api2-1  | 2026-10-19T04:25:01.031Z  INFO 1 --- [divzero-api] [   outbox-relay] o.a.k.c.t.i.KafkaMetricsCollector        : initializing Kafka metrics collector
+api2-1  | 2026-10-19T04:25:01.072Z  INFO 1 --- [divzero-api] [   outbox-relay] o.a.k.clients.producer.KafkaProducer     : [Producer clientId=divzero-api-producer-1] Instantiated an idempotent producer.
+api2-1  | 2026-10-19T04:25:01.124Z  INFO 1 --- [divzero-api] [   outbox-relay] o.a.kafka.common.utils.AppInfoParser     : Kafka version: 3.7.1
+api2-1  | 2026-10-19T04:25:01.125Z  INFO 1 --- [divzero-api] [   outbox-relay] o.a.kafka.common.utils.AppInfoParser     : Kafka commitId: e2494e6ffb89f828
+api2-1  | 2026-10-19T04:25:01.126Z  INFO 1 --- [divzero-api] [   outbox-relay] o.a.kafka.common.utils.AppInfoParser     : Kafka startTimeMs: 1792383901124
+api2-1  | 2026-10-19T04:25:01.147Z  INFO 1 --- [divzero-api] [-api-producer-1] org.apache.kafka.clients.Metadata        : [Producer clientId=divzero-api-producer-1] Cluster ID: Some(5L6g3nShT-eMCtK--X86sw)
+api2-1  | 2026-10-19T04:25:01.153Z  INFO 1 --- [divzero-api] [-api-producer-1] o.a.k.c.p.internals.TransactionManager   : [Producer clientId=divzero-api-producer-1] ProducerId set to 4 with epoch 0
+api2-1  | 2026-10-19T04:25:01.210Z  INFO 1 --- [divzero-api] [   outbox-relay] c.d.event.SubmissionEventPublisherImpl   : Published Kafka event topic=divzero.submission.created key=cmver3h5x142gkh597slc7xqhtj15zktjn
+api2-1  | 2026-10-19T04:25:09.253Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.worker.SubmissionCompletedListener   : Consumed SubmissionCompleted event submissionId=cmver3h5x142gkh597slc7xqhtj15zktjn status=ACCEPTED
+api2-1  | 2026-10-19T04:25:09.282Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.SubmissionServiceImpl   : Ignoring duplicate completion event submissionId=cmver3h5x142gkh597slc7xqhtj15zktjn currentStatus=ACCEPTED eventStatus=ACCEPTED
+api2-1  | 2026-10-19T04:25:16.433Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.worker.SubmissionCompletedListener   : Consumed SubmissionCompleted event submissionId=cmver3ntq1qgcagvhgfciuco2tx7xabqe5 status=ACCEPTED
+api2-1  | 2026-10-19T04:25:16.440Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.SubmissionServiceImpl   : Ignoring duplicate completion event submissionId=cmver3ntq1qgcagvhgfciuco2tx7xabqe5 currentStatus=ACCEPTED eventStatus=ACCEPTED
+api2-1  | 2026-10-19T04:25:16.632Z  INFO 1 --- [divzero-api] [nio-3000-exec-7] c.d.service.impl.SubmissionServiceImpl   : Submission queued submissionId=cmver3tbz2o3b8cvfyumdz24bsg8qmlyeeg userId=3d96d2fc-0f2c-4d7e-ae91-35077a2e5666 problemId=cmvepit1l3ihjyk4cwxxlb1a530lyzmsmcm
+api2-1  | 2026-10-19T04:25:16.684Z  INFO 1 --- [divzero-api] [   outbox-relay] c.d.event.SubmissionEventPublisherImpl   : Published Kafka event topic=divzero.submission.created key=cmver3tbz2o3b8cvfyumdz24bsg8qmlyeeg
+api2-1  | 2026-10-19T04:25:23.401Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.worker.SubmissionCompletedListener   : Consumed SubmissionCompleted event submissionId=cmver3tbz2o3b8cvfyumdz24bsg8qmlyeeg status=ACCEPTED
+api2-1  | 2026-10-19T04:25:23.410Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.SubmissionServiceImpl   : Ignoring duplicate completion event submissionId=cmver3tbz2o3b8cvfyumdz24bsg8qmlyeeg currentStatus=ACCEPTED eventStatus=ACCEPTED
+api2-1  | 2026-10-19T04:25:31.011Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.worker.SubmissionCompletedListener   : Consumed SubmissionCompleted event submissionId=cmver3yr81swn4fiobcbql1iahi67m9b3xc status=ACCEPTED
+api2-1  | 2026-10-19T04:25:31.025Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.SubmissionServiceImpl   : Ignoring duplicate completion event submissionId=cmver3yr81swn4fiobcbql1iahi67m9b3xc currentStatus=ACCEPTED eventStatus=ACCEPTED
+api2-1  | 2026-10-19T04:25:31.100Z  INFO 1 --- [divzero-api] [nio-3000-exec-8] c.d.service.impl.SubmissionServiceImpl   : Submission queued submissionId=cmver44ics5kglzajavtq1ra08sf0cvtz1 userId=8ef21d4e-80a1-4dba-8420-0a4c5d9238e5 problemId=cmvepit1l3ihjyk4cwxxlb1a530lyzmsmcm
+api2-1  | 2026-10-19T04:25:31.127Z  INFO 1 --- [divzero-api] [   outbox-relay] c.d.event.SubmissionEventPublisherImpl   : Published Kafka event topic=divzero.submission.created key=cmver44ics5kglzajavtq1ra08sf0cvtz1
+api2-1  | 2026-10-19T04:25:37.476Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.worker.SubmissionCompletedListener   : Consumed SubmissionCompleted event submissionId=cmver44ics5kglzajavtq1ra08sf0cvtz1 status=ACCEPTED
+api2-1  | 2026-10-19T04:25:37.649Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.SubmissionServiceImpl   : Ignoring duplicate completion event submissionId=cmver44ics5kglzajavtq1ra08sf0cvtz1 currentStatus=ACCEPTED eventStatus=ACCEPTED
+api2-1  | 2026-10-19T04:25:45.161Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.worker.SubmissionCompletedListener   : Consumed SubmissionCompleted event submissionId=cmver49ni2m13iizotgqvylyye5b7hc7eq status=ACCEPTED
+api2-1  | 2026-10-19T04:25:45.174Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.SubmissionServiceImpl   : Ignoring duplicate completion event submissionId=cmver49ni2m13iizotgqvylyye5b7hc7eq currentStatus=ACCEPTED eventStatus=ACCEPTED
+api2-1  | 2026-10-19T04:25:45.246Z  INFO 1 --- [divzero-api] [nio-3000-exec-2] c.d.service.impl.SubmissionServiceImpl   : Submission queued submissionId=cmver4ffc1fyv02hd2k6qb15e3mkn8ew9k1 userId=e4948e3e-18db-4251-bab6-45a7444a0561 problemId=cmvepit1l3ihjyk4cwxxlb1a530lyzmsmcm
+api2-1  | 2026-10-19T04:25:45.272Z  INFO 1 --- [divzero-api] [   outbox-relay] c.d.event.SubmissionEventPublisherImpl   : Published Kafka event topic=divzero.submission.created key=cmver4ffc1fyv02hd2k6qb15e3mkn8ew9k1
+api2-1  | 2026-10-19T04:25:52.466Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.worker.SubmissionCompletedListener   : Consumed SubmissionCompleted event submissionId=cmver4ffc1fyv02hd2k6qb15e3mkn8ew9k1 status=ACCEPTED
+api2-1  | 2026-10-19T04:25:52.480Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.SubmissionServiceImpl   : Ignoring duplicate completion event submissionId=cmver4ffc1fyv02hd2k6qb15e3mkn8ew9k1 currentStatus=ACCEPTED eventStatus=ACCEPTED
+api2-1  | 2026-10-19T04:26:00.967Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.worker.SubmissionCompletedListener   : Consumed SubmissionCompleted event submissionId=cmver4l2236bbbpx31sgr4ukcg7kimf39q status=ACCEPTED
+api2-1  | 2026-10-19T04:26:00.986Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.SubmissionServiceImpl   : Ignoring duplicate completion event submissionId=cmver4l2236bbbpx31sgr4ukcg7kimf39q currentStatus=ACCEPTED eventStatus=ACCEPTED
+api2-1  | 2026-10-19T04:26:01.173Z  INFO 1 --- [divzero-api] [io-3000-exec-10] c.d.service.impl.SubmissionServiceImpl   : Submission queued submissionId=cmver4rpi2v4dwltbt0i5n29lt0uxlt5iok userId=a73643b1-f30b-472c-83fe-d9df81585f5c problemId=cmvepit1l3ihjyk4cwxxlb1a530lyzmsmcm
+api2-1  | 2026-10-19T04:26:01.207Z  INFO 1 --- [divzero-api] [   outbox-relay] c.d.event.SubmissionEventPublisherImpl   : Published Kafka event topic=divzero.submission.created key=cmver4rpi2v4dwltbt0i5n29lt0uxlt5iok
+api2-1  | 2026-10-19T04:26:08.412Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.worker.SubmissionCompletedListener   : Consumed SubmissionCompleted event submissionId=cmver4rpi2v4dwltbt0i5n29lt0uxlt5iok status=ACCEPTED
+api2-1  | 2026-10-19T04:26:08.420Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.SubmissionServiceImpl   : Ignoring duplicate completion event submissionId=cmver4rpi2v4dwltbt0i5n29lt0uxlt5iok currentStatus=ACCEPTED eventStatus=ACCEPTED
+api2-1  | 2026-10-19T04:26:15.998Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.worker.SubmissionCompletedListener   : Consumed SubmissionCompleted event submissionId=cmver4xh130lrsys90whnp44unlklvguyv status=ACCEPTED
+api2-1  | 2026-10-19T04:26:16.027Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.SubmissionServiceImpl   : Ignoring duplicate completion event submissionId=cmver4xh130lrsys90whnp44unlklvguyv currentStatus=ACCEPTED eventStatus=ACCEPTED
+api2-1  | 2026-10-19T04:26:16.249Z  INFO 1 --- [divzero-api] [nio-3000-exec-5] c.d.service.impl.SubmissionServiceImpl   : Submission queued submissionId=cmver53ccyvclvsgbh2ij1mhbm0zyu37it userId=d5c5777c-ff9e-4eca-956f-ff551f25f002 problemId=cmvepit1l3ihjyk4cwxxlb1a530lyzmsmcm
+api2-1  | 2026-10-19T04:26:16.296Z  INFO 1 --- [divzero-api] [   outbox-relay] c.d.event.SubmissionEventPublisherImpl   : Published Kafka event topic=divzero.submission.created key=cmver53ccyvclvsgbh2ij1mhbm0zyu37it
+api2-1  | 2026-10-19T04:26:25.033Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.worker.SubmissionCompletedListener   : Consumed SubmissionCompleted event submissionId=cmver53ccyvclvsgbh2ij1mhbm0zyu37it status=ACCEPTED
+api2-1  | 2026-10-19T04:26:25.101Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.SubmissionServiceImpl   : Ignoring duplicate completion event submissionId=cmver53ccyvclvsgbh2ij1mhbm0zyu37it currentStatus=ACCEPTED eventStatus=ACCEPTED
+api2-1  | 2026-10-19T04:26:34.583Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.worker.SubmissionCompletedListener   : Consumed SubmissionCompleted event submissionId=cmver5ah12u82sfghyqhxd2lq03w1oxx22y status=ACCEPTED
+api2-1  | 2026-10-19T04:26:34.635Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.SubmissionServiceImpl   : Ignoring duplicate completion event submissionId=cmver5ah12u82sfghyqhxd2lq03w1oxx22y currentStatus=ACCEPTED eventStatus=ACCEPTED
+api2-1  | 2026-10-19T04:26:34.951Z  INFO 1 --- [divzero-api] [nio-3000-exec-4] c.d.service.impl.SubmissionServiceImpl   : Submission queued submissionId=cmver5hroshxrpow8fjos2wooioqu5eghp userId=2da9ff47-d167-44ce-a4b7-463c348444c8 problemId=cmvepit1l3ihjyk4cwxxlb1a530lyzmsmcm
+api2-1  | 2026-10-19T04:26:34.993Z  INFO 1 --- [divzero-api] [   outbox-relay] c.d.event.SubmissionEventPublisherImpl   : Published Kafka event topic=divzero.submission.created key=cmver5hroshxrpow8fjos2wooioqu5eghp
+api2-1  | 2026-10-19T04:26:42.209Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.worker.SubmissionCompletedListener   : Consumed SubmissionCompleted event submissionId=cmver5hroshxrpow8fjos2wooioqu5eghp status=ACCEPTED
+api2-1  | 2026-10-19T04:26:42.238Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.SubmissionServiceImpl   : Ignoring duplicate completion event submissionId=cmver5hroshxrpow8fjos2wooioqu5eghp currentStatus=ACCEPTED eventStatus=ACCEPTED
+api2-1  | 2026-10-19T04:26:51.031Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.worker.SubmissionCompletedListener   : Consumed SubmissionCompleted event submissionId=cmver5nis5pvonv6ys3a12760y7m2sz8ye status=ACCEPTED
+api2-1  | 2026-10-19T04:26:51.069Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.SubmissionServiceImpl   : Ignoring duplicate completion event submissionId=cmver5nis5pvonv6ys3a12760y7m2sz8ye currentStatus=ACCEPTED eventStatus=ACCEPTED
+api2-1  | 2026-10-19T04:26:51.410Z  INFO 1 --- [divzero-api] [nio-3000-exec-1] c.d.service.impl.SubmissionServiceImpl   : Submission queued submissionId=cmver5ugwgv354kpi0ysi1oy3d3e60udif userId=99f387a9-ff5b-4df8-ac95-1af99d3c4290 problemId=cmvepit1l3ihjyk4cwxxlb1a530lyzmsmcm
+api2-1  | 2026-10-19T04:26:51.489Z  INFO 1 --- [divzero-api] [   outbox-relay] c.d.event.SubmissionEventPublisherImpl   : Published Kafka event topic=divzero.submission.created key=cmver5ugwgv354kpi0ysi1oy3d3e60udif
+api2-1  | 2026-10-19T04:27:00.638Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.worker.SubmissionCompletedListener   : Consumed SubmissionCompleted event submissionId=cmver5ugwgv354kpi0ysi1oy3d3e60udif status=ACCEPTED
+api2-1  | 2026-10-19T04:27:00.677Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.SubmissionServiceImpl   : Ignoring duplicate completion event submissionId=cmver5ugwgv354kpi0ysi1oy3d3e60udif currentStatus=ACCEPTED eventStatus=ACCEPTED
+api2-1  | 2026-10-19T04:27:08.475Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.worker.SubmissionCompletedListener   : Consumed SubmissionCompleted event submissionId=cmver61v022nvhwhmtex1badj85uuhkfbj status=ACCEPTED
+api2-1  | 2026-10-19T04:27:08.502Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.SubmissionServiceImpl   : Ignoring duplicate completion event submissionId=cmver61v022nvhwhmtex1badj85uuhkfbj currentStatus=ACCEPTED eventStatus=ACCEPTED
+api2-1  | 2026-10-19T04:27:08.772Z  INFO 1 --- [divzero-api] [nio-3000-exec-9] c.d.service.impl.SubmissionServiceImpl   : Submission queued submissionId=cmver67v228sqwbqy96hm32am7qz38stdbt userId=8f2fda07-8818-4f50-9246-042e8c5e6307 problemId=cmvepit1l3ihjyk4cwxxlb1a530lyzmsmcm
+api2-1  | 2026-10-19T04:27:08.871Z  INFO 1 --- [divzero-api] [   outbox-relay] c.d.event.SubmissionEventPublisherImpl   : Published Kafka event topic=divzero.submission.created key=cmver67v228sqwbqy96hm32am7qz38stdbt
+api2-1  | 2026-10-19T04:27:17.944Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.worker.SubmissionCompletedListener   : Consumed SubmissionCompleted event submissionId=cmver67v228sqwbqy96hm32am7qz38stdbt status=ACCEPTED
+api2-1  | 2026-10-19T04:27:17.991Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.SubmissionServiceImpl   : Ignoring duplicate completion event submissionId=cmver67v228sqwbqy96hm32am7qz38stdbt currentStatus=ACCEPTED eventStatus=ACCEPTED
+api2-1  | 2026-10-19T04:27:25.183Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.worker.SubmissionCompletedListener   : Consumed SubmissionCompleted event submissionId=cmver6f803p7pj3pqme1j317cm5jsg1q4kx status=ACCEPTED
+api2-1  | 2026-10-19T04:27:25.194Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.SubmissionServiceImpl   : Ignoring duplicate completion event submissionId=cmver6f803p7pj3pqme1j317cm5jsg1q4kx currentStatus=ACCEPTED eventStatus=ACCEPTED
+api2-1  | 2026-10-19T04:27:25.383Z  INFO 1 --- [divzero-api] [nio-3000-exec-6] c.d.service.impl.SubmissionServiceImpl   : Submission queued submissionId=cmver6koi3hzoehw4s51xq1ha9r8syjf9mo userId=7c3b91e4-6e2a-470e-a497-2e20db40cda9 problemId=cmvepit1l3ihjyk4cwxxlb1a530lyzmsmcm
+api2-1  | 2026-10-19T04:27:25.449Z  INFO 1 --- [divzero-api] [   outbox-relay] c.d.event.SubmissionEventPublisherImpl   : Published Kafka event topic=divzero.submission.created key=cmver6koi3hzoehw4s51xq1ha9r8syjf9mo
+api2-1  | 2026-10-19T04:27:32.667Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.worker.SubmissionCompletedListener   : Consumed SubmissionCompleted event submissionId=cmver6koi3hzoehw4s51xq1ha9r8syjf9mo status=ACCEPTED
+api2-1  | 2026-10-19T04:27:32.685Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.SubmissionServiceImpl   : Ignoring duplicate completion event submissionId=cmver6koi3hzoehw4s51xq1ha9r8syjf9mo currentStatus=ACCEPTED eventStatus=ACCEPTED
+judge-1  | 2026-10-19T04:24:28.335Z  INFO 1 --- [divzero-api] [ntainer#3-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-divzero-dead-letter-handler-2, groupId=divzero-dead-letter-handler] Request joining group due to: group is already rebalancing
+judge-1  | 2026-10-19T04:24:28.335Z  INFO 1 --- [divzero-api] [ntainer#2-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-divzero-dead-letter-handler-1, groupId=divzero-dead-letter-handler] Request joining group due to: group is already rebalancing
+judge-1  | 2026-10-19T04:24:28.410Z  INFO 1 --- [divzero-api] [ntainer#3-0-C-1] k.c.c.i.ConsumerRebalanceListenerInvoker : [Consumer clientId=consumer-divzero-dead-letter-handler-2, groupId=divzero-dead-letter-handler] Revoke previously assigned partitions divzero.submission.created.DLT-0, divzero.submission.created.DLT-1
+judge-1  | 2026-10-19T04:24:28.410Z  INFO 1 --- [divzero-api] [ntainer#2-0-C-1] k.c.c.i.ConsumerRebalanceListenerInvoker : [Consumer clientId=consumer-divzero-dead-letter-handler-1, groupId=divzero-dead-letter-handler] Revoke previously assigned partitions divzero.submission.completed.DLT-0, divzero.submission.completed.DLT-1
+judge-1  | 2026-10-19T04:24:28.424Z  INFO 1 --- [divzero-api] [ntainer#3-0-C-1] o.s.k.l.KafkaMessageListenerContainer    : divzero-dead-letter-handler: partitions revoked: [divzero.submission.created.DLT-0, divzero.submission.created.DLT-1]
+judge-1  | 2026-10-19T04:24:28.436Z  INFO 1 --- [divzero-api] [ntainer#3-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-divzero-dead-letter-handler-2, groupId=divzero-dead-letter-handler] (Re-)joining group
+judge-1  | 2026-10-19T04:24:28.424Z  INFO 1 --- [divzero-api] [ntainer#2-0-C-1] o.s.k.l.KafkaMessageListenerContainer    : divzero-dead-letter-handler: partitions revoked: [divzero.submission.completed.DLT-0, divzero.submission.completed.DLT-1]
+judge-1  | 2026-10-19T04:24:28.440Z  INFO 1 --- [divzero-api] [ntainer#2-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-divzero-dead-letter-handler-1, groupId=divzero-dead-letter-handler] (Re-)joining group
+judge-1  | 2026-10-19T04:24:28.681Z  INFO 1 --- [divzero-api] [ntainer#3-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-divzero-dead-letter-handler-2, groupId=divzero-dead-letter-handler] Successfully joined group with generation Generation{generationId=10, memberId='consumer-divzero-dead-letter-handler-2-99c5e7ed-8bf0-4808-ad4a-3ec2ea308804', protocol='range'}
+judge-1  | 2026-10-19T04:24:28.687Z  INFO 1 --- [divzero-api] [ntainer#2-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-divzero-dead-letter-handler-1, groupId=divzero-dead-letter-handler] Successfully joined group with generation Generation{generationId=10, memberId='consumer-divzero-dead-letter-handler-1-417430e4-673a-43a9-8f70-47aa7249ae2f', protocol='range'}
+judge-1  | 2026-10-19T04:24:28.739Z  INFO 1 --- [divzero-api] [ntainer#2-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-divzero-dead-letter-handler-1, groupId=divzero-dead-letter-handler] Finished assignment for group at generation 10: {consumer-divzero-dead-letter-handler-3-37b1ca1f-da3c-4f74-b159-a4b1e3a82b91=Assignment(partitions=[divzero.submission.created.DLT-1]), consumer-divzero-dead-letter-handler-1-a06c35a4-99a5-45db-aa33-5a62c6c9058f=Assignment(partitions=[divzero.submission.completed.DLT-1]), consumer-divzero-dead-letter-handler-3-c7482386-9b4d-4b23-9f87-052f6fb5b4cc=Assignment(partitions=[divzero.submission.created.DLT-2]), consumer-divzero-dead-letter-handler-2-99c5e7ed-8bf0-4808-ad4a-3ec2ea308804=Assignment(partitions=[divzero.submission.created.DLT-0]), consumer-divzero-dead-letter-handler-1-e5a61271-f24b-434e-9f5e-89bfbd064d7b=Assignment(partitions=[divzero.submission.completed.DLT-2]), consumer-divzero-dead-letter-handler-1-417430e4-673a-43a9-8f70-47aa7249ae2f=Assignment(partitions=[divzero.submission.completed.DLT-0])}
+judge-1  | 2026-10-19T04:24:28.791Z  INFO 1 --- [divzero-api] [ntainer#3-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-divzero-dead-letter-handler-2, groupId=divzero-dead-letter-handler] Successfully synced group in generation Generation{generationId=10, memberId='consumer-divzero-dead-letter-handler-2-99c5e7ed-8bf0-4808-ad4a-3ec2ea308804', protocol='range'}
+judge-1  | 2026-10-19T04:24:28.792Z  INFO 1 --- [divzero-api] [ntainer#2-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-divzero-dead-letter-handler-1, groupId=divzero-dead-letter-handler] Successfully synced group in generation Generation{generationId=10, memberId='consumer-divzero-dead-letter-handler-1-417430e4-673a-43a9-8f70-47aa7249ae2f', protocol='range'}
+judge-1  | 2026-10-19T04:24:28.794Z  INFO 1 --- [divzero-api] [ntainer#2-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-divzero-dead-letter-handler-1, groupId=divzero-dead-letter-handler] Notifying assignor about the new Assignment(partitions=[divzero.submission.completed.DLT-0])
+judge-1  | 2026-10-19T04:24:28.794Z  INFO 1 --- [divzero-api] [ntainer#3-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-divzero-dead-letter-handler-2, groupId=divzero-dead-letter-handler] Notifying assignor about the new Assignment(partitions=[divzero.submission.created.DLT-0])
+judge-1  | 2026-10-19T04:24:28.794Z  INFO 1 --- [divzero-api] [ntainer#2-0-C-1] k.c.c.i.ConsumerRebalanceListenerInvoker : [Consumer clientId=consumer-divzero-dead-letter-handler-1, groupId=divzero-dead-letter-handler] Adding newly assigned partitions: divzero.submission.completed.DLT-0
+judge-1  | 2026-10-19T04:24:28.794Z  INFO 1 --- [divzero-api] [ntainer#3-0-C-1] k.c.c.i.ConsumerRebalanceListenerInvoker : [Consumer clientId=consumer-divzero-dead-letter-handler-2, groupId=divzero-dead-letter-handler] Adding newly assigned partitions: divzero.submission.created.DLT-0
+judge-1  | 2026-10-19T04:24:28.820Z  INFO 1 --- [divzero-api] [ntainer#2-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-divzero-dead-letter-handler-1, groupId=divzero-dead-letter-handler] Found no committed offset for partition divzero.submission.completed.DLT-0
+judge-1  | 2026-10-19T04:24:28.846Z  INFO 1 --- [divzero-api] [ntainer#2-0-C-1] o.a.k.c.c.internals.SubscriptionState    : [Consumer clientId=consumer-divzero-dead-letter-handler-1, groupId=divzero-dead-letter-handler] Resetting offset for partition divzero.submission.completed.DLT-0 to position FetchPosition{offset=0, offsetEpoch=Optional.empty, currentLeader=LeaderAndEpoch{leader=Optional[kafka:9092 (id: 1 rack: null)], epoch=0}}.
+judge-1  | 2026-10-19T04:24:28.850Z  INFO 1 --- [divzero-api] [ntainer#2-0-C-1] o.s.k.l.KafkaMessageListenerContainer    : divzero-dead-letter-handler: partitions assigned: [divzero.submission.completed.DLT-0]
+judge-1  | 2026-10-19T04:24:28.900Z  INFO 1 --- [divzero-api] [ntainer#3-0-C-1] o.a.k.c.c.internals.ConsumerUtils        : Setting offset for partition divzero.submission.created.DLT-0 to the committed offset FetchPosition{offset=1, offsetEpoch=Optional.empty, currentLeader=LeaderAndEpoch{leader=Optional[kafka:9092 (id: 1 rack: null)], epoch=0}}
+judge-1  | 2026-10-19T04:24:28.902Z  INFO 1 --- [divzero-api] [ntainer#3-0-C-1] o.s.k.l.KafkaMessageListenerContainer    : divzero-dead-letter-handler: partitions assigned: [divzero.submission.created.DLT-0]
+judge-1  | 2026-10-19T04:24:44.199Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] com.divzero.worker.JudgeWorker           : Consumed SubmissionCreated event submissionId=cmver33u13lpv4jp02cnst9ylm17iutgd1 problemId=cmvepit1l3ihjyk4cwxxlb1a530lyzmsmcm
+judge-1  | 2026-10-19T04:24:44.339Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.SubmissionServiceImpl   : Submission running submissionId=cmver33u13lpv4jp02cnst9ylm17iutgd1
+judge-1  | 2026-10-19T04:24:44.588Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.divzero.service.impl.JudgeServiceImpl  : Starting judge submissionId=cmver33u13lpv4jp02cnst9ylm17iutgd1 userId=04300bbe-2ca3-42de-a21d-6e9614f9ebf1 problemId=cmvepit1l3ihjyk4cwxxlb1a530lyzmsmcm tests=10 timeLimitMs=2000 memory=256m
+judge-1  | 2026-10-19T04:24:52.412Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.CompilerServiceImpl     : Compilation finished submissionId=cmver33u13lpv4jp02cnst9ylm17iutgd1 exitCode=0 timedOut=false durationMs=7815
+judge-1  | 2026-10-19T04:24:52.946Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver33u13lpv4jp02cnst9ylm17iutgd1 testId=cmvepiuhurudoqzyg6v5z252rxmtiflwkb exitCode=0 timedOut=false durationMs=513 memoryKb=6280
+judge-1  | 2026-10-19T04:24:53.439Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver33u13lpv4jp02cnst9ylm17iutgd1 testId=cmvepiujm2cxixm0rw34vh8dshczsfo2me exitCode=0 timedOut=false durationMs=490 memoryKb=5056
+judge-1  | 2026-10-19T04:24:53.933Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver33u13lpv4jp02cnst9ylm17iutgd1 testId=cmvepiukv1t5za8qyadx881q9agqgcl4f3c exitCode=0 timedOut=false durationMs=492 memoryKb=5624
+judge-1  | 2026-10-19T04:24:54.357Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver33u13lpv4jp02cnst9ylm17iutgd1 testId=cmvepiulz1n5ee20m92nvv1f697y668328l exitCode=0 timedOut=false durationMs=422 memoryKb=6388
+judge-1  | 2026-10-19T04:24:54.799Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver33u13lpv4jp02cnst9ylm17iutgd1 testId=cmvepiuna71sxhf8h36we3ijr7pzd7m5qk exitCode=0 timedOut=false durationMs=439 memoryKb=5864
+judge-1  | 2026-10-19T04:24:55.914Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver33u13lpv4jp02cnst9ylm17iutgd1 testId=cmvepiuob691o7yzh2leu3w2p4g5t0pbm7 exitCode=0 timedOut=false durationMs=1113 memoryKb=5352
+judge-1  | 2026-10-19T04:24:56.501Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver33u13lpv4jp02cnst9ylm17iutgd1 testId=cmvepiupe2xt8yoc1r71w53mrrbi5qurekn exitCode=0 timedOut=false durationMs=584 memoryKb=5356
+judge-1  | 2026-10-19T04:24:57.004Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver33u13lpv4jp02cnst9ylm17iutgd1 testId=cmvepiuq23tapxhfdo2vt22ratu9n5s22tf exitCode=0 timedOut=false durationMs=501 memoryKb=5352
+judge-1  | 2026-10-19T04:24:57.517Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver33u13lpv4jp02cnst9ylm17iutgd1 testId=cmvepius413bndxqqrraw41ou0zexedaygr exitCode=0 timedOut=false durationMs=510 memoryKb=6336
+judge-1  | 2026-10-19T04:24:58.100Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver33u13lpv4jp02cnst9ylm17iutgd1 testId=cmvepiutroilg37gkgh4l1df4a7kis65qo exitCode=0 timedOut=false durationMs=581 memoryKb=5832
+judge-1  | 2026-10-19T04:24:58.285Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.SubmissionServiceImpl   : Submission completed submissionId=cmver33u13lpv4jp02cnst9ylm17iutgd1 status=ACCEPTED compileTimeMs=7815 executionTimeMs=5645
+judge-1  | 2026-10-19T04:24:58.432Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.s.impl.CacheInvalidationServiceImpl  : Evicted cache=leaderboard all entries
+judge-1  | 2026-10-19T04:24:58.552Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.event.SubmissionEventPublisherImpl   : Published Kafka event topic=divzero.submission.completed key=cmver33u13lpv4jp02cnst9ylm17iutgd1
+judge-1  | 2026-10-19T04:24:58.603Z  INFO 1 --- [divzero-api] [ntainer#1-0-C-1] c.d.worker.SubmissionCompletedListener   : Consumed SubmissionCompleted event submissionId=cmver33u13lpv4jp02cnst9ylm17iutgd1 status=ACCEPTED
+judge-1  | 2026-10-19T04:24:58.612Z  INFO 1 --- [divzero-api] [ntainer#1-0-C-1] c.d.service.impl.SubmissionServiceImpl   : Ignoring duplicate completion event submissionId=cmver33u13lpv4jp02cnst9ylm17iutgd1 currentStatus=ACCEPTED eventStatus=ACCEPTED
+judge-1  | 2026-10-19T04:25:01.199Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] com.divzero.worker.JudgeWorker           : Consumed SubmissionCreated event submissionId=cmver3h5x142gkh597slc7xqhtj15zktjn problemId=cmvepit1l3ihjyk4cwxxlb1a530lyzmsmcm
+judge-1  | 2026-10-19T04:25:01.203Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.SubmissionServiceImpl   : Submission running submissionId=cmver3h5x142gkh597slc7xqhtj15zktjn
+judge-1  | 2026-10-19T04:25:01.320Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.divzero.service.impl.JudgeServiceImpl  : Starting judge submissionId=cmver3h5x142gkh597slc7xqhtj15zktjn userId=5a4c9aec-87e3-409d-a8ff-e62fb962fe1a problemId=cmvepit1l3ihjyk4cwxxlb1a530lyzmsmcm tests=10 timeLimitMs=2000 memory=256m
+judge-1  | 2026-10-19T04:25:04.479Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.CompilerServiceImpl     : Compilation finished submissionId=cmver3h5x142gkh597slc7xqhtj15zktjn exitCode=0 timedOut=false durationMs=3158
+judge-1  | 2026-10-19T04:25:04.989Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver3h5x142gkh597slc7xqhtj15zktjn testId=cmvepiuhurudoqzyg6v5z252rxmtiflwkb exitCode=0 timedOut=false durationMs=506 memoryKb=6120
+judge-1  | 2026-10-19T04:25:05.468Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver3h5x142gkh597slc7xqhtj15zktjn testId=cmvepiujm2cxixm0rw34vh8dshczsfo2me exitCode=0 timedOut=false durationMs=478 memoryKb=5308
+judge-1  | 2026-10-19T04:25:05.889Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver3h5x142gkh597slc7xqhtj15zktjn testId=cmvepiukv1t5za8qyadx881q9agqgcl4f3c exitCode=0 timedOut=false durationMs=419 memoryKb=5604
+judge-1  | 2026-10-19T04:25:06.352Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver3h5x142gkh597slc7xqhtj15zktjn testId=cmvepiulz1n5ee20m92nvv1f697y668328l exitCode=0 timedOut=false durationMs=472 memoryKb=6340
+judge-1  | 2026-10-19T04:25:06.796Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver3h5x142gkh597slc7xqhtj15zktjn testId=cmvepiuna71sxhf8h36we3ijr7pzd7m5qk exitCode=0 timedOut=false durationMs=443 memoryKb=5608
+judge-1  | 2026-10-19T04:25:07.295Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver3h5x142gkh597slc7xqhtj15zktjn testId=cmvepiuob691o7yzh2leu3w2p4g5t0pbm7 exitCode=0 timedOut=false durationMs=497 memoryKb=5316
+judge-1  | 2026-10-19T04:25:07.703Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver3h5x142gkh597slc7xqhtj15zktjn testId=cmvepiupe2xt8yoc1r71w53mrrbi5qurekn exitCode=0 timedOut=false durationMs=407 memoryKb=5364
+judge-1  | 2026-10-19T04:25:08.200Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver3h5x142gkh597slc7xqhtj15zktjn testId=cmvepiuq23tapxhfdo2vt22ratu9n5s22tf exitCode=0 timedOut=false durationMs=494 memoryKb=5604
+judge-1  | 2026-10-19T04:25:08.723Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver3h5x142gkh597slc7xqhtj15zktjn testId=cmvepius413bndxqqrraw41ou0zexedaygr exitCode=0 timedOut=false durationMs=521 memoryKb=6336
+judge-1  | 2026-10-19T04:25:09.195Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver3h5x142gkh597slc7xqhtj15zktjn testId=cmvepiutroilg37gkgh4l1df4a7kis65qo exitCode=0 timedOut=false durationMs=470 memoryKb=5284
+judge-1  | 2026-10-19T04:25:09.210Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.SubmissionServiceImpl   : Submission completed submissionId=cmver3h5x142gkh597slc7xqhtj15zktjn status=ACCEPTED compileTimeMs=3158 executionTimeMs=4707
+judge-1  | 2026-10-19T04:25:09.224Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.s.impl.CacheInvalidationServiceImpl  : Evicted cache=leaderboard all entries
+judge-1  | 2026-10-19T04:25:09.245Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.event.SubmissionEventPublisherImpl   : Published Kafka event topic=divzero.submission.completed key=cmver3h5x142gkh597slc7xqhtj15zktjn
+judge-1  | 2026-10-19T04:25:09.251Z  INFO 1 --- [divzero-api] [ntainer#1-0-C-1] c.d.worker.SubmissionCompletedListener   : Consumed SubmissionCompleted event submissionId=cmver3h5x142gkh597slc7xqhtj15zktjn status=ACCEPTED
+judge-1  | 2026-10-19T04:25:09.256Z  INFO 1 --- [divzero-api] [ntainer#1-0-C-1] c.d.service.impl.SubmissionServiceImpl   : Ignoring duplicate completion event submissionId=cmver3h5x142gkh597slc7xqhtj15zktjn currentStatus=ACCEPTED eventStatus=ACCEPTED
+judge-1  | 2026-10-19T04:25:09.574Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] com.divzero.worker.JudgeWorker           : Consumed SubmissionCreated event submissionId=cmver3ntq1qgcagvhgfciuco2tx7xabqe5 problemId=cmvepit1l3ihjyk4cwxxlb1a530lyzmsmcm
+judge-1  | 2026-10-19T04:25:09.579Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.SubmissionServiceImpl   : Submission running submissionId=cmver3ntq1qgcagvhgfciuco2tx7xabqe5
+judge-1  | 2026-10-19T04:25:09.683Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.divzero.service.impl.JudgeServiceImpl  : Starting judge submissionId=cmver3ntq1qgcagvhgfciuco2tx7xabqe5 userId=5fc95c6a-87f4-40c5-a158-3bbe1a2cd685 problemId=cmvepit1l3ihjyk4cwxxlb1a530lyzmsmcm tests=10 timeLimitMs=2000 memory=256m
+judge-1  | 2026-10-19T04:25:11.551Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.CompilerServiceImpl     : Compilation finished submissionId=cmver3ntq1qgcagvhgfciuco2tx7xabqe5 exitCode=0 timedOut=false durationMs=1867
+judge-1  | 2026-10-19T04:25:12.120Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver3ntq1qgcagvhgfciuco2tx7xabqe5 testId=cmvepiuhurudoqzyg6v5z252rxmtiflwkb exitCode=0 timedOut=false durationMs=568 memoryKb=5876
+judge-1  | 2026-10-19T04:25:12.728Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver3ntq1qgcagvhgfciuco2tx7xabqe5 testId=cmvepiujm2cxixm0rw34vh8dshczsfo2me exitCode=0 timedOut=false durationMs=607 memoryKb=5312
+judge-1  | 2026-10-19T04:25:13.164Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver3ntq1qgcagvhgfciuco2tx7xabqe5 testId=cmvepiukv1t5za8qyadx881q9agqgcl4f3c exitCode=0 timedOut=false durationMs=434 memoryKb=5352
+judge-1  | 2026-10-19T04:25:13.570Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver3ntq1qgcagvhgfciuco2tx7xabqe5 testId=cmvepiulz1n5ee20m92nvv1f697y668328l exitCode=0 timedOut=false durationMs=404 memoryKb=5624
+judge-1  | 2026-10-19T04:25:13.978Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver3ntq1qgcagvhgfciuco2tx7xabqe5 testId=cmvepiuna71sxhf8h36we3ijr7pzd7m5qk exitCode=0 timedOut=false durationMs=407 memoryKb=5616
+judge-1  | 2026-10-19T04:25:14.410Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver3ntq1qgcagvhgfciuco2tx7xabqe5 testId=cmvepiuob691o7yzh2leu3w2p4g5t0pbm7 exitCode=0 timedOut=false durationMs=430 memoryKb=5824
+judge-1  | 2026-10-19T04:25:14.892Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver3ntq1qgcagvhgfciuco2tx7xabqe5 testId=cmvepiupe2xt8yoc1r71w53mrrbi5qurekn exitCode=0 timedOut=false durationMs=480 memoryKb=5056
+judge-1  | 2026-10-19T04:25:15.398Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver3ntq1qgcagvhgfciuco2tx7xabqe5 testId=cmvepiuq23tapxhfdo2vt22ratu9n5s22tf exitCode=0 timedOut=false durationMs=504 memoryKb=5264
+judge-1  | 2026-10-19T04:25:15.884Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver3ntq1qgcagvhgfciuco2tx7xabqe5 testId=cmvepius413bndxqqrraw41ou0zexedaygr exitCode=0 timedOut=false durationMs=484 memoryKb=5616
+judge-1  | 2026-10-19T04:25:16.382Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver3ntq1qgcagvhgfciuco2tx7xabqe5 testId=cmvepiutroilg37gkgh4l1df4a7kis65qo exitCode=0 timedOut=false durationMs=497 memoryKb=5460
+judge-1  | 2026-10-19T04:25:16.399Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.SubmissionServiceImpl   : Submission completed submissionId=cmver3ntq1qgcagvhgfciuco2tx7xabqe5 status=ACCEPTED compileTimeMs=1867 executionTimeMs=4815
+judge-1  | 2026-10-19T04:25:16.406Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.s.impl.CacheInvalidationServiceImpl  : Evicted cache=leaderboard all entries
+judge-1  | 2026-10-19T04:25:16.425Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.event.SubmissionEventPublisherImpl   : Published Kafka event topic=divzero.submission.completed key=cmver3ntq1qgcagvhgfciuco2tx7xabqe5
+judge-1  | 2026-10-19T04:25:16.429Z  INFO 1 --- [divzero-api] [ntainer#1-0-C-1] c.d.worker.SubmissionCompletedListener   : Consumed SubmissionCompleted event submissionId=cmver3ntq1qgcagvhgfciuco2tx7xabqe5 status=ACCEPTED
+judge-1  | 2026-10-19T04:25:16.435Z  INFO 1 --- [divzero-api] [ntainer#1-0-C-1] c.d.service.impl.SubmissionServiceImpl   : Ignoring duplicate completion event submissionId=cmver3ntq1qgcagvhgfciuco2tx7xabqe5 currentStatus=ACCEPTED eventStatus=ACCEPTED
+judge-1  | 2026-10-19T04:25:16.683Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] com.divzero.worker.JudgeWorker           : Consumed SubmissionCreated event submissionId=cmver3tbz2o3b8cvfyumdz24bsg8qmlyeeg problemId=cmvepit1l3ihjyk4cwxxlb1a530lyzmsmcm
+judge-1  | 2026-10-19T04:25:16.687Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.SubmissionServiceImpl   : Submission running submissionId=cmver3tbz2o3b8cvfyumdz24bsg8qmlyeeg
+judge-1  | 2026-10-19T04:25:16.721Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.divzero.service.impl.JudgeServiceImpl  : Starting judge submissionId=cmver3tbz2o3b8cvfyumdz24bsg8qmlyeeg userId=3d96d2fc-0f2c-4d7e-ae91-35077a2e5666 problemId=cmvepit1l3ihjyk4cwxxlb1a530lyzmsmcm tests=10 timeLimitMs=2000 memory=256m
+judge-1  | 2026-10-19T04:25:18.841Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.CompilerServiceImpl     : Compilation finished submissionId=cmver3tbz2o3b8cvfyumdz24bsg8qmlyeeg exitCode=0 timedOut=false durationMs=2118
+judge-1  | 2026-10-19T04:25:19.379Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver3tbz2o3b8cvfyumdz24bsg8qmlyeeg testId=cmvepiuhurudoqzyg6v5z252rxmtiflwkb exitCode=0 timedOut=false durationMs=537 memoryKb=5608
+judge-1  | 2026-10-19T04:25:19.812Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver3tbz2o3b8cvfyumdz24bsg8qmlyeeg testId=cmvepiujm2cxixm0rw34vh8dshczsfo2me exitCode=0 timedOut=false durationMs=431 memoryKb=5092
+judge-1  | 2026-10-19T04:25:20.236Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver3tbz2o3b8cvfyumdz24bsg8qmlyeeg testId=cmvepiukv1t5za8qyadx881q9agqgcl4f3c exitCode=0 timedOut=false durationMs=423 memoryKb=7124
+judge-1  | 2026-10-19T04:25:20.669Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver3tbz2o3b8cvfyumdz24bsg8qmlyeeg testId=cmvepiulz1n5ee20m92nvv1f697y668328l exitCode=0 timedOut=false durationMs=431 memoryKb=6616
+judge-1  | 2026-10-19T04:25:21.111Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver3tbz2o3b8cvfyumdz24bsg8qmlyeeg testId=cmvepiuna71sxhf8h36we3ijr7pzd7m5qk exitCode=0 timedOut=false durationMs=441 memoryKb=6288
+judge-1  | 2026-10-19T04:25:21.559Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver3tbz2o3b8cvfyumdz24bsg8qmlyeeg testId=cmvepiuob691o7yzh2leu3w2p4g5t0pbm7 exitCode=0 timedOut=false durationMs=447 memoryKb=5056
+judge-1  | 2026-10-19T04:25:21.979Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver3tbz2o3b8cvfyumdz24bsg8qmlyeeg testId=cmvepiupe2xt8yoc1r71w53mrrbi5qurekn exitCode=0 timedOut=false durationMs=418 memoryKb=5620
+judge-1  | 2026-10-19T04:25:22.458Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver3tbz2o3b8cvfyumdz24bsg8qmlyeeg testId=cmvepiuq23tapxhfdo2vt22ratu9n5s22tf exitCode=0 timedOut=false durationMs=477 memoryKb=6080
+judge-1  | 2026-10-19T04:25:22.884Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver3tbz2o3b8cvfyumdz24bsg8qmlyeeg testId=cmvepius413bndxqqrraw41ou0zexedaygr exitCode=0 timedOut=false durationMs=424 memoryKb=5776
+judge-1  | 2026-10-19T04:25:23.358Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver3tbz2o3b8cvfyumdz24bsg8qmlyeeg testId=cmvepiutroilg37gkgh4l1df4a7kis65qo exitCode=0 timedOut=false durationMs=473 memoryKb=5612
+judge-1  | 2026-10-19T04:25:23.374Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.SubmissionServiceImpl   : Submission completed submissionId=cmver3tbz2o3b8cvfyumdz24bsg8qmlyeeg status=ACCEPTED compileTimeMs=2118 executionTimeMs=4502
+judge-1  | 2026-10-19T04:25:23.386Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.s.impl.CacheInvalidationServiceImpl  : Evicted cache=leaderboard all entries
+judge-1  | 2026-10-19T04:25:23.395Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.event.SubmissionEventPublisherImpl   : Published Kafka event topic=divzero.submission.completed key=cmver3tbz2o3b8cvfyumdz24bsg8qmlyeeg
+judge-1  | 2026-10-19T04:25:23.408Z  INFO 1 --- [divzero-api] [ntainer#1-0-C-1] c.d.worker.SubmissionCompletedListener   : Consumed SubmissionCompleted event submissionId=cmver3tbz2o3b8cvfyumdz24bsg8qmlyeeg status=ACCEPTED
+judge-1  | 2026-10-19T04:25:23.421Z  INFO 1 --- [divzero-api] [ntainer#1-0-C-1] c.d.service.impl.SubmissionServiceImpl   : Ignoring duplicate completion event submissionId=cmver3tbz2o3b8cvfyumdz24bsg8qmlyeeg currentStatus=ACCEPTED eventStatus=ACCEPTED
+judge-1  | 2026-10-19T04:25:23.691Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] com.divzero.worker.JudgeWorker           : Consumed SubmissionCreated event submissionId=cmver3yr81swn4fiobcbql1iahi67m9b3xc problemId=cmvepit1l3ihjyk4cwxxlb1a530lyzmsmcm
+judge-1  | 2026-10-19T04:25:23.694Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.SubmissionServiceImpl   : Submission running submissionId=cmver3yr81swn4fiobcbql1iahi67m9b3xc
+judge-1  | 2026-10-19T04:25:23.742Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.divzero.service.impl.JudgeServiceImpl  : Starting judge submissionId=cmver3yr81swn4fiobcbql1iahi67m9b3xc userId=e429afd4-a91d-48bd-9a25-124ea34dd541 problemId=cmvepit1l3ihjyk4cwxxlb1a530lyzmsmcm tests=10 timeLimitMs=2000 memory=256m
+judge-1  | 2026-10-19T04:25:25.032Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.CompilerServiceImpl     : Compilation finished submissionId=cmver3yr81swn4fiobcbql1iahi67m9b3xc exitCode=0 timedOut=false durationMs=1290
+judge-1  | 2026-10-19T04:25:25.651Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver3yr81swn4fiobcbql1iahi67m9b3xc testId=cmvepiuhurudoqzyg6v5z252rxmtiflwkb exitCode=0 timedOut=false durationMs=617 memoryKb=5572
+judge-1  | 2026-10-19T04:25:26.140Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver3yr81swn4fiobcbql1iahi67m9b3xc testId=cmvepiujm2cxixm0rw34vh8dshczsfo2me exitCode=0 timedOut=false durationMs=487 memoryKb=6048
+judge-1  | 2026-10-19T04:25:26.618Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver3yr81swn4fiobcbql1iahi67m9b3xc testId=cmvepiukv1t5za8qyadx881q9agqgcl4f3c exitCode=0 timedOut=false durationMs=476 memoryKb=6032
+judge-1  | 2026-10-19T04:25:27.120Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver3yr81swn4fiobcbql1iahi67m9b3xc testId=cmvepiulz1n5ee20m92nvv1f697y668328l exitCode=0 timedOut=false durationMs=496 memoryKb=5836
+judge-1  | 2026-10-19T04:25:27.677Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver3yr81swn4fiobcbql1iahi67m9b3xc testId=cmvepiuna71sxhf8h36we3ijr7pzd7m5qk exitCode=0 timedOut=false durationMs=554 memoryKb=5272
+judge-1  | 2026-10-19T04:25:28.364Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver3yr81swn4fiobcbql1iahi67m9b3xc testId=cmvepiuob691o7yzh2leu3w2p4g5t0pbm7 exitCode=0 timedOut=false durationMs=683 memoryKb=6024
+judge-1  | 2026-10-19T04:25:29.093Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver3yr81swn4fiobcbql1iahi67m9b3xc testId=cmvepiupe2xt8yoc1r71w53mrrbi5qurekn exitCode=0 timedOut=false durationMs=725 memoryKb=5620
+judge-1  | 2026-10-19T04:25:29.931Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver3yr81swn4fiobcbql1iahi67m9b3xc testId=cmvepiuq23tapxhfdo2vt22ratu9n5s22tf exitCode=0 timedOut=false durationMs=837 memoryKb=5812
+judge-1  | 2026-10-19T04:25:30.488Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver3yr81swn4fiobcbql1iahi67m9b3xc testId=cmvepius413bndxqqrraw41ou0zexedaygr exitCode=0 timedOut=false durationMs=556 memoryKb=5616
+judge-1  | 2026-10-19T04:25:30.967Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver3yr81swn4fiobcbql1iahi67m9b3xc testId=cmvepiutroilg37gkgh4l1df4a7kis65qo exitCode=0 timedOut=false durationMs=478 memoryKb=5364
+judge-1  | 2026-10-19T04:25:30.989Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.SubmissionServiceImpl   : Submission completed submissionId=cmver3yr81swn4fiobcbql1iahi67m9b3xc status=ACCEPTED compileTimeMs=1290 executionTimeMs=5909
+judge-1  | 2026-10-19T04:25:30.998Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.s.impl.CacheInvalidationServiceImpl  : Evicted cache=leaderboard all entries
+judge-1  | 2026-10-19T04:25:31.006Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.event.SubmissionEventPublisherImpl   : Published Kafka event topic=divzero.submission.completed key=cmver3yr81swn4fiobcbql1iahi67m9b3xc
+judge-1  | 2026-10-19T04:25:31.013Z  INFO 1 --- [divzero-api] [ntainer#1-0-C-1] c.d.worker.SubmissionCompletedListener   : Consumed SubmissionCompleted event submissionId=cmver3yr81swn4fiobcbql1iahi67m9b3xc status=ACCEPTED
+judge-1  | 2026-10-19T04:25:31.020Z  INFO 1 --- [divzero-api] [ntainer#1-0-C-1] c.d.service.impl.SubmissionServiceImpl   : Ignoring duplicate completion event submissionId=cmver3yr81swn4fiobcbql1iahi67m9b3xc currentStatus=ACCEPTED eventStatus=ACCEPTED
+judge-1  | 2026-10-19T04:25:31.129Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] com.divzero.worker.JudgeWorker           : Consumed SubmissionCreated event submissionId=cmver44ics5kglzajavtq1ra08sf0cvtz1 problemId=cmvepit1l3ihjyk4cwxxlb1a530lyzmsmcm
+judge-1  | 2026-10-19T04:25:31.133Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.SubmissionServiceImpl   : Submission running submissionId=cmver44ics5kglzajavtq1ra08sf0cvtz1
+judge-1  | 2026-10-19T04:25:31.154Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.divzero.service.impl.JudgeServiceImpl  : Starting judge submissionId=cmver44ics5kglzajavtq1ra08sf0cvtz1 userId=8ef21d4e-80a1-4dba-8420-0a4c5d9238e5 problemId=cmvepit1l3ihjyk4cwxxlb1a530lyzmsmcm tests=10 timeLimitMs=2000 memory=256m
+judge-1  | 2026-10-19T04:25:32.446Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.CompilerServiceImpl     : Compilation finished submissionId=cmver44ics5kglzajavtq1ra08sf0cvtz1 exitCode=0 timedOut=false durationMs=1290
+judge-1  | 2026-10-19T04:25:32.890Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver44ics5kglzajavtq1ra08sf0cvtz1 testId=cmvepiuhurudoqzyg6v5z252rxmtiflwkb exitCode=0 timedOut=false durationMs=442 memoryKb=5828
+judge-1  | 2026-10-19T04:25:33.389Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver44ics5kglzajavtq1ra08sf0cvtz1 testId=cmvepiujm2cxixm0rw34vh8dshczsfo2me exitCode=0 timedOut=false durationMs=497 memoryKb=5572
+judge-1  | 2026-10-19T04:25:33.860Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver44ics5kglzajavtq1ra08sf0cvtz1 testId=cmvepiukv1t5za8qyadx881q9agqgcl4f3c exitCode=0 timedOut=false durationMs=470 memoryKb=5864
+judge-1  | 2026-10-19T04:25:34.327Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver44ics5kglzajavtq1ra08sf0cvtz1 testId=cmvepiulz1n5ee20m92nvv1f697y668328l exitCode=0 timedOut=false durationMs=465 memoryKb=6564
+judge-1  | 2026-10-19T04:25:34.874Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver44ics5kglzajavtq1ra08sf0cvtz1 testId=cmvepiuna71sxhf8h36we3ijr7pzd7m5qk exitCode=0 timedOut=false durationMs=545 memoryKb=5924
+judge-1  | 2026-10-19T04:25:35.465Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver44ics5kglzajavtq1ra08sf0cvtz1 testId=cmvepiuob691o7yzh2leu3w2p4g5t0pbm7 exitCode=0 timedOut=false durationMs=590 memoryKb=5016
+judge-1  | 2026-10-19T04:25:35.972Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver44ics5kglzajavtq1ra08sf0cvtz1 testId=cmvepiupe2xt8yoc1r71w53mrrbi5qurekn exitCode=0 timedOut=false durationMs=504 memoryKb=5548
+judge-1  | 2026-10-19T04:25:36.496Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver44ics5kglzajavtq1ra08sf0cvtz1 testId=cmvepiuq23tapxhfdo2vt22ratu9n5s22tf exitCode=0 timedOut=false durationMs=532 memoryKb=6376
+judge-1  | 2026-10-19T04:25:36.970Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver44ics5kglzajavtq1ra08sf0cvtz1 testId=cmvepius413bndxqqrraw41ou0zexedaygr exitCode=0 timedOut=false durationMs=473 memoryKb=5856
+judge-1  | 2026-10-19T04:25:37.445Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver44ics5kglzajavtq1ra08sf0cvtz1 testId=cmvepiutroilg37gkgh4l1df4a7kis65qo exitCode=0 timedOut=false durationMs=473 memoryKb=5328
+judge-1  | 2026-10-19T04:25:37.457Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.SubmissionServiceImpl   : Submission completed submissionId=cmver44ics5kglzajavtq1ra08sf0cvtz1 status=ACCEPTED compileTimeMs=1290 executionTimeMs=4991
+judge-1  | 2026-10-19T04:25:37.465Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.s.impl.CacheInvalidationServiceImpl  : Evicted cache=leaderboard all entries
+judge-1  | 2026-10-19T04:25:37.470Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.event.SubmissionEventPublisherImpl   : Published Kafka event topic=divzero.submission.completed key=cmver44ics5kglzajavtq1ra08sf0cvtz1
+judge-1  | 2026-10-19T04:25:37.475Z  INFO 1 --- [divzero-api] [ntainer#1-0-C-1] c.d.worker.SubmissionCompletedListener   : Consumed SubmissionCompleted event submissionId=cmver44ics5kglzajavtq1ra08sf0cvtz1 status=ACCEPTED
+judge-1  | 2026-10-19T04:25:37.486Z  INFO 1 --- [divzero-api] [ntainer#1-0-C-1] c.d.service.impl.SubmissionServiceImpl   : Ignoring duplicate completion event submissionId=cmver44ics5kglzajavtq1ra08sf0cvtz1 currentStatus=ACCEPTED eventStatus=ACCEPTED
+judge-1  | 2026-10-19T04:25:37.779Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] com.divzero.worker.JudgeWorker           : Consumed SubmissionCreated event submissionId=cmver49ni2m13iizotgqvylyye5b7hc7eq problemId=cmvepit1l3ihjyk4cwxxlb1a530lyzmsmcm
+judge-1  | 2026-10-19T04:25:37.783Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.SubmissionServiceImpl   : Submission running submissionId=cmver49ni2m13iizotgqvylyye5b7hc7eq
+judge-1  | 2026-10-19T04:25:37.801Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.divzero.service.impl.JudgeServiceImpl  : Starting judge submissionId=cmver49ni2m13iizotgqvylyye5b7hc7eq userId=9fce30d1-6e33-45e8-820c-8b9c6cf7649f problemId=cmvepit1l3ihjyk4cwxxlb1a530lyzmsmcm tests=10 timeLimitMs=2000 memory=256m
+judge-1  | 2026-10-19T04:25:39.208Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.CompilerServiceImpl     : Compilation finished submissionId=cmver49ni2m13iizotgqvylyye5b7hc7eq exitCode=0 timedOut=false durationMs=1405
+judge-1  | 2026-10-19T04:25:39.673Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver49ni2m13iizotgqvylyye5b7hc7eq testId=cmvepiuhurudoqzyg6v5z252rxmtiflwkb exitCode=0 timedOut=false durationMs=464 memoryKb=5616
+judge-1  | 2026-10-19T04:25:40.288Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver49ni2m13iizotgqvylyye5b7hc7eq testId=cmvepiujm2cxixm0rw34vh8dshczsfo2me exitCode=0 timedOut=false durationMs=612 memoryKb=5320
+judge-1  | 2026-10-19T04:25:40.899Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver49ni2m13iizotgqvylyye5b7hc7eq testId=cmvepiukv1t5za8qyadx881q9agqgcl4f3c exitCode=0 timedOut=false durationMs=609 memoryKb=5824
+judge-1  | 2026-10-19T04:25:41.425Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver49ni2m13iizotgqvylyye5b7hc7eq testId=cmvepiulz1n5ee20m92nvv1f697y668328l exitCode=0 timedOut=false durationMs=523 memoryKb=5296
+judge-1  | 2026-10-19T04:25:42.142Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver49ni2m13iizotgqvylyye5b7hc7eq testId=cmvepiuna71sxhf8h36we3ijr7pzd7m5qk exitCode=0 timedOut=false durationMs=715 memoryKb=5616
+judge-1  | 2026-10-19T04:25:42.748Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver49ni2m13iizotgqvylyye5b7hc7eq testId=cmvepiuob691o7yzh2leu3w2p4g5t0pbm7 exitCode=0 timedOut=false durationMs=604 memoryKb=6192
+judge-1  | 2026-10-19T04:25:43.249Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver49ni2m13iizotgqvylyye5b7hc7eq testId=cmvepiupe2xt8yoc1r71w53mrrbi5qurekn exitCode=0 timedOut=false durationMs=499 memoryKb=5840
+judge-1  | 2026-10-19T04:25:43.868Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver49ni2m13iizotgqvylyye5b7hc7eq testId=cmvepiuq23tapxhfdo2vt22ratu9n5s22tf exitCode=0 timedOut=false durationMs=618 memoryKb=6088
+judge-1  | 2026-10-19T04:25:44.454Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver49ni2m13iizotgqvylyye5b7hc7eq testId=cmvepius413bndxqqrraw41ou0zexedaygr exitCode=0 timedOut=false durationMs=584 memoryKb=5604
+judge-1  | 2026-10-19T04:25:45.118Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver49ni2m13iizotgqvylyye5b7hc7eq testId=cmvepiutroilg37gkgh4l1df4a7kis65qo exitCode=0 timedOut=false durationMs=663 memoryKb=5620
+judge-1  | 2026-10-19T04:25:45.133Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.SubmissionServiceImpl   : Submission completed submissionId=cmver49ni2m13iizotgqvylyye5b7hc7eq status=ACCEPTED compileTimeMs=1405 executionTimeMs=5891
+judge-1  | 2026-10-19T04:25:45.139Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.s.impl.CacheInvalidationServiceImpl  : Evicted cache=leaderboard all entries
+judge-1  | 2026-10-19T04:25:45.154Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.event.SubmissionEventPublisherImpl   : Published Kafka event topic=divzero.submission.completed key=cmver49ni2m13iizotgqvylyye5b7hc7eq
+judge-1  | 2026-10-19T04:25:45.163Z  INFO 1 --- [divzero-api] [ntainer#1-0-C-1] c.d.worker.SubmissionCompletedListener   : Consumed SubmissionCompleted event submissionId=cmver49ni2m13iizotgqvylyye5b7hc7eq status=ACCEPTED
+judge-1  | 2026-10-19T04:25:45.168Z  INFO 1 --- [divzero-api] [ntainer#1-0-C-1] c.d.service.impl.SubmissionServiceImpl   : Ignoring duplicate completion event submissionId=cmver49ni2m13iizotgqvylyye5b7hc7eq currentStatus=ACCEPTED eventStatus=ACCEPTED
+judge-1  | 2026-10-19T04:25:45.276Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] com.divzero.worker.JudgeWorker           : Consumed SubmissionCreated event submissionId=cmver4ffc1fyv02hd2k6qb15e3mkn8ew9k1 problemId=cmvepit1l3ihjyk4cwxxlb1a530lyzmsmcm
+judge-1  | 2026-10-19T04:25:45.280Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.SubmissionServiceImpl   : Submission running submissionId=cmver4ffc1fyv02hd2k6qb15e3mkn8ew9k1
+judge-1  | 2026-10-19T04:25:45.303Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.divzero.service.impl.JudgeServiceImpl  : Starting judge submissionId=cmver4ffc1fyv02hd2k6qb15e3mkn8ew9k1 userId=e4948e3e-18db-4251-bab6-45a7444a0561 problemId=cmvepit1l3ihjyk4cwxxlb1a530lyzmsmcm tests=10 timeLimitMs=2000 memory=256m
+judge-1  | 2026-10-19T04:25:47.291Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.CompilerServiceImpl     : Compilation finished submissionId=cmver4ffc1fyv02hd2k6qb15e3mkn8ew9k1 exitCode=0 timedOut=false durationMs=1986
+judge-1  | 2026-10-19T04:25:47.819Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver4ffc1fyv02hd2k6qb15e3mkn8ew9k1 testId=cmvepiuhurudoqzyg6v5z252rxmtiflwkb exitCode=0 timedOut=false durationMs=526 memoryKb=5468
+judge-1  | 2026-10-19T04:25:48.311Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver4ffc1fyv02hd2k6qb15e3mkn8ew9k1 testId=cmvepiujm2cxixm0rw34vh8dshczsfo2me exitCode=0 timedOut=false durationMs=490 memoryKb=5356
+judge-1  | 2026-10-19T04:25:48.839Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver4ffc1fyv02hd2k6qb15e3mkn8ew9k1 testId=cmvepiukv1t5za8qyadx881q9agqgcl4f3c exitCode=0 timedOut=false durationMs=527 memoryKb=5872
+judge-1  | 2026-10-19T04:25:49.401Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver4ffc1fyv02hd2k6qb15e3mkn8ew9k1 testId=cmvepiulz1n5ee20m92nvv1f697y668328l exitCode=0 timedOut=false durationMs=561 memoryKb=5828
+judge-1  | 2026-10-19T04:25:49.871Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver4ffc1fyv02hd2k6qb15e3mkn8ew9k1 testId=cmvepiuna71sxhf8h36we3ijr7pzd7m5qk exitCode=0 timedOut=false durationMs=468 memoryKb=5108
+judge-1  | 2026-10-19T04:25:50.378Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver4ffc1fyv02hd2k6qb15e3mkn8ew9k1 testId=cmvepiuob691o7yzh2leu3w2p4g5t0pbm7 exitCode=0 timedOut=false durationMs=506 memoryKb=5584
+judge-1  | 2026-10-19T04:25:50.842Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver4ffc1fyv02hd2k6qb15e3mkn8ew9k1 testId=cmvepiupe2xt8yoc1r71w53mrrbi5qurekn exitCode=0 timedOut=false durationMs=463 memoryKb=6340
+judge-1  | 2026-10-19T04:25:51.371Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver4ffc1fyv02hd2k6qb15e3mkn8ew9k1 testId=cmvepiuq23tapxhfdo2vt22ratu9n5s22tf exitCode=0 timedOut=false durationMs=527 memoryKb=5308
+judge-1  | 2026-10-19T04:25:51.844Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver4ffc1fyv02hd2k6qb15e3mkn8ew9k1 testId=cmvepius413bndxqqrraw41ou0zexedaygr exitCode=0 timedOut=false durationMs=472 memoryKb=5048
+judge-1  | 2026-10-19T04:25:52.433Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver4ffc1fyv02hd2k6qb15e3mkn8ew9k1 testId=cmvepiutroilg37gkgh4l1df4a7kis65qo exitCode=0 timedOut=false durationMs=586 memoryKb=5300
+judge-1  | 2026-10-19T04:25:52.447Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.SubmissionServiceImpl   : Submission completed submissionId=cmver4ffc1fyv02hd2k6qb15e3mkn8ew9k1 status=ACCEPTED compileTimeMs=1986 executionTimeMs=5126
+judge-1  | 2026-10-19T04:25:52.452Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.s.impl.CacheInvalidationServiceImpl  : Evicted cache=leaderboard all entries
+judge-1  | 2026-10-19T04:25:52.458Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.event.SubmissionEventPublisherImpl   : Published Kafka event topic=divzero.submission.completed key=cmver4ffc1fyv02hd2k6qb15e3mkn8ew9k1
+judge-1  | 2026-10-19T04:25:52.464Z  INFO 1 --- [divzero-api] [ntainer#1-0-C-1] c.d.worker.SubmissionCompletedListener   : Consumed SubmissionCompleted event submissionId=cmver4ffc1fyv02hd2k6qb15e3mkn8ew9k1 status=ACCEPTED
+judge-1  | 2026-10-19T04:25:52.468Z  INFO 1 --- [divzero-api] [ntainer#1-0-C-1] c.d.service.impl.SubmissionServiceImpl   : Ignoring duplicate completion event submissionId=cmver4ffc1fyv02hd2k6qb15e3mkn8ew9k1 currentStatus=ACCEPTED eventStatus=ACCEPTED
+judge-1  | 2026-10-19T04:25:52.566Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] com.divzero.worker.JudgeWorker           : Consumed SubmissionCreated event submissionId=cmver4l2236bbbpx31sgr4ukcg7kimf39q problemId=cmvepit1l3ihjyk4cwxxlb1a530lyzmsmcm
+judge-1  | 2026-10-19T04:25:52.571Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.SubmissionServiceImpl   : Submission running submissionId=cmver4l2236bbbpx31sgr4ukcg7kimf39q
+judge-1  | 2026-10-19T04:25:52.588Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.divzero.service.impl.JudgeServiceImpl  : Starting judge submissionId=cmver4l2236bbbpx31sgr4ukcg7kimf39q userId=8cfeb723-db68-4cc5-ad88-3bb5c8ac1966 problemId=cmvepit1l3ihjyk4cwxxlb1a530lyzmsmcm tests=10 timeLimitMs=2000 memory=256m
+judge-1  | 2026-10-19T04:25:55.076Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.CompilerServiceImpl     : Compilation finished submissionId=cmver4l2236bbbpx31sgr4ukcg7kimf39q exitCode=0 timedOut=false durationMs=2487
+judge-1  | 2026-10-19T04:25:55.547Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver4l2236bbbpx31sgr4ukcg7kimf39q testId=cmvepiuhurudoqzyg6v5z252rxmtiflwkb exitCode=0 timedOut=false durationMs=469 memoryKb=5788
+judge-1  | 2026-10-19T04:25:56.176Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver4l2236bbbpx31sgr4ukcg7kimf39q testId=cmvepiujm2cxixm0rw34vh8dshczsfo2me exitCode=0 timedOut=false durationMs=627 memoryKb=5320
+judge-1  | 2026-10-19T04:25:56.706Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver4l2236bbbpx31sgr4ukcg7kimf39q testId=cmvepiukv1t5za8qyadx881q9agqgcl4f3c exitCode=0 timedOut=false durationMs=528 memoryKb=6032
+judge-1  | 2026-10-19T04:25:57.275Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver4l2236bbbpx31sgr4ukcg7kimf39q testId=cmvepiulz1n5ee20m92nvv1f697y668328l exitCode=0 timedOut=false durationMs=567 memoryKb=5576
+judge-1  | 2026-10-19T04:25:57.841Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver4l2236bbbpx31sgr4ukcg7kimf39q testId=cmvepiuna71sxhf8h36we3ijr7pzd7m5qk exitCode=0 timedOut=false durationMs=565 memoryKb=5876
+judge-1  | 2026-10-19T04:25:58.499Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver4l2236bbbpx31sgr4ukcg7kimf39q testId=cmvepiuob691o7yzh2leu3w2p4g5t0pbm7 exitCode=0 timedOut=false durationMs=656 memoryKb=5872
+judge-1  | 2026-10-19T04:25:59.013Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver4l2236bbbpx31sgr4ukcg7kimf39q testId=cmvepiupe2xt8yoc1r71w53mrrbi5qurekn exitCode=0 timedOut=false durationMs=512 memoryKb=5572
+judge-1  | 2026-10-19T04:25:59.570Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver4l2236bbbpx31sgr4ukcg7kimf39q testId=cmvepiuq23tapxhfdo2vt22ratu9n5s22tf exitCode=0 timedOut=false durationMs=556 memoryKb=5316
+judge-1  | 2026-10-19T04:26:00.062Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver4l2236bbbpx31sgr4ukcg7kimf39q testId=cmvepius413bndxqqrraw41ou0zexedaygr exitCode=0 timedOut=false durationMs=489 memoryKb=5108
+judge-1  | 2026-10-19T04:26:00.756Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver4l2236bbbpx31sgr4ukcg7kimf39q testId=cmvepiutroilg37gkgh4l1df4a7kis65qo exitCode=0 timedOut=false durationMs=693 memoryKb=6112
+judge-1  | 2026-10-19T04:26:00.839Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.SubmissionServiceImpl   : Submission completed submissionId=cmver4l2236bbbpx31sgr4ukcg7kimf39q status=ACCEPTED compileTimeMs=2487 executionTimeMs=5662
+judge-1  | 2026-10-19T04:26:00.905Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.s.impl.CacheInvalidationServiceImpl  : Evicted cache=leaderboard all entries
+judge-1  | 2026-10-19T04:26:00.946Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.event.SubmissionEventPublisherImpl   : Published Kafka event topic=divzero.submission.completed key=cmver4l2236bbbpx31sgr4ukcg7kimf39q
+judge-1  | 2026-10-19T04:26:00.963Z  INFO 1 --- [divzero-api] [ntainer#1-0-C-1] c.d.worker.SubmissionCompletedListener   : Consumed SubmissionCompleted event submissionId=cmver4l2236bbbpx31sgr4ukcg7kimf39q status=ACCEPTED
+judge-1  | 2026-10-19T04:26:00.970Z  INFO 1 --- [divzero-api] [ntainer#1-0-C-1] c.d.service.impl.SubmissionServiceImpl   : Ignoring duplicate completion event submissionId=cmver4l2236bbbpx31sgr4ukcg7kimf39q currentStatus=ACCEPTED eventStatus=ACCEPTED
+judge-1  | 2026-10-19T04:26:01.209Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] com.divzero.worker.JudgeWorker           : Consumed SubmissionCreated event submissionId=cmver4rpi2v4dwltbt0i5n29lt0uxlt5iok problemId=cmvepit1l3ihjyk4cwxxlb1a530lyzmsmcm
+judge-1  | 2026-10-19T04:26:01.212Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.SubmissionServiceImpl   : Submission running submissionId=cmver4rpi2v4dwltbt0i5n29lt0uxlt5iok
+judge-1  | 2026-10-19T04:26:01.251Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.divzero.service.impl.JudgeServiceImpl  : Starting judge submissionId=cmver4rpi2v4dwltbt0i5n29lt0uxlt5iok userId=a73643b1-f30b-472c-83fe-d9df81585f5c problemId=cmvepit1l3ihjyk4cwxxlb1a530lyzmsmcm tests=10 timeLimitMs=2000 memory=256m
+judge-1  | 2026-10-19T04:26:02.794Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.CompilerServiceImpl     : Compilation finished submissionId=cmver4rpi2v4dwltbt0i5n29lt0uxlt5iok exitCode=0 timedOut=false durationMs=1542
+judge-1  | 2026-10-19T04:26:03.318Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver4rpi2v4dwltbt0i5n29lt0uxlt5iok testId=cmvepiuhurudoqzyg6v5z252rxmtiflwkb exitCode=0 timedOut=false durationMs=523 memoryKb=5060
+judge-1  | 2026-10-19T04:26:03.831Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver4rpi2v4dwltbt0i5n29lt0uxlt5iok testId=cmvepiujm2cxixm0rw34vh8dshczsfo2me exitCode=0 timedOut=false durationMs=511 memoryKb=6132
+judge-1  | 2026-10-19T04:26:04.376Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver4rpi2v4dwltbt0i5n29lt0uxlt5iok testId=cmvepiukv1t5za8qyadx881q9agqgcl4f3c exitCode=0 timedOut=false durationMs=543 memoryKb=5044
+judge-1  | 2026-10-19T04:26:04.861Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver4rpi2v4dwltbt0i5n29lt0uxlt5iok testId=cmvepiulz1n5ee20m92nvv1f697y668328l exitCode=0 timedOut=false durationMs=484 memoryKb=5876
+judge-1  | 2026-10-19T04:26:05.397Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver4rpi2v4dwltbt0i5n29lt0uxlt5iok testId=cmvepiuna71sxhf8h36we3ijr7pzd7m5qk exitCode=0 timedOut=false durationMs=535 memoryKb=7064
+judge-1  | 2026-10-19T04:26:05.902Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver4rpi2v4dwltbt0i5n29lt0uxlt5iok testId=cmvepiuob691o7yzh2leu3w2p4g5t0pbm7 exitCode=0 timedOut=false durationMs=503 memoryKb=5516
+judge-1  | 2026-10-19T04:26:06.635Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver4rpi2v4dwltbt0i5n29lt0uxlt5iok testId=cmvepiupe2xt8yoc1r71w53mrrbi5qurekn exitCode=0 timedOut=false durationMs=748 memoryKb=5580
+judge-1  | 2026-10-19T04:26:07.283Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver4rpi2v4dwltbt0i5n29lt0uxlt5iok testId=cmvepiuq23tapxhfdo2vt22ratu9n5s22tf exitCode=0 timedOut=false durationMs=645 memoryKb=5364
+judge-1  | 2026-10-19T04:26:07.830Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver4rpi2v4dwltbt0i5n29lt0uxlt5iok testId=cmvepius413bndxqqrraw41ou0zexedaygr exitCode=0 timedOut=false durationMs=545 memoryKb=5268
+judge-1  | 2026-10-19T04:26:08.374Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver4rpi2v4dwltbt0i5n29lt0uxlt5iok testId=cmvepiutroilg37gkgh4l1df4a7kis65qo exitCode=0 timedOut=false durationMs=542 memoryKb=5832
+judge-1  | 2026-10-19T04:26:08.387Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.SubmissionServiceImpl   : Submission completed submissionId=cmver4rpi2v4dwltbt0i5n29lt0uxlt5iok status=ACCEPTED compileTimeMs=1542 executionTimeMs=5579
+judge-1  | 2026-10-19T04:26:08.397Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.s.impl.CacheInvalidationServiceImpl  : Evicted cache=leaderboard all entries
+judge-1  | 2026-10-19T04:26:08.403Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.event.SubmissionEventPublisherImpl   : Published Kafka event topic=divzero.submission.completed key=cmver4rpi2v4dwltbt0i5n29lt0uxlt5iok
+judge-1  | 2026-10-19T04:26:08.415Z  INFO 1 --- [divzero-api] [ntainer#1-0-C-1] c.d.worker.SubmissionCompletedListener   : Consumed SubmissionCompleted event submissionId=cmver4rpi2v4dwltbt0i5n29lt0uxlt5iok status=ACCEPTED
+judge-1  | 2026-10-19T04:26:08.427Z  INFO 1 --- [divzero-api] [ntainer#1-0-C-1] c.d.service.impl.SubmissionServiceImpl   : Ignoring duplicate completion event submissionId=cmver4rpi2v4dwltbt0i5n29lt0uxlt5iok currentStatus=ACCEPTED eventStatus=ACCEPTED
+judge-1  | 2026-10-19T04:26:08.691Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] com.divzero.worker.JudgeWorker           : Consumed SubmissionCreated event submissionId=cmver4xh130lrsys90whnp44unlklvguyv problemId=cmvepit1l3ihjyk4cwxxlb1a530lyzmsmcm
+judge-1  | 2026-10-19T04:26:08.695Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.SubmissionServiceImpl   : Submission running submissionId=cmver4xh130lrsys90whnp44unlklvguyv
+judge-1  | 2026-10-19T04:26:08.717Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.divzero.service.impl.JudgeServiceImpl  : Starting judge submissionId=cmver4xh130lrsys90whnp44unlklvguyv userId=f911d5de-2359-4461-8678-1800460b9798 problemId=cmvepit1l3ihjyk4cwxxlb1a530lyzmsmcm tests=10 timeLimitMs=2000 memory=256m
+judge-1  | 2026-10-19T04:26:10.300Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.CompilerServiceImpl     : Compilation finished submissionId=cmver4xh130lrsys90whnp44unlklvguyv exitCode=0 timedOut=false durationMs=1582
+judge-1  | 2026-10-19T04:26:10.905Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver4xh130lrsys90whnp44unlklvguyv testId=cmvepiuhurudoqzyg6v5z252rxmtiflwkb exitCode=0 timedOut=false durationMs=603 memoryKb=5612
+judge-1  | 2026-10-19T04:26:11.459Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver4xh130lrsys90whnp44unlklvguyv testId=cmvepiujm2cxixm0rw34vh8dshczsfo2me exitCode=0 timedOut=false durationMs=551 memoryKb=5572
+judge-1  | 2026-10-19T04:26:12.004Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver4xh130lrsys90whnp44unlklvguyv testId=cmvepiukv1t5za8qyadx881q9agqgcl4f3c exitCode=0 timedOut=false durationMs=542 memoryKb=5620
+judge-1  | 2026-10-19T04:26:12.478Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver4xh130lrsys90whnp44unlklvguyv testId=cmvepiulz1n5ee20m92nvv1f697y668328l exitCode=0 timedOut=false durationMs=473 memoryKb=5348
+judge-1  | 2026-10-19T04:26:12.949Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver4xh130lrsys90whnp44unlklvguyv testId=cmvepiuna71sxhf8h36we3ijr7pzd7m5qk exitCode=0 timedOut=false durationMs=469 memoryKb=5784
+judge-1  | 2026-10-19T04:26:13.420Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver4xh130lrsys90whnp44unlklvguyv testId=cmvepiuob691o7yzh2leu3w2p4g5t0pbm7 exitCode=0 timedOut=false durationMs=470 memoryKb=6328
+judge-1  | 2026-10-19T04:26:14.016Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver4xh130lrsys90whnp44unlklvguyv testId=cmvepiupe2xt8yoc1r71w53mrrbi5qurekn exitCode=0 timedOut=false durationMs=594 memoryKb=6900
+judge-1  | 2026-10-19T04:26:14.582Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver4xh130lrsys90whnp44unlklvguyv testId=cmvepiuq23tapxhfdo2vt22ratu9n5s22tf exitCode=0 timedOut=false durationMs=565 memoryKb=5316
+judge-1  | 2026-10-19T04:26:15.179Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver4xh130lrsys90whnp44unlklvguyv testId=cmvepius413bndxqqrraw41ou0zexedaygr exitCode=0 timedOut=false durationMs=595 memoryKb=5364
+judge-1  | 2026-10-19T04:26:15.761Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver4xh130lrsys90whnp44unlklvguyv testId=cmvepiutroilg37gkgh4l1df4a7kis65qo exitCode=0 timedOut=false durationMs=579 memoryKb=5096
+judge-1  | 2026-10-19T04:26:15.866Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.SubmissionServiceImpl   : Submission completed submissionId=cmver4xh130lrsys90whnp44unlklvguyv status=ACCEPTED compileTimeMs=1582 executionTimeMs=5441
+judge-1  | 2026-10-19T04:26:15.962Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.event.SubmissionEventPublisherImpl   : Published Kafka event topic=divzero.submission.completed key=cmver4xh130lrsys90whnp44unlklvguyv
+judge-1  | 2026-10-19T04:26:15.981Z  INFO 1 --- [divzero-api] [ntainer#1-0-C-1] c.d.worker.SubmissionCompletedListener   : Consumed SubmissionCompleted event submissionId=cmver4xh130lrsys90whnp44unlklvguyv status=ACCEPTED
+judge-1  | 2026-10-19T04:26:15.987Z  INFO 1 --- [divzero-api] [ntainer#1-0-C-1] c.d.service.impl.SubmissionServiceImpl   : Ignoring duplicate completion event submissionId=cmver4xh130lrsys90whnp44unlklvguyv currentStatus=ACCEPTED eventStatus=ACCEPTED
+judge-1  | 2026-10-19T04:26:16.299Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] com.divzero.worker.JudgeWorker           : Consumed SubmissionCreated event submissionId=cmver53ccyvclvsgbh2ij1mhbm0zyu37it problemId=cmvepit1l3ihjyk4cwxxlb1a530lyzmsmcm
+judge-1  | 2026-10-19T04:26:16.303Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.SubmissionServiceImpl   : Submission running submissionId=cmver53ccyvclvsgbh2ij1mhbm0zyu37it
+judge-1  | 2026-10-19T04:26:16.353Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.divzero.service.impl.JudgeServiceImpl  : Starting judge submissionId=cmver53ccyvclvsgbh2ij1mhbm0zyu37it userId=d5c5777c-ff9e-4eca-956f-ff551f25f002 problemId=cmvepit1l3ihjyk4cwxxlb1a530lyzmsmcm tests=10 timeLimitMs=2000 memory=256m
+judge-1  | 2026-10-19T04:26:18.926Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.CompilerServiceImpl     : Compilation finished submissionId=cmver53ccyvclvsgbh2ij1mhbm0zyu37it exitCode=0 timedOut=false durationMs=2571
+judge-1  | 2026-10-19T04:26:19.545Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver53ccyvclvsgbh2ij1mhbm0zyu37it testId=cmvepiuhurudoqzyg6v5z252rxmtiflwkb exitCode=0 timedOut=false durationMs=617 memoryKb=5564
+judge-1  | 2026-10-19T04:26:20.160Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver53ccyvclvsgbh2ij1mhbm0zyu37it testId=cmvepiujm2cxixm0rw34vh8dshczsfo2me exitCode=0 timedOut=false durationMs=613 memoryKb=5048
+judge-1  | 2026-10-19T04:26:20.777Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver53ccyvclvsgbh2ij1mhbm0zyu37it testId=cmvepiukv1t5za8qyadx881q9agqgcl4f3c exitCode=0 timedOut=false durationMs=615 memoryKb=5516
+judge-1  | 2026-10-19T04:26:21.379Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver53ccyvclvsgbh2ij1mhbm0zyu37it testId=cmvepiulz1n5ee20m92nvv1f697y668328l exitCode=0 timedOut=false durationMs=601 memoryKb=5612
+judge-1  | 2026-10-19T04:26:22.012Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver53ccyvclvsgbh2ij1mhbm0zyu37it testId=cmvepiuna71sxhf8h36we3ijr7pzd7m5qk exitCode=0 timedOut=false durationMs=631 memoryKb=6128
+judge-1  | 2026-10-19T04:26:22.624Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver53ccyvclvsgbh2ij1mhbm0zyu37it testId=cmvepiuob691o7yzh2leu3w2p4g5t0pbm7 exitCode=0 timedOut=false durationMs=611 memoryKb=5300
+judge-1  | 2026-10-19T04:26:23.159Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver53ccyvclvsgbh2ij1mhbm0zyu37it testId=cmvepiupe2xt8yoc1r71w53mrrbi5qurekn exitCode=0 timedOut=false durationMs=533 memoryKb=5876
+judge-1  | 2026-10-19T04:26:23.673Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver53ccyvclvsgbh2ij1mhbm0zyu37it testId=cmvepiuq23tapxhfdo2vt22ratu9n5s22tf exitCode=0 timedOut=false durationMs=513 memoryKb=5288
+judge-1  | 2026-10-19T04:26:24.204Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver53ccyvclvsgbh2ij1mhbm0zyu37it testId=cmvepius413bndxqqrraw41ou0zexedaygr exitCode=0 timedOut=false durationMs=529 memoryKb=5564
+judge-1  | 2026-10-19T04:26:24.716Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver53ccyvclvsgbh2ij1mhbm0zyu37it testId=cmvepiutroilg37gkgh4l1df4a7kis65qo exitCode=0 timedOut=false durationMs=511 memoryKb=6128
+judge-1  | 2026-10-19T04:26:24.788Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.SubmissionServiceImpl   : Submission completed submissionId=cmver53ccyvclvsgbh2ij1mhbm0zyu37it status=ACCEPTED compileTimeMs=2571 executionTimeMs=5774
+judge-1  | 2026-10-19T04:26:24.881Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.s.impl.CacheInvalidationServiceImpl  : Evicted cache=leaderboard all entries
+judge-1  | 2026-10-19T04:26:24.967Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.event.SubmissionEventPublisherImpl   : Published Kafka event topic=divzero.submission.completed key=cmver53ccyvclvsgbh2ij1mhbm0zyu37it
+judge-1  | 2026-10-19T04:26:25.013Z  INFO 1 --- [divzero-api] [ntainer#1-0-C-1] c.d.worker.SubmissionCompletedListener   : Consumed SubmissionCompleted event submissionId=cmver53ccyvclvsgbh2ij1mhbm0zyu37it status=ACCEPTED
+judge-1  | 2026-10-19T04:26:25.021Z  INFO 1 --- [divzero-api] [ntainer#1-0-C-1] c.d.service.impl.SubmissionServiceImpl   : Ignoring duplicate completion event submissionId=cmver53ccyvclvsgbh2ij1mhbm0zyu37it currentStatus=ACCEPTED eventStatus=ACCEPTED
+judge-1  | 2026-10-19T04:26:25.560Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] com.divzero.worker.JudgeWorker           : Consumed SubmissionCreated event submissionId=cmver5ah12u82sfghyqhxd2lq03w1oxx22y problemId=cmvepit1l3ihjyk4cwxxlb1a530lyzmsmcm
+judge-1  | 2026-10-19T04:26:25.567Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.SubmissionServiceImpl   : Submission running submissionId=cmver5ah12u82sfghyqhxd2lq03w1oxx22y
+judge-1  | 2026-10-19T04:26:25.645Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.divzero.service.impl.JudgeServiceImpl  : Starting judge submissionId=cmver5ah12u82sfghyqhxd2lq03w1oxx22y userId=d31d2f8e-64f6-4563-9b96-9d6427c3e48d problemId=cmvepit1l3ihjyk4cwxxlb1a530lyzmsmcm tests=10 timeLimitMs=2000 memory=256m
+judge-1  | 2026-10-19T04:26:27.619Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.CompilerServiceImpl     : Compilation finished submissionId=cmver5ah12u82sfghyqhxd2lq03w1oxx22y exitCode=0 timedOut=false durationMs=1972
+judge-1  | 2026-10-19T04:26:28.375Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver5ah12u82sfghyqhxd2lq03w1oxx22y testId=cmvepiuhurudoqzyg6v5z252rxmtiflwkb exitCode=0 timedOut=false durationMs=752 memoryKb=5608
+judge-1  | 2026-10-19T04:26:28.886Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver5ah12u82sfghyqhxd2lq03w1oxx22y testId=cmvepiujm2cxixm0rw34vh8dshczsfo2me exitCode=0 timedOut=false durationMs=510 memoryKb=5348
+judge-1  | 2026-10-19T04:26:29.449Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver5ah12u82sfghyqhxd2lq03w1oxx22y testId=cmvepiukv1t5za8qyadx881q9agqgcl4f3c exitCode=0 timedOut=false durationMs=561 memoryKb=6088
+judge-1  | 2026-10-19T04:26:30.082Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver5ah12u82sfghyqhxd2lq03w1oxx22y testId=cmvepiulz1n5ee20m92nvv1f697y668328l exitCode=0 timedOut=false durationMs=631 memoryKb=4756
+judge-1  | 2026-10-19T04:26:30.659Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver5ah12u82sfghyqhxd2lq03w1oxx22y testId=cmvepiuna71sxhf8h36we3ijr7pzd7m5qk exitCode=0 timedOut=false durationMs=575 memoryKb=5608
+judge-1  | 2026-10-19T04:26:31.343Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver5ah12u82sfghyqhxd2lq03w1oxx22y testId=cmvepiuob691o7yzh2leu3w2p4g5t0pbm7 exitCode=0 timedOut=false durationMs=682 memoryKb=6304
+judge-1  | 2026-10-19T04:26:32.419Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver5ah12u82sfghyqhxd2lq03w1oxx22y testId=cmvepiupe2xt8yoc1r71w53mrrbi5qurekn exitCode=0 timedOut=false durationMs=1074 memoryKb=5556
+judge-1  | 2026-10-19T04:26:32.951Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver5ah12u82sfghyqhxd2lq03w1oxx22y testId=cmvepiuq23tapxhfdo2vt22ratu9n5s22tf exitCode=0 timedOut=false durationMs=531 memoryKb=5616
+judge-1  | 2026-10-19T04:26:33.601Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver5ah12u82sfghyqhxd2lq03w1oxx22y testId=cmvepius413bndxqqrraw41ou0zexedaygr exitCode=0 timedOut=false durationMs=648 memoryKb=6040
+judge-1  | 2026-10-19T04:26:34.219Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver5ah12u82sfghyqhxd2lq03w1oxx22y testId=cmvepiutroilg37gkgh4l1df4a7kis65qo exitCode=0 timedOut=false durationMs=616 memoryKb=5524
+judge-1  | 2026-10-19T04:26:34.357Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.SubmissionServiceImpl   : Submission completed submissionId=cmver5ah12u82sfghyqhxd2lq03w1oxx22y status=ACCEPTED compileTimeMs=1972 executionTimeMs=6580
+judge-1  | 2026-10-19T04:26:34.525Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.event.SubmissionEventPublisherImpl   : Published Kafka event topic=divzero.submission.completed key=cmver5ah12u82sfghyqhxd2lq03w1oxx22y
+judge-1  | 2026-10-19T04:26:34.574Z  INFO 1 --- [divzero-api] [ntainer#1-0-C-1] c.d.worker.SubmissionCompletedListener   : Consumed SubmissionCompleted event submissionId=cmver5ah12u82sfghyqhxd2lq03w1oxx22y status=ACCEPTED
+judge-1  | 2026-10-19T04:26:34.583Z  INFO 1 --- [divzero-api] [ntainer#1-0-C-1] c.d.service.impl.SubmissionServiceImpl   : Ignoring duplicate completion event submissionId=cmver5ah12u82sfghyqhxd2lq03w1oxx22y currentStatus=ACCEPTED eventStatus=ACCEPTED
+judge-1  | 2026-10-19T04:26:34.996Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] com.divzero.worker.JudgeWorker           : Consumed SubmissionCreated event submissionId=cmver5hroshxrpow8fjos2wooioqu5eghp problemId=cmvepit1l3ihjyk4cwxxlb1a530lyzmsmcm
+judge-1  | 2026-10-19T04:26:35.002Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.SubmissionServiceImpl   : Submission running submissionId=cmver5hroshxrpow8fjos2wooioqu5eghp
+judge-1  | 2026-10-19T04:26:35.065Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.divzero.service.impl.JudgeServiceImpl  : Starting judge submissionId=cmver5hroshxrpow8fjos2wooioqu5eghp userId=2da9ff47-d167-44ce-a4b7-463c348444c8 problemId=cmvepit1l3ihjyk4cwxxlb1a530lyzmsmcm tests=10 timeLimitMs=2000 memory=256m
+judge-1  | 2026-10-19T04:26:36.900Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.CompilerServiceImpl     : Compilation finished submissionId=cmver5hroshxrpow8fjos2wooioqu5eghp exitCode=0 timedOut=false durationMs=1837
+judge-1  | 2026-10-19T04:26:37.518Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver5hroshxrpow8fjos2wooioqu5eghp testId=cmvepiuhurudoqzyg6v5z252rxmtiflwkb exitCode=0 timedOut=false durationMs=616 memoryKb=5268
+judge-1  | 2026-10-19T04:26:38.085Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver5hroshxrpow8fjos2wooioqu5eghp testId=cmvepiujm2cxixm0rw34vh8dshczsfo2me exitCode=0 timedOut=false durationMs=562 memoryKb=5608
+judge-1  | 2026-10-19T04:26:38.599Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver5hroshxrpow8fjos2wooioqu5eghp testId=cmvepiukv1t5za8qyadx881q9agqgcl4f3c exitCode=0 timedOut=false durationMs=512 memoryKb=5876
+judge-1  | 2026-10-19T04:26:39.089Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver5hroshxrpow8fjos2wooioqu5eghp testId=cmvepiulz1n5ee20m92nvv1f697y668328l exitCode=0 timedOut=false durationMs=489 memoryKb=6320
+judge-1  | 2026-10-19T04:26:39.606Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver5hroshxrpow8fjos2wooioqu5eghp testId=cmvepiuna71sxhf8h36we3ijr7pzd7m5qk exitCode=0 timedOut=false durationMs=515 memoryKb=5824
+judge-1  | 2026-10-19T04:26:40.101Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver5hroshxrpow8fjos2wooioqu5eghp testId=cmvepiuob691o7yzh2leu3w2p4g5t0pbm7 exitCode=0 timedOut=false durationMs=493 memoryKb=5352
+judge-1  | 2026-10-19T04:26:40.600Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver5hroshxrpow8fjos2wooioqu5eghp testId=cmvepiupe2xt8yoc1r71w53mrrbi5qurekn exitCode=0 timedOut=false durationMs=496 memoryKb=5860
+judge-1  | 2026-10-19T04:26:41.137Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver5hroshxrpow8fjos2wooioqu5eghp testId=cmvepiuq23tapxhfdo2vt22ratu9n5s22tf exitCode=0 timedOut=false durationMs=536 memoryKb=5788
+judge-1  | 2026-10-19T04:26:41.630Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver5hroshxrpow8fjos2wooioqu5eghp testId=cmvepius413bndxqqrraw41ou0zexedaygr exitCode=0 timedOut=false durationMs=492 memoryKb=5356
+judge-1  | 2026-10-19T04:26:42.132Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver5hroshxrpow8fjos2wooioqu5eghp testId=cmvepiutroilg37gkgh4l1df4a7kis65qo exitCode=0 timedOut=false durationMs=500 memoryKb=5048
+judge-1  | 2026-10-19T04:26:42.146Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.SubmissionServiceImpl   : Submission completed submissionId=cmver5hroshxrpow8fjos2wooioqu5eghp status=ACCEPTED compileTimeMs=1837 executionTimeMs=5211
+judge-1  | 2026-10-19T04:26:42.198Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.s.impl.CacheInvalidationServiceImpl  : Evicted cache=leaderboard all entries
+judge-1  | 2026-10-19T04:26:42.202Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.event.SubmissionEventPublisherImpl   : Published Kafka event topic=divzero.submission.completed key=cmver5hroshxrpow8fjos2wooioqu5eghp
+judge-1  | 2026-10-19T04:26:42.204Z  INFO 1 --- [divzero-api] [ntainer#1-0-C-1] c.d.worker.SubmissionCompletedListener   : Consumed SubmissionCompleted event submissionId=cmver5hroshxrpow8fjos2wooioqu5eghp status=ACCEPTED
+judge-1  | 2026-10-19T04:26:42.208Z  INFO 1 --- [divzero-api] [ntainer#1-0-C-1] c.d.service.impl.SubmissionServiceImpl   : Ignoring duplicate completion event submissionId=cmver5hroshxrpow8fjos2wooioqu5eghp currentStatus=ACCEPTED eventStatus=ACCEPTED
+judge-1  | 2026-10-19T04:26:42.462Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] com.divzero.worker.JudgeWorker           : Consumed SubmissionCreated event submissionId=cmver5nis5pvonv6ys3a12760y7m2sz8ye problemId=cmvepit1l3ihjyk4cwxxlb1a530lyzmsmcm
+judge-1  | 2026-10-19T04:26:42.466Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.SubmissionServiceImpl   : Submission running submissionId=cmver5nis5pvonv6ys3a12760y7m2sz8ye
+judge-1  | 2026-10-19T04:26:42.483Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.divzero.service.impl.JudgeServiceImpl  : Starting judge submissionId=cmver5nis5pvonv6ys3a12760y7m2sz8ye userId=85023f60-d7ca-4e52-b83a-b5d1b608013d problemId=cmvepit1l3ihjyk4cwxxlb1a530lyzmsmcm tests=10 timeLimitMs=2000 memory=256m
+judge-1  | 2026-10-19T04:26:44.639Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.CompilerServiceImpl     : Compilation finished submissionId=cmver5nis5pvonv6ys3a12760y7m2sz8ye exitCode=0 timedOut=false durationMs=2155
+judge-1  | 2026-10-19T04:26:45.332Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver5nis5pvonv6ys3a12760y7m2sz8ye testId=cmvepiuhurudoqzyg6v5z252rxmtiflwkb exitCode=0 timedOut=false durationMs=691 memoryKb=5292
+judge-1  | 2026-10-19T04:26:46.036Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver5nis5pvonv6ys3a12760y7m2sz8ye testId=cmvepiujm2cxixm0rw34vh8dshczsfo2me exitCode=0 timedOut=false durationMs=702 memoryKb=6052
+judge-1  | 2026-10-19T04:26:46.814Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver5nis5pvonv6ys3a12760y7m2sz8ye testId=cmvepiukv1t5za8qyadx881q9agqgcl4f3c exitCode=0 timedOut=false durationMs=775 memoryKb=5332
+judge-1  | 2026-10-19T04:26:47.478Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver5nis5pvonv6ys3a12760y7m2sz8ye testId=cmvepiulz1n5ee20m92nvv1f697y668328l exitCode=0 timedOut=false durationMs=658 memoryKb=5352
+judge-1  | 2026-10-19T04:26:47.986Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver5nis5pvonv6ys3a12760y7m2sz8ye testId=cmvepiuna71sxhf8h36we3ijr7pzd7m5qk exitCode=0 timedOut=false durationMs=506 memoryKb=5864
+judge-1  | 2026-10-19T04:26:48.484Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver5nis5pvonv6ys3a12760y7m2sz8ye testId=cmvepiuob691o7yzh2leu3w2p4g5t0pbm7 exitCode=0 timedOut=false durationMs=497 memoryKb=5620
+judge-1  | 2026-10-19T04:26:48.990Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver5nis5pvonv6ys3a12760y7m2sz8ye testId=cmvepiupe2xt8yoc1r71w53mrrbi5qurekn exitCode=0 timedOut=false durationMs=504 memoryKb=5316
+judge-1  | 2026-10-19T04:26:49.632Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver5nis5pvonv6ys3a12760y7m2sz8ye testId=cmvepiuq23tapxhfdo2vt22ratu9n5s22tf exitCode=0 timedOut=false durationMs=642 memoryKb=5608
+judge-1  | 2026-10-19T04:26:50.296Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver5nis5pvonv6ys3a12760y7m2sz8ye testId=cmvepius413bndxqqrraw41ou0zexedaygr exitCode=0 timedOut=false durationMs=661 memoryKb=5044
+judge-1  | 2026-10-19T04:26:50.889Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver5nis5pvonv6ys3a12760y7m2sz8ye testId=cmvepiutroilg37gkgh4l1df4a7kis65qo exitCode=0 timedOut=false durationMs=592 memoryKb=5312
+judge-1  | 2026-10-19T04:26:50.940Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.SubmissionServiceImpl   : Submission completed submissionId=cmver5nis5pvonv6ys3a12760y7m2sz8ye status=ACCEPTED compileTimeMs=2155 executionTimeMs=6228
+judge-1  | 2026-10-19T04:26:50.971Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.s.impl.CacheInvalidationServiceImpl  : Evicted cache=leaderboard all entries
+judge-1  | 2026-10-19T04:26:51.007Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.event.SubmissionEventPublisherImpl   : Published Kafka event topic=divzero.submission.completed key=cmver5nis5pvonv6ys3a12760y7m2sz8ye
+judge-1  | 2026-10-19T04:26:51.024Z  INFO 1 --- [divzero-api] [ntainer#1-0-C-1] c.d.worker.SubmissionCompletedListener   : Consumed SubmissionCompleted event submissionId=cmver5nis5pvonv6ys3a12760y7m2sz8ye status=ACCEPTED
+judge-1  | 2026-10-19T04:26:51.033Z  INFO 1 --- [divzero-api] [ntainer#1-0-C-1] c.d.service.impl.SubmissionServiceImpl   : Ignoring duplicate completion event submissionId=cmver5nis5pvonv6ys3a12760y7m2sz8ye currentStatus=ACCEPTED eventStatus=ACCEPTED
+judge-1  | 2026-10-19T04:26:51.496Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] com.divzero.worker.JudgeWorker           : Consumed SubmissionCreated event submissionId=cmver5ugwgv354kpi0ysi1oy3d3e60udif problemId=cmvepit1l3ihjyk4cwxxlb1a530lyzmsmcm
+judge-1  | 2026-10-19T04:26:51.504Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.SubmissionServiceImpl   : Submission running submissionId=cmver5ugwgv354kpi0ysi1oy3d3e60udif
+judge-1  | 2026-10-19T04:26:51.582Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.divzero.service.impl.JudgeServiceImpl  : Starting judge submissionId=cmver5ugwgv354kpi0ysi1oy3d3e60udif userId=99f387a9-ff5b-4df8-ac95-1af99d3c4290 problemId=cmvepit1l3ihjyk4cwxxlb1a530lyzmsmcm tests=10 timeLimitMs=2000 memory=256m
+judge-1  | 2026-10-19T04:26:53.940Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.CompilerServiceImpl     : Compilation finished submissionId=cmver5ugwgv354kpi0ysi1oy3d3e60udif exitCode=0 timedOut=false durationMs=2357
+judge-1  | 2026-10-19T04:26:54.518Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver5ugwgv354kpi0ysi1oy3d3e60udif testId=cmvepiuhurudoqzyg6v5z252rxmtiflwkb exitCode=0 timedOut=false durationMs=577 memoryKb=5568
+judge-1  | 2026-10-19T04:26:55.141Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver5ugwgv354kpi0ysi1oy3d3e60udif testId=cmvepiujm2cxixm0rw34vh8dshczsfo2me exitCode=0 timedOut=false durationMs=621 memoryKb=5608
+judge-1  | 2026-10-19T04:26:55.800Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver5ugwgv354kpi0ysi1oy3d3e60udif testId=cmvepiukv1t5za8qyadx881q9agqgcl4f3c exitCode=0 timedOut=false durationMs=656 memoryKb=6080
+judge-1  | 2026-10-19T04:26:56.425Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver5ugwgv354kpi0ysi1oy3d3e60udif testId=cmvepiulz1n5ee20m92nvv1f697y668328l exitCode=0 timedOut=false durationMs=624 memoryKb=5608
+judge-1  | 2026-10-19T04:26:57.063Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver5ugwgv354kpi0ysi1oy3d3e60udif testId=cmvepiuna71sxhf8h36we3ijr7pzd7m5qk exitCode=0 timedOut=false durationMs=636 memoryKb=5828
+judge-1  | 2026-10-19T04:26:57.623Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver5ugwgv354kpi0ysi1oy3d3e60udif testId=cmvepiuob691o7yzh2leu3w2p4g5t0pbm7 exitCode=0 timedOut=false durationMs=558 memoryKb=5848
+judge-1  | 2026-10-19T04:26:58.283Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver5ugwgv354kpi0ysi1oy3d3e60udif testId=cmvepiupe2xt8yoc1r71w53mrrbi5qurekn exitCode=0 timedOut=false durationMs=657 memoryKb=5332
+judge-1  | 2026-10-19T04:26:58.944Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver5ugwgv354kpi0ysi1oy3d3e60udif testId=cmvepiuq23tapxhfdo2vt22ratu9n5s22tf exitCode=0 timedOut=false durationMs=659 memoryKb=5280
+judge-1  | 2026-10-19T04:26:59.525Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver5ugwgv354kpi0ysi1oy3d3e60udif testId=cmvepius413bndxqqrraw41ou0zexedaygr exitCode=0 timedOut=false durationMs=578 memoryKb=5308
+judge-1  | 2026-10-19T04:27:00.166Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver5ugwgv354kpi0ysi1oy3d3e60udif testId=cmvepiutroilg37gkgh4l1df4a7kis65qo exitCode=0 timedOut=false durationMs=631 memoryKb=5568
+judge-1  | 2026-10-19T04:27:00.355Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.SubmissionServiceImpl   : Submission completed submissionId=cmver5ugwgv354kpi0ysi1oy3d3e60udif status=ACCEPTED compileTimeMs=2357 executionTimeMs=6197
+judge-1  | 2026-10-19T04:27:00.478Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.s.impl.CacheInvalidationServiceImpl  : Evicted cache=leaderboard all entries
+judge-1  | 2026-10-19T04:27:00.567Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.event.SubmissionEventPublisherImpl   : Published Kafka event topic=divzero.submission.completed key=cmver5ugwgv354kpi0ysi1oy3d3e60udif
+judge-1  | 2026-10-19T04:27:00.605Z  INFO 1 --- [divzero-api] [ntainer#1-0-C-1] c.d.worker.SubmissionCompletedListener   : Consumed SubmissionCompleted event submissionId=cmver5ugwgv354kpi0ysi1oy3d3e60udif status=ACCEPTED
+judge-1  | 2026-10-19T04:27:00.614Z  INFO 1 --- [divzero-api] [ntainer#1-0-C-1] c.d.service.impl.SubmissionServiceImpl   : Ignoring duplicate completion event submissionId=cmver5ugwgv354kpi0ysi1oy3d3e60udif currentStatus=ACCEPTED eventStatus=ACCEPTED
+judge-1  | 2026-10-19T04:27:01.033Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] com.divzero.worker.JudgeWorker           : Consumed SubmissionCreated event submissionId=cmver61v022nvhwhmtex1badj85uuhkfbj problemId=cmvepit1l3ihjyk4cwxxlb1a530lyzmsmcm
+judge-1  | 2026-10-19T04:27:01.038Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.SubmissionServiceImpl   : Submission running submissionId=cmver61v022nvhwhmtex1badj85uuhkfbj
+judge-1  | 2026-10-19T04:27:01.116Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.divzero.service.impl.JudgeServiceImpl  : Starting judge submissionId=cmver61v022nvhwhmtex1badj85uuhkfbj userId=3830265f-4c78-40bb-99e9-5c7ee869f8b2 problemId=cmvepit1l3ihjyk4cwxxlb1a530lyzmsmcm tests=10 timeLimitMs=2000 memory=256m
+judge-1  | 2026-10-19T04:27:03.019Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.CompilerServiceImpl     : Compilation finished submissionId=cmver61v022nvhwhmtex1badj85uuhkfbj exitCode=0 timedOut=false durationMs=1901
+judge-1  | 2026-10-19T04:27:03.556Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver61v022nvhwhmtex1badj85uuhkfbj testId=cmvepiuhurudoqzyg6v5z252rxmtiflwkb exitCode=0 timedOut=false durationMs=535 memoryKb=5312
+judge-1  | 2026-10-19T04:27:04.120Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver61v022nvhwhmtex1badj85uuhkfbj testId=cmvepiujm2cxixm0rw34vh8dshczsfo2me exitCode=0 timedOut=false durationMs=547 memoryKb=5068
+judge-1  | 2026-10-19T04:27:04.700Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver61v022nvhwhmtex1badj85uuhkfbj testId=cmvepiukv1t5za8qyadx881q9agqgcl4f3c exitCode=0 timedOut=false durationMs=578 memoryKb=5348
+judge-1  | 2026-10-19T04:27:05.228Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver61v022nvhwhmtex1badj85uuhkfbj testId=cmvepiulz1n5ee20m92nvv1f697y668328l exitCode=0 timedOut=false durationMs=527 memoryKb=5612
+judge-1  | 2026-10-19T04:27:05.728Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver61v022nvhwhmtex1badj85uuhkfbj testId=cmvepiuna71sxhf8h36we3ijr7pzd7m5qk exitCode=0 timedOut=false durationMs=499 memoryKb=5296
+judge-1  | 2026-10-19T04:27:06.239Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver61v022nvhwhmtex1badj85uuhkfbj testId=cmvepiuob691o7yzh2leu3w2p4g5t0pbm7 exitCode=0 timedOut=false durationMs=518 memoryKb=5608
+judge-1  | 2026-10-19T04:27:06.746Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver61v022nvhwhmtex1badj85uuhkfbj testId=cmvepiupe2xt8yoc1r71w53mrrbi5qurekn exitCode=0 timedOut=false durationMs=505 memoryKb=5824
+judge-1  | 2026-10-19T04:27:07.274Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver61v022nvhwhmtex1badj85uuhkfbj testId=cmvepiuq23tapxhfdo2vt22ratu9n5s22tf exitCode=0 timedOut=false durationMs=527 memoryKb=5364
+judge-1  | 2026-10-19T04:27:07.806Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver61v022nvhwhmtex1badj85uuhkfbj testId=cmvepius413bndxqqrraw41ou0zexedaygr exitCode=0 timedOut=false durationMs=531 memoryKb=5344
+judge-1  | 2026-10-19T04:27:08.327Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver61v022nvhwhmtex1badj85uuhkfbj testId=cmvepiutroilg37gkgh4l1df4a7kis65qo exitCode=0 timedOut=false durationMs=519 memoryKb=5348
+judge-1  | 2026-10-19T04:27:08.381Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.SubmissionServiceImpl   : Submission completed submissionId=cmver61v022nvhwhmtex1badj85uuhkfbj status=ACCEPTED compileTimeMs=1901 executionTimeMs=5286
+judge-1  | 2026-10-19T04:27:08.411Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.s.impl.CacheInvalidationServiceImpl  : Evicted cache=leaderboard all entries
+judge-1  | 2026-10-19T04:27:08.453Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.event.SubmissionEventPublisherImpl   : Published Kafka event topic=divzero.submission.completed key=cmver61v022nvhwhmtex1badj85uuhkfbj
+judge-1  | 2026-10-19T04:27:08.462Z  INFO 1 --- [divzero-api] [ntainer#1-0-C-1] c.d.worker.SubmissionCompletedListener   : Consumed SubmissionCompleted event submissionId=cmver61v022nvhwhmtex1badj85uuhkfbj status=ACCEPTED
+judge-1  | 2026-10-19T04:27:08.470Z  INFO 1 --- [divzero-api] [ntainer#1-0-C-1] c.d.service.impl.SubmissionServiceImpl   : Ignoring duplicate completion event submissionId=cmver61v022nvhwhmtex1badj85uuhkfbj currentStatus=ACCEPTED eventStatus=ACCEPTED
+judge-1  | 2026-10-19T04:27:08.874Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] com.divzero.worker.JudgeWorker           : Consumed SubmissionCreated event submissionId=cmver67v228sqwbqy96hm32am7qz38stdbt problemId=cmvepit1l3ihjyk4cwxxlb1a530lyzmsmcm
+judge-1  | 2026-10-19T04:27:08.878Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.SubmissionServiceImpl   : Submission running submissionId=cmver67v228sqwbqy96hm32am7qz38stdbt
+judge-1  | 2026-10-19T04:27:08.941Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.divzero.service.impl.JudgeServiceImpl  : Starting judge submissionId=cmver67v228sqwbqy96hm32am7qz38stdbt userId=8f2fda07-8818-4f50-9246-042e8c5e6307 problemId=cmvepit1l3ihjyk4cwxxlb1a530lyzmsmcm tests=10 timeLimitMs=2000 memory=256m
+judge-1  | 2026-10-19T04:27:11.469Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.CompilerServiceImpl     : Compilation finished submissionId=cmver67v228sqwbqy96hm32am7qz38stdbt exitCode=0 timedOut=false durationMs=2526
+judge-1  | 2026-10-19T04:27:12.181Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver67v228sqwbqy96hm32am7qz38stdbt testId=cmvepiuhurudoqzyg6v5z252rxmtiflwkb exitCode=0 timedOut=false durationMs=705 memoryKb=5856
+judge-1  | 2026-10-19T04:27:12.823Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver67v228sqwbqy96hm32am7qz38stdbt testId=cmvepiujm2cxixm0rw34vh8dshczsfo2me exitCode=0 timedOut=false durationMs=638 memoryKb=5828
+judge-1  | 2026-10-19T04:27:13.532Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver67v228sqwbqy96hm32am7qz38stdbt testId=cmvepiukv1t5za8qyadx881q9agqgcl4f3c exitCode=0 timedOut=false durationMs=707 memoryKb=5356
+judge-1  | 2026-10-19T04:27:14.086Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver67v228sqwbqy96hm32am7qz38stdbt testId=cmvepiulz1n5ee20m92nvv1f697y668328l exitCode=0 timedOut=false durationMs=552 memoryKb=5352
+judge-1  | 2026-10-19T04:27:14.631Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver67v228sqwbqy96hm32am7qz38stdbt testId=cmvepiuna71sxhf8h36we3ijr7pzd7m5qk exitCode=0 timedOut=false durationMs=543 memoryKb=5600
+judge-1  | 2026-10-19T04:27:15.134Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver67v228sqwbqy96hm32am7qz38stdbt testId=cmvepiuob691o7yzh2leu3w2p4g5t0pbm7 exitCode=0 timedOut=false durationMs=501 memoryKb=5608
+judge-1  | 2026-10-19T04:27:15.740Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver67v228sqwbqy96hm32am7qz38stdbt testId=cmvepiupe2xt8yoc1r71w53mrrbi5qurekn exitCode=0 timedOut=false durationMs=605 memoryKb=5864
+judge-1  | 2026-10-19T04:27:16.288Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver67v228sqwbqy96hm32am7qz38stdbt testId=cmvepiuq23tapxhfdo2vt22ratu9n5s22tf exitCode=0 timedOut=false durationMs=547 memoryKb=5608
+judge-1  | 2026-10-19T04:27:16.784Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver67v228sqwbqy96hm32am7qz38stdbt testId=cmvepius413bndxqqrraw41ou0zexedaygr exitCode=0 timedOut=false durationMs=494 memoryKb=5096
+judge-1  | 2026-10-19T04:27:17.410Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver67v228sqwbqy96hm32am7qz38stdbt testId=cmvepiutroilg37gkgh4l1df4a7kis65qo exitCode=0 timedOut=false durationMs=625 memoryKb=6084
+judge-1  | 2026-10-19T04:27:17.636Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.SubmissionServiceImpl   : Submission completed submissionId=cmver67v228sqwbqy96hm32am7qz38stdbt status=ACCEPTED compileTimeMs=2526 executionTimeMs=5917
+judge-1  | 2026-10-19T04:27:17.748Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.s.impl.CacheInvalidationServiceImpl  : Evicted cache=leaderboard all entries
+judge-1  | 2026-10-19T04:27:17.879Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.event.SubmissionEventPublisherImpl   : Published Kafka event topic=divzero.submission.completed key=cmver67v228sqwbqy96hm32am7qz38stdbt
+judge-1  | 2026-10-19T04:27:17.931Z  INFO 1 --- [divzero-api] [ntainer#1-0-C-1] c.d.worker.SubmissionCompletedListener   : Consumed SubmissionCompleted event submissionId=cmver67v228sqwbqy96hm32am7qz38stdbt status=ACCEPTED
+judge-1  | 2026-10-19T04:27:17.941Z  INFO 1 --- [divzero-api] [ntainer#1-0-C-1] c.d.service.impl.SubmissionServiceImpl   : Ignoring duplicate completion event submissionId=cmver67v228sqwbqy96hm32am7qz38stdbt currentStatus=ACCEPTED eventStatus=ACCEPTED
+judge-1  | 2026-10-19T04:27:18.348Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] com.divzero.worker.JudgeWorker           : Consumed SubmissionCreated event submissionId=cmver6f803p7pj3pqme1j317cm5jsg1q4kx problemId=cmvepit1l3ihjyk4cwxxlb1a530lyzmsmcm
+judge-1  | 2026-10-19T04:27:18.352Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.SubmissionServiceImpl   : Submission running submissionId=cmver6f803p7pj3pqme1j317cm5jsg1q4kx
+judge-1  | 2026-10-19T04:27:18.414Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.divzero.service.impl.JudgeServiceImpl  : Starting judge submissionId=cmver6f803p7pj3pqme1j317cm5jsg1q4kx userId=d90593a2-aa25-4d5e-88d5-5900b1b48019 problemId=cmvepit1l3ihjyk4cwxxlb1a530lyzmsmcm tests=10 timeLimitMs=2000 memory=256m
+judge-1  | 2026-10-19T04:27:20.138Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.CompilerServiceImpl     : Compilation finished submissionId=cmver6f803p7pj3pqme1j317cm5jsg1q4kx exitCode=0 timedOut=false durationMs=1723
+judge-1  | 2026-10-19T04:27:20.619Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver6f803p7pj3pqme1j317cm5jsg1q4kx testId=cmvepiuhurudoqzyg6v5z252rxmtiflwkb exitCode=0 timedOut=false durationMs=479 memoryKb=5360
+judge-1  | 2026-10-19T04:27:21.086Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver6f803p7pj3pqme1j317cm5jsg1q4kx testId=cmvepiujm2cxixm0rw34vh8dshczsfo2me exitCode=0 timedOut=false durationMs=466 memoryKb=5048
+judge-1  | 2026-10-19T04:27:21.535Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver6f803p7pj3pqme1j317cm5jsg1q4kx testId=cmvepiukv1t5za8qyadx881q9agqgcl4f3c exitCode=0 timedOut=false durationMs=447 memoryKb=5560
+judge-1  | 2026-10-19T04:27:22.092Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver6f803p7pj3pqme1j317cm5jsg1q4kx testId=cmvepiulz1n5ee20m92nvv1f697y668328l exitCode=0 timedOut=false durationMs=556 memoryKb=6324
+judge-1  | 2026-10-19T04:27:22.587Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver6f803p7pj3pqme1j317cm5jsg1q4kx testId=cmvepiuna71sxhf8h36we3ijr7pzd7m5qk exitCode=0 timedOut=false durationMs=494 memoryKb=5516
+judge-1  | 2026-10-19T04:27:23.073Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver6f803p7pj3pqme1j317cm5jsg1q4kx testId=cmvepiuob691o7yzh2leu3w2p4g5t0pbm7 exitCode=0 timedOut=false durationMs=483 memoryKb=5616
+judge-1  | 2026-10-19T04:27:23.560Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver6f803p7pj3pqme1j317cm5jsg1q4kx testId=cmvepiupe2xt8yoc1r71w53mrrbi5qurekn exitCode=0 timedOut=false durationMs=486 memoryKb=5620
+judge-1  | 2026-10-19T04:27:24.022Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver6f803p7pj3pqme1j317cm5jsg1q4kx testId=cmvepiuq23tapxhfdo2vt22ratu9n5s22tf exitCode=0 timedOut=false durationMs=461 memoryKb=6000
+judge-1  | 2026-10-19T04:27:24.592Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver6f803p7pj3pqme1j317cm5jsg1q4kx testId=cmvepius413bndxqqrraw41ou0zexedaygr exitCode=0 timedOut=false durationMs=568 memoryKb=5520
+judge-1  | 2026-10-19T04:27:25.131Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver6f803p7pj3pqme1j317cm5jsg1q4kx testId=cmvepiutroilg37gkgh4l1df4a7kis65qo exitCode=0 timedOut=false durationMs=538 memoryKb=5864
+judge-1  | 2026-10-19T04:27:25.149Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.SubmissionServiceImpl   : Submission completed submissionId=cmver6f803p7pj3pqme1j317cm5jsg1q4kx status=ACCEPTED compileTimeMs=1723 executionTimeMs=4978
+judge-1  | 2026-10-19T04:27:25.157Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.s.impl.CacheInvalidationServiceImpl  : Evicted cache=leaderboard all entries
+judge-1  | 2026-10-19T04:27:25.168Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.event.SubmissionEventPublisherImpl   : Published Kafka event topic=divzero.submission.completed key=cmver6f803p7pj3pqme1j317cm5jsg1q4kx
+judge-1  | 2026-10-19T04:27:25.172Z  INFO 1 --- [divzero-api] [ntainer#1-0-C-1] c.d.worker.SubmissionCompletedListener   : Consumed SubmissionCompleted event submissionId=cmver6f803p7pj3pqme1j317cm5jsg1q4kx status=ACCEPTED
+judge-1  | 2026-10-19T04:27:25.180Z  INFO 1 --- [divzero-api] [ntainer#1-0-C-1] c.d.service.impl.SubmissionServiceImpl   : Ignoring duplicate completion event submissionId=cmver6f803p7pj3pqme1j317cm5jsg1q4kx currentStatus=ACCEPTED eventStatus=ACCEPTED
+judge-1  | 2026-10-19T04:27:25.459Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] com.divzero.worker.JudgeWorker           : Consumed SubmissionCreated event submissionId=cmver6koi3hzoehw4s51xq1ha9r8syjf9mo problemId=cmvepit1l3ihjyk4cwxxlb1a530lyzmsmcm
+judge-1  | 2026-10-19T04:27:25.464Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.SubmissionServiceImpl   : Submission running submissionId=cmver6koi3hzoehw4s51xq1ha9r8syjf9mo
+judge-1  | 2026-10-19T04:27:25.484Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.divzero.service.impl.JudgeServiceImpl  : Starting judge submissionId=cmver6koi3hzoehw4s51xq1ha9r8syjf9mo userId=7c3b91e4-6e2a-470e-a497-2e20db40cda9 problemId=cmvepit1l3ihjyk4cwxxlb1a530lyzmsmcm tests=10 timeLimitMs=2000 memory=256m
+judge-1  | 2026-10-19T04:27:27.387Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.CompilerServiceImpl     : Compilation finished submissionId=cmver6koi3hzoehw4s51xq1ha9r8syjf9mo exitCode=0 timedOut=false durationMs=1902
+judge-1  | 2026-10-19T04:27:27.909Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver6koi3hzoehw4s51xq1ha9r8syjf9mo testId=cmvepiuhurudoqzyg6v5z252rxmtiflwkb exitCode=0 timedOut=false durationMs=521 memoryKb=5568
+judge-1  | 2026-10-19T04:27:28.431Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver6koi3hzoehw4s51xq1ha9r8syjf9mo testId=cmvepiujm2cxixm0rw34vh8dshczsfo2me exitCode=0 timedOut=false durationMs=520 memoryKb=5828
+judge-1  | 2026-10-19T04:27:28.901Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver6koi3hzoehw4s51xq1ha9r8syjf9mo testId=cmvepiukv1t5za8qyadx881q9agqgcl4f3c exitCode=0 timedOut=false durationMs=469 memoryKb=5568
+judge-1  | 2026-10-19T04:27:29.375Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver6koi3hzoehw4s51xq1ha9r8syjf9mo testId=cmvepiulz1n5ee20m92nvv1f697y668328l exitCode=0 timedOut=false durationMs=472 memoryKb=5860
+judge-1  | 2026-10-19T04:27:29.823Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver6koi3hzoehw4s51xq1ha9r8syjf9mo testId=cmvepiuna71sxhf8h36we3ijr7pzd7m5qk exitCode=0 timedOut=false durationMs=447 memoryKb=5312
+judge-1  | 2026-10-19T04:27:30.353Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver6koi3hzoehw4s51xq1ha9r8syjf9mo testId=cmvepiuob691o7yzh2leu3w2p4g5t0pbm7 exitCode=0 timedOut=false durationMs=529 memoryKb=5592
+judge-1  | 2026-10-19T04:27:30.936Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver6koi3hzoehw4s51xq1ha9r8syjf9mo testId=cmvepiupe2xt8yoc1r71w53mrrbi5qurekn exitCode=0 timedOut=false durationMs=581 memoryKb=5864
+judge-1  | 2026-10-19T04:27:31.563Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver6koi3hzoehw4s51xq1ha9r8syjf9mo testId=cmvepiuq23tapxhfdo2vt22ratu9n5s22tf exitCode=0 timedOut=false durationMs=625 memoryKb=5572
+judge-1  | 2026-10-19T04:27:32.142Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver6koi3hzoehw4s51xq1ha9r8syjf9mo testId=cmvepius413bndxqqrraw41ou0zexedaygr exitCode=0 timedOut=false durationMs=578 memoryKb=7584
+judge-1  | 2026-10-19T04:27:32.634Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.ExecutionServiceImpl    : Execution finished submissionId=cmver6koi3hzoehw4s51xq1ha9r8syjf9mo testId=cmvepiutroilg37gkgh4l1df4a7kis65qo exitCode=0 timedOut=false durationMs=490 memoryKb=5572
+judge-1  | 2026-10-19T04:27:32.641Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.service.impl.SubmissionServiceImpl   : Submission completed submissionId=cmver6koi3hzoehw4s51xq1ha9r8syjf9mo status=ACCEPTED compileTimeMs=1902 executionTimeMs=5232
+judge-1  | 2026-10-19T04:27:32.650Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.s.impl.CacheInvalidationServiceImpl  : Evicted cache=leaderboard all entries
+judge-1  | 2026-10-19T04:27:32.661Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] c.d.event.SubmissionEventPublisherImpl   : Published Kafka event topic=divzero.submission.completed key=cmver6koi3hzoehw4s51xq1ha9r8syjf9mo
+judge-1  | 2026-10-19T04:27:32.667Z  INFO 1 --- [divzero-api] [ntainer#1-0-C-1] c.d.worker.SubmissionCompletedListener   : Consumed SubmissionCompleted event submissionId=cmver6koi3hzoehw4s51xq1ha9r8syjf9mo status=ACCEPTED
+judge-1  | 2026-10-19T04:27:32.672Z  INFO 1 --- [divzero-api] [ntainer#1-0-C-1] c.d.service.impl.SubmissionServiceImpl   : Ignoring duplicate completion event submissionId=cmver6koi3hzoehw4s51xq1ha9r8syjf9mo currentStatus=ACCEPTED eventStatus=ACCEPTED

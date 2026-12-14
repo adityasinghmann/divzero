@@ -34,6 +34,12 @@ public class AppProperties {
     @Valid
     private RateLimit rateLimit = new RateLimit();
 
+    @Valid
+    private Sse sse = new Sse();
+
+    @Valid
+    private Outbox outbox = new Outbox();
+
     @Data
     public static class Jwt {
         /** No default: an unset JWT_SECRET must fail startup rather than silently sign with a known key. */
@@ -113,12 +119,12 @@ public class AppProperties {
         @Min(0)
         private long retryBackoffMs = 2000L;
 
+        /**
+         * Bounds how long a publisher (the outbox relay, the judge) waits for the broker to
+         * acknowledge one record. A timeout is not proof the record was lost; see the outbox.
+         */
         @Min(1)
         private long publishTimeoutMs = 10000L;
-
-        /** Short on purpose: past this the caller gets 202 and falls back to polling. */
-        @Min(1)
-        private long submitWaitTimeoutMs = 5000L;
 
         @Min(1)
         private int topicPartitions = 3;
@@ -172,6 +178,60 @@ public class AppProperties {
 
         @Min(1)
         private long windowSeconds = 60L;
+    }
+
+    @Data
+    public static class Sse {
+        /**
+         * Lifetime of one submission-events stream. A stream normally ends much sooner, on the
+         * terminal verdict; past this the client reconciles from the status endpoint and, if the
+         * submission is still not terminal, opens a new stream.
+         */
+        @Min(1000)
+        private long emitterTimeoutMs = 300000L;
+
+        /**
+         * Interval between heartbeat comments. Keeps idle proxies from closing the connection,
+         * detects dead clients, and drives the database reconciliation read for open streams.
+         */
+        @Min(1000)
+        private long heartbeatIntervalMs = 15000L;
+
+        /** Concurrent streams one user may hold on one instance (tabs x in-flight submissions). */
+        @Min(1)
+        private int maxStreamsPerUser = 10;
+    }
+
+    /** The SubmissionCreated outbox and its relay (see SubmissionOutboxRelay). */
+    @Data
+    public static class Outbox {
+        /**
+         * Whether this process drains the outbox. Rows are claimed with SKIP LOCKED, so any number
+         * of instances may run it at once; at least one must, or submissions stay QUEUED.
+         */
+        private boolean relayEnabled = true;
+
+        /** Pause between drain passes when nothing woke the relay sooner (a commit does). */
+        @Min(10)
+        private long pollIntervalMs = 1000L;
+
+        @Min(1)
+        private int batchSize = 50;
+
+        /** Failed attempts after which a row is abandoned and its submission made INTERNAL_ERROR. */
+        @Min(1)
+        private int maxAttempts = 10;
+
+        /** Backoff after the first failure; doubles per failure up to maxBackoffMs. */
+        @Min(1)
+        private long initialBackoffMs = 1000L;
+
+        @Min(1)
+        private long maxBackoffMs = 60000L;
+
+        /** How long published and abandoned rows (which hold source code) are kept before purging. */
+        @Min(1000)
+        private long retentionMs = 86400000L;
     }
 
     @Data

@@ -33,4 +33,17 @@ public enum SubmissionStatus {
             case QUEUED, RUNNING -> false;
         };
     }
+
+    /**
+     * The only legal moves are QUEUED to RUNNING, QUEUED or RUNNING to any terminal status, and
+     * RUNNING to RUNNING (a judge re-running a submission whose event was redelivered after a
+     * crash or a rebalance). A terminal status is final: the first verdict to commit wins, and
+     * neither a late verdict nor a late RUNNING may replace it. Nothing ever moves back to QUEUED.
+     */
+    public boolean canTransitionTo(SubmissionStatus next) {
+        if (next == null || terminal()) {
+            return false;
+        }
+        return next == RUNNING || next.terminal();
+    }
 }

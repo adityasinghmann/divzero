@@ -1,0 +1,20 @@
+# Runtime identical to the second stage of api/Dockerfile (same base image, same docker.io
+# client), with two differences only:
+#   * the jar is the one built from the working tree by `mvn -DskipTests package`, and
+#   * it starts through Boot's PropertiesLauncher so that -Dloader.path can add the bench-only
+#     hooks (bench-support.jar). Without the "bench" profile those hooks are inert.
+# Build context: repository root (see Dockerfile.api-bench.dockerignore).
+FROM eclipse-temurin:17-jre-jammy
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends docker.io \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+COPY api/target/divzero-api-1.0.0.jar /app/app.jar
+COPY benchmarks/bench-support/target/bench-support.jar /bench/lib/bench-support.jar
+COPY benchmarks/config/ /bench/config/
+
+EXPOSE 3000
+
+ENTRYPOINT ["sh", "-c", "exec java $JAVA_OPTS -Dloader.path=/bench/lib/bench-support.jar -cp /app/app.jar org.springframework.boot.loader.launch.PropertiesLauncher"]

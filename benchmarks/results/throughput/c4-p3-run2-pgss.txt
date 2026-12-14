@@ -1,0 +1,19 @@
+ calls | total_ms | mean_ms |                                                          query                                                           
+-------+----------+---------+--------------------------------------------------------------------------------------------------------------------------
+   242 |     3366 |   13.91 | select tce1_0."id",tce1_0."correctOutput",tce1_0."input",tce1_0."problemId",tce1_0."isSample" from "Test" tce1_0 where t
+   400 |     2342 |    5.85 | update "Submission" set "compileTimeMs"=$1,"executionTimeMs"=$2,"judgeLogs"=$3,"language"=$4,"memoryUsageKb"=$5,"problem
+  1312 |     2116 |    1.61 | select se1_0."id",se1_0."compileTimeMs",se1_0."executionTimeMs",se1_0."judgeLogs",se1_0."language",se1_0."memoryUsageKb"
+   200 |      993 |    4.97 | insert into "Submission" ("compileTimeMs","executionTimeMs","judgeLogs","language","memoryUsageKb","problemId","resultDe
+    22 |      951 |   43.23 | DELETE FROM "SubmissionOutbox" WHERE "submissionId" IN ( SELECT "submissionId" FROM "SubmissionOutbox" WHERE "publishedA
+  1076 |      344 |    0.32 | select ue1_0."id",ue1_0."name",ue1_0."password",ue1_0."role",ue1_0."username" from "User" ue1_0 where ue1_0."id"=$1
+   200 |      342 |    1.71 | insert into "SubmissionOutbox" ("abandonedAt","attempts","createdAt","lastError","nextAttemptAt","payload","publishedAt"
+   200 |      184 |    0.92 | select se1_0."id" from "Submission" se1_0 where se1_0."userId"=$1 and se1_0."problemId"=$2 and se1_0."status"=$3 fetch f
+  1407 |      179 |    0.13 | SELECT * FROM "SubmissionOutbox" WHERE "publishedAt" IS NULL AND "abandonedAt" IS NULL AND "nextAttemptAt" <= $1 ORDER B
+   676 |      154 |    0.23 | select se1_0."id",se1_0."compileTimeMs",se1_0."executionTimeMs",se1_0."judgeLogs",se1_0."language",se1_0."memoryUsageKb"
+     1 |      104 |  104.20 | select se1_0."id",se1_0."compileTimeMs",se1_0."executionTimeMs",se1_0."judgeLogs",se1_0."language",se1_0."memoryUsageKb"
+   200 |       92 |    0.46 | SELECT $2 FROM ONLY "public"."Problem" x WHERE "id" OPERATOR(pg_catalog.=) $1 FOR KEY SHARE OF x
+     8 |       81 |   10.10 | SELECT pg_type.oid, typname FROM pg_catalog.pg_type LEFT JOIN (select ns.oid as nspoid, ns.nspname, r.r from pg_namespac
+   200 |       71 |    0.36 | SELECT $2 FROM ONLY "public"."User" x WHERE "id" OPERATOR(pg_catalog.=) $1 FOR KEY SHARE OF x
+   242 |       67 |    0.28 | select pe1_0."id",pe1_0."description",pe1_0."difficulty",pe1_0."memoryLimitMb",pe1_0."timeLimitMs",pe1_0."title" from "P
+(15 rows)
+

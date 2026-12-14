@@ -1,0 +1,13 @@
+# JVM crash dumps written to the repo root by local runs
+/hs_err_pid*.log
+/replay_pid*.log
+
+# Production secrets (the template .env.production.example IS committed)
+.env.production
+
+# Python bytecode from the benchmark scripts
+__pycache__/
+
+# Raw docker-event captures from the benchmarks (~180 MB). The summaries, breakdowns and
+# logs next to them are kept; delete this line to commit the raw captures too.
+benchmarks/results/**/*-events.jsonl

@@ -1,0 +1,329 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>SubmissionOutboxRelay.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">divzero-api</a> &gt; <a href="index.source.html" class="el_package">com.divzero.outbox</a> &gt; <span class="el_source">SubmissionOutboxRelay.java</span></div><h1>SubmissionOutboxRelay.java</h1><pre class="source lang-java linenums">package com.divzero.outbox;
+
+import com.divzero.config.AppProperties;
+import com.divzero.dto.JudgeResult;
+import com.divzero.entity.SubmissionOutboxEntity;
+import com.divzero.event.SubmissionCompletedEvent;
+import com.divzero.event.SubmissionEventPublisher;
+import com.divzero.event.SubmissionQueuedEvent;
+import com.divzero.repository.SubmissionOutboxRepository;
+import com.divzero.service.SubmissionService;
+import com.divzero.service.VerdictService;
+import com.divzero.util.PostgresText;
+import io.micrometer.core.instrument.Counter;
+import io.micrometer.core.instrument.MeterRegistry;
+import java.time.Clock;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.List;
+import java.util.concurrent.Executors;
+import java.util.concurrent.RejectedExecutionException;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.SmartLifecycle;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.event.TransactionPhase;
+import org.springframework.transaction.event.TransactionalEventListener;
+import org.springframework.transaction.support.TransactionTemplate;
+
+/**
+ * Publishes the SubmissionCreated outbox to Kafka. The outbox is the only path a submission takes
+ * to the judge, so this is also the only retry mechanism for that publication.
+ *
+ * &lt;p&gt;&lt;b&gt;Guarantees.&lt;/b&gt; A submission that committed is published at least once, as long as some
+ * instance runs the relay and the broker comes back within the retry budget; restarts lose
+ * nothing because pending rows live in PostgreSQL. A row is marked published only after the
+ * broker acknowledged it. Persisting and publishing are still two systems, not one atomic step:
+ * &lt;ul&gt;
+ *   &lt;li&gt;A send that timed out may have been delivered anyway, and a crash after the
+ *       acknowledgement but before the commit re-sends the row. Duplicates are therefore
+ *       possible; the judge skips a submission that is already terminal, and completion handling
+ *       keeps the first verdict, so they cost at most a wasted lookup.&lt;/li&gt;
+ *   &lt;li&gt;After {@code maxAttempts} failures the row is abandoned and the submission made
+ *       INTERNAL_ERROR in the same transaction. If an &quot;unsuccessful&quot; send did arrive, the state
+ *       machine (see SubmissionStatus.canTransitionTo) keeps INTERNAL_ERROR final, so the caller
+ *       is never shown two different outcomes.&lt;/li&gt;
+ * &lt;/ul&gt;
+ *
+ * &lt;p&gt;&lt;b&gt;Concurrency.&lt;/b&gt; Each pass claims due rows with {@code FOR UPDATE SKIP LOCKED} and holds
+ * them until it commits, so relays on several instances never send the same row concurrently.
+ * Within an instance, passes run on one thread.
+ *
+ * &lt;p&gt;&lt;b&gt;Backoff.&lt;/b&gt; A failed row waits {@code initialBackoffMs}, doubling per failure up to
+ * {@code maxBackoffMs}. A pass stops at its first failure: that usually means the broker is
+ * unreachable, and every further send would only wait out its own timeout. So an outage costs one
+ * send attempt per pass, not one per pending row.
+ */
+<span class="fc" id="L59">@Slf4j</span>
+@Component
+public class SubmissionOutboxRelay implements SmartLifecycle {
+
+    private static final long PURGE_INTERVAL_MS = 60_000L;
+    private static final int PURGE_BATCH_SIZE = 500;
+<span class="fc" id="L65">    private static final int MAX_ERROR_LENGTH = 2000;</span>
+
+    private final AppProperties appProperties;
+    private final SubmissionOutboxRepository outboxRepository;
+    private final SubmissionOutbox outbox;
+    private final SubmissionEventPublisher eventPublisher;
+    private final SubmissionService submissionService;
+    private final VerdictService verdictService;
+    private final TransactionTemplate transactionTemplate;
+    private final Clock clock;
+
+    private final Counter publishedCounter;
+    private final Counter failedCounter;
+    private final Counter abandonedCounter;
+
+<span class="fc" id="L80">    private final Object lifecycleLock = new Object();</span>
+<span class="fc" id="L81">    private final AtomicBoolean wakeUpQueued = new AtomicBoolean();</span>
+    private volatile ScheduledExecutorService executor;
+<span class="fc" id="L83">    private volatile Instant lastPurge = Instant.EPOCH;</span>
+    /** Only touched on the relay thread. */
+    private int consecutivePassFailures;
+
+<span class="fc" id="L87">    public SubmissionOutboxRelay(</span>
+        AppProperties appProperties,
+        SubmissionOutboxRepository outboxRepository,
+        SubmissionOutbox outbox,
+        SubmissionEventPublisher eventPublisher,
+        SubmissionService submissionService,
+        VerdictService verdictService,
+        TransactionTemplate transactionTemplate,
+        Clock clock,
+        MeterRegistry meterRegistry
+    ) {
+<span class="fc" id="L98">        this.appProperties = appProperties;</span>
+<span class="fc" id="L99">        this.outboxRepository = outboxRepository;</span>
+<span class="fc" id="L100">        this.outbox = outbox;</span>
+<span class="fc" id="L101">        this.eventPublisher = eventPublisher;</span>
+<span class="fc" id="L102">        this.submissionService = submissionService;</span>
+<span class="fc" id="L103">        this.verdictService = verdictService;</span>
+<span class="fc" id="L104">        this.transactionTemplate = transactionTemplate;</span>
+<span class="fc" id="L105">        this.clock = clock;</span>
+<span class="fc" id="L106">        this.publishedCounter = meterRegistry.counter(&quot;divzero.outbox.published&quot;);</span>
+<span class="fc" id="L107">        this.failedCounter = meterRegistry.counter(&quot;divzero.outbox.publish.failures&quot;);</span>
+<span class="fc" id="L108">        this.abandonedCounter = meterRegistry.counter(&quot;divzero.outbox.abandoned&quot;);</span>
+<span class="fc" id="L109">    }</span>
+
+    // ── lifecycle ────────────────────────────────────────────────────────────
+
+    /** Starts polling once the context is up (after the Kafka infrastructure), unless disabled. */
+    @Override
+    public void start() {
+<span class="fc" id="L116">        synchronized (lifecycleLock) {</span>
+<span class="pc bpc" id="L117" title="1 of 4 branches missed.">            if (executor != null || !appProperties.getOutbox().isRelayEnabled()) {</span>
+<span class="fc" id="L118">                return;</span>
+            }
+<span class="fc" id="L120">            ScheduledExecutorService started = Executors.newSingleThreadScheduledExecutor(runnable -&gt; {</span>
+<span class="fc" id="L121">                Thread thread = new Thread(runnable, &quot;outbox-relay&quot;);</span>
+<span class="fc" id="L122">                thread.setDaemon(true);</span>
+<span class="fc" id="L123">                return thread;</span>
+            });
+<span class="fc" id="L125">            started.scheduleWithFixedDelay(</span>
+<span class="fc" id="L126">                this::drain,</span>
+<span class="fc" id="L127">                0L,</span>
+<span class="fc" id="L128">                appProperties.getOutbox().getPollIntervalMs(),</span>
+<span class="fc" id="L129">                TimeUnit.MILLISECONDS</span>
+            );
+<span class="fc" id="L131">            executor = started;</span>
+        }
+<span class="fc" id="L133">    }</span>
+
+    /** Lets a pass in progress finish (bounded by the publish timeout) so its outcome is recorded. */
+    @Override
+    public void stop() {
+        ScheduledExecutorService stopping;
+<span class="fc" id="L139">        synchronized (lifecycleLock) {</span>
+<span class="fc" id="L140">            stopping = executor;</span>
+<span class="fc" id="L141">            executor = null;</span>
+        }
+<span class="pc bpc" id="L143" title="1 of 2 branches missed.">        if (stopping == null) {</span>
+<span class="nc" id="L144">            return;</span>
+        }
+<span class="fc" id="L146">        stopping.shutdown();</span>
+        try {
+<span class="pc bpc" id="L148" title="1 of 2 branches missed.">            if (!stopping.awaitTermination(appProperties.getKafka().getPublishTimeoutMs() + 5_000L, TimeUnit.MILLISECONDS)) {</span>
+<span class="nc" id="L149">                stopping.shutdownNow();</span>
+            }
+<span class="nc" id="L151">        } catch (InterruptedException interrupted) {</span>
+<span class="nc" id="L152">            stopping.shutdownNow();</span>
+<span class="nc" id="L153">            Thread.currentThread().interrupt();</span>
+        }
+<span class="fc" id="L155">    }</span>
+
+    @Override
+    public boolean isRunning() {
+<span class="fc bfc" id="L159" title="All 2 branches covered.">        return executor != null;</span>
+    }
+
+    /** A submission just committed: publish now rather than at the next poll. */
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
+    public void onSubmissionQueued(SubmissionQueuedEvent event) {
+<span class="fc" id="L165">        wakeUp();</span>
+<span class="fc" id="L166">    }</span>
+
+    /** Schedules an immediate pass. Requests that arrive while one is already queued coalesce. */
+    public void wakeUp() {
+<span class="fc" id="L170">        ScheduledExecutorService current = executor;</span>
+<span class="pc bpc" id="L171" title="1 of 4 branches missed.">        if (current == null || !wakeUpQueued.compareAndSet(false, true)) {</span>
+<span class="fc" id="L172">            return;</span>
+        }
+        try {
+<span class="fc" id="L175">            current.execute(() -&gt; {</span>
+<span class="fc" id="L176">                wakeUpQueued.set(false);</span>
+<span class="fc" id="L177">                drain();</span>
+<span class="fc" id="L178">            });</span>
+<span class="pc" id="L179">        } catch (RejectedExecutionException shuttingDown) {</span>
+<span class="nc" id="L180">            wakeUpQueued.set(false);</span>
+        }
+<span class="fc" id="L182">    }</span>
+
+    /** Passes until a pass comes back short, so a backlog drains without a poll interval per batch. */
+    private void drain() {
+        try {
+<span class="fc" id="L187">            int batchSize = appProperties.getOutbox().getBatchSize();</span>
+<span class="pc bpc" id="L188" title="2 of 4 branches missed.">            while (executor != null &amp;&amp; publishPending() &gt;= batchSize) {</span>
+                // keep draining
+            }
+<span class="pc bpc" id="L191" title="1 of 2 branches missed.">            if (consecutivePassFailures &gt; 0) {</span>
+<span class="nc" id="L192">                log.info(&quot;Outbox relay recovered after {} failed passes&quot;, consecutivePassFailures);</span>
+<span class="nc" id="L193">                consecutivePassFailures = 0;</span>
+            }
+<span class="pc" id="L195">        } catch (RuntimeException error) {</span>
+            // Typically the database is unreachable. Nothing was marked, so the next pass retries.
+            // The stack trace is logged once per outage, not once per poll.
+<span class="fc bfc" id="L198" title="All 2 branches covered.">            if (consecutivePassFailures++ == 0) {</span>
+<span class="fc" id="L199">                log.error(&quot;Outbox relay pass failed&quot;, error);</span>
+<span class="fc" id="L200">            } else {</span>
+<span class="fc" id="L201">                log.warn(&quot;Outbox relay pass failed again consecutiveFailures={} error={}&quot;, consecutivePassFailures, error.toString());</span>
+            }
+        }
+<span class="fc" id="L204">    }</span>
+
+    // ── one pass ─────────────────────────────────────────────────────────────
+
+    /**
+     * Claims the due rows, sends them in order and records each outcome, all in one transaction.
+     * Returns how many rows were published. Public so tests can drive passes deterministically.
+     */
+    public int publishPending() {
+<span class="fc" id="L213">        Integer published = transactionTemplate.execute(status -&gt; publishBatch());</span>
+<span class="fc" id="L214">        purgeIfDue();</span>
+<span class="pc bpc" id="L215" title="1 of 2 branches missed.">        return published == null ? 0 : published;</span>
+    }
+
+    private int publishBatch() {
+<span class="fc" id="L219">        List&lt;SubmissionOutboxEntity&gt; batch =</span>
+<span class="fc" id="L220">            outboxRepository.claimDue(clock.instant(), appProperties.getOutbox().getBatchSize());</span>
+<span class="fc" id="L221">        int published = 0;</span>
+<span class="fc bfc" id="L222" title="All 2 branches covered.">        for (SubmissionOutboxEntity row : batch) {</span>
+            try {
+                // Synchronous: returns once the broker acknowledged the record, or throws after
+                // KAFKA_PUBLISH_TIMEOUT_MS. Only then is the row marked.
+<span class="fc" id="L226">                eventPublisher.publishSubmissionCreated(outbox.eventOf(row));</span>
+<span class="fc" id="L227">            } catch (RuntimeException error) {</span>
+<span class="fc" id="L228">                recordFailure(row, error);</span>
+                // The rest of the batch stays due and is retried by the next pass.
+<span class="fc" id="L230">                break;</span>
+            }
+<span class="fc" id="L232">            row.setPublishedAt(clock.instant());</span>
+<span class="fc" id="L233">            published++;</span>
+<span class="fc" id="L234">            publishedCounter.increment();</span>
+        }
+<span class="fc" id="L236">        return published;</span>
+    }
+
+    private void recordFailure(SubmissionOutboxEntity row, RuntimeException error) {
+<span class="fc" id="L240">        int attempts = row.getAttempts() + 1;</span>
+<span class="fc" id="L241">        int maxAttempts = appProperties.getOutbox().getMaxAttempts();</span>
+<span class="fc" id="L242">        row.setAttempts(attempts);</span>
+<span class="fc" id="L243">        row.setLastError(describe(error));</span>
+<span class="fc" id="L244">        failedCounter.increment();</span>
+
+<span class="fc bfc" id="L246" title="All 2 branches covered.">        if (attempts &gt;= maxAttempts) {</span>
+<span class="fc" id="L247">            abandon(row, error);</span>
+<span class="fc" id="L248">            return;</span>
+        }
+<span class="fc" id="L250">        Duration backoff = backoff(attempts);</span>
+<span class="fc" id="L251">        row.setNextAttemptAt(clock.instant().plus(backoff));</span>
+<span class="fc" id="L252">        log.warn(</span>
+<span class="fc" id="L253">            &quot;Outbox publish failed submissionId={} attempt={}/{} retryInMs={} error={}&quot;,</span>
+<span class="fc" id="L254">            row.getSubmissionId(),</span>
+<span class="fc" id="L255">            attempts,</span>
+<span class="fc" id="L256">            maxAttempts,</span>
+<span class="fc" id="L257">            backoff.toMillis(),</span>
+<span class="fc" id="L258">            row.getLastError()</span>
+        );
+<span class="fc" id="L260">    }</span>
+
+    /**
+     * Gives up on a row and makes its submission INTERNAL_ERROR, atomically (same transaction), so
+     * a submission is never left QUEUED with nothing left to publish it. The status transition
+     * takes the submission's row lock and leaves an already-terminal submission alone.
+     */
+    private void abandon(SubmissionOutboxEntity row, RuntimeException error) {
+<span class="fc" id="L268">        row.setAbandonedAt(clock.instant());</span>
+<span class="fc" id="L269">        abandonedCounter.increment();</span>
+<span class="fc" id="L270">        log.error(</span>
+<span class="fc" id="L271">            &quot;Outbox publish abandoned submissionId={} attempts={}; marking the submission INTERNAL_ERROR&quot;,</span>
+<span class="fc" id="L272">            row.getSubmissionId(),</span>
+<span class="fc" id="L273">            row.getAttempts(),</span>
+<span class="fc" id="L274">            error</span>
+        );
+<span class="fc" id="L276">        JudgeResult result = verdictService.internalError(null, List.of(), error);</span>
+<span class="fc" id="L277">        submissionService.handleSubmissionCompleted(</span>
+<span class="fc" id="L278">            SubmissionCompletedEvent.fromJudgeResult(row.getSubmissionId(), result)</span>
+        );
+<span class="fc" id="L280">    }</span>
+
+    /** initialBackoffMs, doubled per earlier failure, capped at maxBackoffMs. */
+    Duration backoff(int attempts) {
+<span class="fc" id="L284">        AppProperties.Outbox config = appProperties.getOutbox();</span>
+<span class="fc" id="L285">        long delay = Math.min(config.getInitialBackoffMs(), config.getMaxBackoffMs());</span>
+<span class="fc bfc" id="L286" title="All 4 branches covered.">        for (int i = 1; i &lt; attempts &amp;&amp; delay &lt; config.getMaxBackoffMs(); i++) {</span>
+<span class="fc" id="L287">            delay = Math.min(delay * 2, config.getMaxBackoffMs());</span>
+        }
+<span class="fc" id="L289">        return Duration.ofMillis(delay);</span>
+    }
+
+    private void purgeIfDue() {
+<span class="fc" id="L293">        Instant now = clock.instant();</span>
+<span class="fc bfc" id="L294" title="All 2 branches covered.">        if (Duration.between(lastPurge, now).toMillis() &lt; PURGE_INTERVAL_MS) {</span>
+<span class="fc" id="L295">            return;</span>
+        }
+<span class="fc" id="L297">        lastPurge = now;</span>
+        try {
+<span class="fc" id="L299">            Instant cutoff = now.minusMillis(appProperties.getOutbox().getRetentionMs());</span>
+<span class="fc" id="L300">            Integer purged = transactionTemplate.execute(status -&gt;</span>
+<span class="fc" id="L301">                outboxRepository.purgeFinishedBefore(cutoff, PURGE_BATCH_SIZE)</span>
+            );
+<span class="pc bpc" id="L303" title="1 of 4 branches missed.">            if (purged != null &amp;&amp; purged &gt; 0) {</span>
+<span class="fc" id="L304">                log.info(&quot;Purged finished outbox rows count={}&quot;, purged);</span>
+            }
+<span class="pc" id="L306">        } catch (RuntimeException error) {</span>
+<span class="nc" id="L307">            log.warn(&quot;Outbox purge failed&quot;, error);</span>
+        }
+<span class="fc" id="L309">    }</span>
+
+    private static String describe(Throwable error) {
+<span class="fc" id="L312">        StringBuilder text = new StringBuilder();</span>
+<span class="pc bpc" id="L313" title="1 of 4 branches missed.">        for (Throwable current = error; current != null &amp;&amp; text.length() &lt; MAX_ERROR_LENGTH; current = current.getCause()) {</span>
+<span class="fc bfc" id="L314" title="All 2 branches covered.">            if (!text.isEmpty()) {</span>
+<span class="fc" id="L315">                text.append(&quot; &lt;- &quot;);</span>
+            }
+<span class="fc" id="L317">            text.append(current.getClass().getSimpleName());</span>
+<span class="fc bfc" id="L318" title="All 2 branches covered.">            if (current.getMessage() != null) {</span>
+<span class="fc" id="L319">                text.append(&quot;: &quot;).append(current.getMessage());</span>
+            }
+<span class="pc bpc" id="L321" title="1 of 2 branches missed.">            if (current.getCause() == current) {</span>
+<span class="nc" id="L322">                break;</span>
+            }
+        }
+<span class="fc bfc" id="L325" title="All 2 branches covered.">        String described = text.length() &gt; MAX_ERROR_LENGTH ? text.substring(0, MAX_ERROR_LENGTH) : text.toString();</span>
+<span class="fc" id="L326">        return PostgresText.clean(described);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

@@ -12,10 +12,14 @@ import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import com.divzero.config.JpaJsonConfig;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.autoconfigure.ImportAutoConfiguration;
+import org.springframework.boot.autoconfigure.jackson.JacksonAutoConfiguration;
 import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
+import org.springframework.context.annotation.Import;
 import org.springframework.test.context.TestPropertySource;
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
@@ -28,6 +32,9 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 @DataJpaTest
 @Testcontainers
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
+// The JSONB mapping the application uses (a slice test would otherwise get Hibernate's default).
+@ImportAutoConfiguration(JacksonAutoConfiguration.class)
+@Import(JpaJsonConfig.class)
 @TestPropertySource(properties = {
     "spring.jpa.hibernate.ddl-auto=validate",
     "spring.flyway.enabled=true",
@@ -159,6 +166,58 @@ class SubmissionRepositoryTest {
         assertThat(leaderboard.get(0).getUserId()).isEqualTo(aliceId);
         assertThat(leaderboard.get(1).getUserId()).isEqualTo(bobId);
         assertThat(leaderboard.get(1).getProblemsSolved()).isZero();
+    }
+
+    // ── resultDetails (JSONB, V6) ────────────────────────────────────────────
+
+    private SubmissionEntity roundTrip(java.util.Map<String, Object> resultDetails) {
+        SubmissionEntity submission = SubmissionEntity.builder()
+            .userId(aliceId)
+            .problemId(problemOneId)
+            .status(SubmissionStatus.WRONG_ANSWER)
+            .verdict("Wrong Answer")
+            .language("cpp")
+            .resultDetails(resultDetails)
+            .build();
+        entityManager.persist(submission);
+        // Flushed and evicted, so the read below really comes back from PostgreSQL.
+        entityManager.flush();
+        entityManager.clear();
+        return submissionRepository.findById(submission.getId()).orElseThrow();
+    }
+
+    @Test
+    @DisplayName("resultDetails round-trips through JSONB: absent, empty and populated")
+    void resultDetailsRoundTrip() {
+        assertThat(roundTrip(null).getResultDetails()).isNull();
+        assertThat(roundTrip(java.util.Map.of()).getResultDetails()).isEmpty();
+
+        java.util.Map<String, Object> body = new java.util.LinkedHashMap<>();
+        body.put("message", "Runtime Error on test t2");
+        body.put("exitCode", 139);
+        body.put("stderr", "line 1\nline \"2\"\té中😀");
+        body.put("nested", java.util.Map.of("flag", true, "items", java.util.List.of(1, "two")));
+        java.util.Map<String, Object> stored = roundTrip(body).getResultDetails();
+
+        assertThat(stored).isEqualTo(body);
+        assertThat(stored.get("exitCode")).isInstanceOf(Integer.class);
+    }
+
+    @Test
+    @DisplayName("the column really is JSONB, so PostgreSQL validates and can query it")
+    void resultDetailsIsJsonb() {
+        roundTrip(java.util.Map.of("message", "Accepted"));
+
+        Object type = entityManager.createNativeQuery("""
+            SELECT data_type FROM information_schema.columns
+            WHERE table_name = 'Submission' AND column_name = 'resultDetails'
+            """).getSingleResult();
+        Object matches = entityManager.createNativeQuery("""
+            SELECT count(*) FROM "Submission" WHERE "resultDetails" ->> 'message' = 'Accepted'
+            """).getSingleResult();
+
+        assertThat(type).isEqualTo("jsonb");
+        assertThat(((Number) matches).longValue()).isEqualTo(1L);
     }
 
     @Test

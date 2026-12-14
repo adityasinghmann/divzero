@@ -1,18 +1,28 @@
 package com.divzero.security;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.startsWith;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.asyncDispatch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.request;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.divzero.entity.ProblemEntity;
 import com.divzero.entity.Role;
+import com.divzero.entity.SubmissionEntity;
+import com.divzero.entity.SubmissionStatus;
 import com.divzero.entity.TestCaseEntity;
 import com.divzero.entity.UserEntity;
 import com.divzero.repository.ProblemRepository;
+import com.divzero.repository.SubmissionOutboxRepository;
+import com.divzero.repository.SubmissionRepository;
 import com.divzero.repository.TestCaseRepository;
 import com.divzero.repository.UserRepository;
 import com.divzero.service.JwtService;
+import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -23,6 +33,7 @@ import org.springframework.boot.testcontainers.service.connection.ServiceConnect
 import org.springframework.http.MediaType;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
@@ -43,7 +54,9 @@ import org.testcontainers.junit.jupiter.Testcontainers;
     // KafkaAdmin would otherwise spend its full timeout trying to create the NewTopic beans
     // against a broker this test does not run.
     "spring.kafka.admin.auto-create=false",
-    "spring.cache.type=none"
+    "spring.cache.type=none",
+    // Submissions made here stay in the outbox; there is no broker to publish them to.
+    "app.outbox.relay-enabled=false"
 })
 class SecurityRulesTest {
 
@@ -66,13 +79,43 @@ class SecurityRulesTest {
     @Autowired
     private JwtService jwtService;
 
+    @Autowired
+    private SubmissionRepository submissionRepository;
+
+    @Autowired
+    private SubmissionOutboxRepository outboxRepository;
+
+    private String userId;
     private String userToken;
+    private String otherUserToken;
     private String adminToken;
 
     @BeforeEach
     void issueTokens() {
-        userToken = "Bearer " + jwtService.generateToken(persist("Uma", Role.USER));
+        UserEntity user = persist("Uma", Role.USER);
+        userId = user.getId();
+        userToken = "Bearer " + jwtService.generateToken(user);
+        otherUserToken = "Bearer " + jwtService.generateToken(persist("Otto", Role.USER));
         adminToken = "Bearer " + jwtService.generateToken(persist("Adam", Role.ADMIN));
+    }
+
+    /** A submission owned by the USER token's account. */
+    private String submissionOwnedByUser(SubmissionStatus status) {
+        ProblemEntity problem = problemRepository.save(
+            ProblemEntity.builder().title("S").description("D").build()
+        );
+        SubmissionEntity submission = SubmissionEntity.builder()
+            .userId(userId)
+            .problemId(problem.getId())
+            .status(status)
+            .verdict(status.displayVerdict())
+            .language("cpp")
+            .judgeLogs("hidden-input-never-leaves")
+            .build();
+        if (status.terminal()) {
+            submission.setResultDetails(Map.of("message", status.displayVerdict()));
+        }
+        return submissionRepository.save(submission).getId();
     }
 
     private UserEntity persist(String name, Role role) {
@@ -251,6 +294,170 @@ class SecurityRulesTest {
     void userTokenMayViewProblems() throws Exception {
         mockMvc.perform(get("/api/view-problems").header("Authorization", userToken))
             .andExpect(status().isOk());
+    }
+
+    // ── submission status and events ─────────────────────────────────────────
+
+    private static final String SSE_ACCEPT = "text/event-stream, application/json";
+
+    @Test
+    @DisplayName("GET /api/view-submission answers the owner and 404s anyone else, without judge logs")
+    void submissionStatusIsOwnerOnly() throws Exception {
+        String submissionId = submissionOwnedByUser(SubmissionStatus.WRONG_ANSWER);
+
+        mockMvc.perform(get("/api/view-submission").param("submissionId", submissionId)
+                .header("Authorization", userToken))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.submissionId").value(submissionId))
+            .andExpect(jsonPath("$.status").value("WRONG_ANSWER"))
+            .andExpect(jsonPath("$.terminal").value(true))
+            .andExpect(jsonPath("$.result.message").value("Wrong Answer"))
+            .andExpect(jsonPath("$.judgeLogs").doesNotExist());
+
+        mockMvc.perform(get("/api/view-submission").param("submissionId", submissionId)
+                .header("Authorization", otherUserToken))
+            .andExpect(status().isNotFound())
+            .andExpect(jsonPath("$.message").value("Submission not found"));
+        mockMvc.perform(get("/api/view-submission").param("submissionId", submissionId))
+            .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    @DisplayName("GET /api/submission-events is 401 without a token and 404 for another user's submission")
+    void submissionEventsRequireOwnership() throws Exception {
+        String submissionId = submissionOwnedByUser(SubmissionStatus.QUEUED);
+
+        mockMvc.perform(get("/api/submission-events").param("submissionId", submissionId)
+                .header("Accept", SSE_ACCEPT))
+            .andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/api/submission-events").param("submissionId", submissionId)
+                .header("Accept", SSE_ACCEPT)
+                .header("Authorization", otherUserToken))
+            .andExpect(status().isNotFound())
+            .andExpect(jsonPath("$.message").value("Submission not found"));
+    }
+
+    @Test
+    @DisplayName("the owner's stream for a judged submission sends the verdict snapshot and completes")
+    void submissionEventsStreamTerminalSnapshot() throws Exception {
+        String submissionId = submissionOwnedByUser(SubmissionStatus.ACCEPTED);
+
+        MvcResult result = mockMvc.perform(get("/api/submission-events").param("submissionId", submissionId)
+                .header("Accept", SSE_ACCEPT)
+                .header("Authorization", userToken))
+            .andExpect(request().asyncStarted())
+            .andReturn();
+
+        // The ASYNC dispatch that finishes the stream must not be rejected by the filter chain.
+        mockMvc.perform(asyncDispatch(result))
+            .andExpect(status().isOk())
+            .andExpect(header().string("Content-Type", startsWith("text/event-stream")));
+
+        String body = result.getResponse().getContentAsString();
+        assertThat(body).contains("event:submission-status");
+        assertThat(body).contains("\"status\":\"ACCEPTED\"");
+        assertThat(body).doesNotContain("hidden-input-never-leaves");
+    }
+
+    @Test
+    @DisplayName("an ADMIN gets the same 404 as anyone else for another user's submission (owner-only, as before)")
+    void adminCannotReadOthersSubmissions() throws Exception {
+        String submissionId = submissionOwnedByUser(SubmissionStatus.ACCEPTED);
+
+        mockMvc.perform(get("/api/view-submission").param("submissionId", submissionId)
+                .header("Authorization", adminToken))
+            .andExpect(status().isNotFound())
+            .andExpect(jsonPath("$.message").value("Submission not found"));
+        mockMvc.perform(get("/api/submission-events").param("submissionId", submissionId)
+                .header("Accept", SSE_ACCEPT)
+                .header("Authorization", adminToken))
+            .andExpect(status().isNotFound());
+    }
+
+    @Test
+    @DisplayName("a missing, a foreign and a nonexistent id answer alike, so ids cannot be probed")
+    void probingAnswersUniformly() throws Exception {
+        String theirs = submissionOwnedByUser(SubmissionStatus.QUEUED);
+
+        String foreign = mockMvc.perform(get("/api/view-submission").param("submissionId", theirs)
+                .header("Authorization", otherUserToken))
+            .andExpect(status().isNotFound()).andReturn().getResponse().getContentAsString();
+        String missing = mockMvc.perform(get("/api/view-submission").param("submissionId", "does-not-exist")
+                .header("Authorization", otherUserToken))
+            .andExpect(status().isNotFound()).andReturn().getResponse().getContentAsString();
+        assertThat(foreign).isEqualTo(missing);
+
+        mockMvc.perform(get("/api/submission-events").header("Accept", SSE_ACCEPT)
+                .header("Authorization", userToken))
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.message").value("Missing submissionId"));
+    }
+
+    @Test
+    @DisplayName("a token in the query string is not a credential: the stream still answers 401")
+    void tokenInUrlIsIgnored() throws Exception {
+        String submissionId = submissionOwnedByUser(SubmissionStatus.QUEUED);
+        String bareToken = userToken.substring("Bearer ".length());
+
+        mockMvc.perform(get("/api/submission-events").param("submissionId", submissionId)
+                .param("token", bareToken).param("access_token", bareToken)
+                .header("Accept", SSE_ACCEPT))
+            .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    @DisplayName("POST /api/submit-code answers 202 with a QUEUED status and Location, and leaves an outbox row")
+    void submitAnswers202() throws Exception {
+        ProblemEntity problem = problemRepository.save(ProblemEntity.builder().title("P").description("D").build());
+        testCaseRepository.save(TestCaseEntity.builder()
+            .problemId(problem.getId()).input("1").correctOutput("1").sample(true).build());
+
+        MvcResult result = mockMvc.perform(post("/api/submit-code")
+                .header("Authorization", userToken)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"code\":\"int main(){}\",\"problemId\":\"" + problem.getId() + "\"}"))
+            .andExpect(status().isAccepted())
+            .andExpect(jsonPath("$.status").value("QUEUED"))
+            .andExpect(jsonPath("$.terminal").value(false))
+            .andExpect(jsonPath("$.result").doesNotExist())
+            .andExpect(header().string("Location", startsWith("/api/view-submission?submissionId=")))
+            .andReturn();
+
+        String submissionId = com.jayway.jsonpath.JsonPath.read(result.getResponse().getContentAsString(), "$.submissionId");
+        assertThat(submissionRepository.findById(submissionId)).get()
+            .extracting(SubmissionEntity::getUserId).isEqualTo(userId);
+        assertThat(outboxRepository.findById(submissionId)).isPresent();
+    }
+
+    @Test
+    @DisplayName("source code containing NUL is rejected with a field error, and nothing is stored")
+    void submitRejectsNul() throws Exception {
+        ProblemEntity problem = problemRepository.save(ProblemEntity.builder().title("P").description("D").build());
+        long before = submissionRepository.count();
+
+        mockMvc.perform(post("/api/submit-code")
+                .header("Authorization", userToken)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"code\":\"int main(){}\\u0000\",\"problemId\":\"" + problem.getId() + "\"}"))
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.errors.code").value("must not contain NUL characters"));
+        assertThat(submissionRepository.count()).isEqualTo(before);
+    }
+
+    @Test
+    @DisplayName("a submission judged before result details existed reads back with result null")
+    void legacySubmissionHasNoResult() throws Exception {
+        String submissionId = submissionOwnedByUser(SubmissionStatus.WRONG_ANSWER);
+        SubmissionEntity legacy = submissionRepository.findById(submissionId).orElseThrow();
+        legacy.setResultDetails(null);
+        submissionRepository.save(legacy);
+
+        mockMvc.perform(get("/api/view-submission").param("submissionId", submissionId)
+                .header("Authorization", userToken))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.status").value("WRONG_ANSWER"))
+            .andExpect(jsonPath("$.terminal").value(true))
+            .andExpect(jsonPath("$.result").doesNotExist());
     }
 
     // ── public routes ────────────────────────────────────────────────────────

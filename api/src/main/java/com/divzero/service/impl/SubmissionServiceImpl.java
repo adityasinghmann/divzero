@@ -1,16 +1,15 @@
 package com.divzero.service.impl;
 
-import com.divzero.config.AppProperties;
-import com.divzero.dto.JudgeResult;
 import com.divzero.dto.RateLimitDecision;
 import com.divzero.dto.SubmissionResponse;
+import com.divzero.dto.SubmissionStatusResponse;
 import com.divzero.dto.SubmitCodeRequest;
 import com.divzero.entity.SubmissionEntity;
 import com.divzero.entity.SubmissionStatus;
 import com.divzero.event.SubmissionCompletedEvent;
-import com.divzero.event.SubmissionCompletionRegistry;
 import com.divzero.event.SubmissionCreatedEvent;
-import com.divzero.event.SubmissionEventPublisher;
+import com.divzero.event.SubmissionStatusChangedEvent;
+import com.divzero.outbox.SubmissionOutbox;
 import com.divzero.repository.ProblemRepository;
 import com.divzero.repository.SubmissionRepository;
 import com.divzero.repository.TestCaseRepository;
@@ -19,39 +18,36 @@ import com.divzero.service.AuthService;
 import com.divzero.service.CacheInvalidationService;
 import com.divzero.service.SubmissionRateLimiter;
 import com.divzero.service.SubmissionService;
-import com.divzero.service.VerdictService;
+import com.divzero.util.PostgresText;
+import java.net.URI;
 import java.time.Instant;
-import java.util.Collections;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.TimeUnit;
-import java.util.concurrent.TimeoutException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 
 @Slf4j
 @Service
 @RequiredArgsConstructor
 public class SubmissionServiceImpl implements SubmissionService {
 
-    private final AppProperties appProperties;
     private final SubmissionRepository submissionRepository;
     private final ProblemRepository problemRepository;
     private final TestCaseRepository testCaseRepository;
     private final AuthService authService;
-    private final VerdictService verdictService;
-    private final SubmissionEventPublisher eventPublisher;
-    private final SubmissionCompletionRegistry completionRegistry;
+    private final SubmissionOutbox submissionOutbox;
     private final CacheInvalidationService cacheInvalidationService;
     private final SubmissionRateLimiter submissionRateLimiter;
+    private final ApplicationEventPublisher applicationEventPublisher;
+    private final TransactionTemplate transactionTemplate;
 
     @Override
     public ResponseEntity<Object> submitCode(String authorizationHeader, SubmitCodeRequest request) {
@@ -86,36 +82,50 @@ public class SubmissionServiceImpl implements SubmissionService {
                 .body(Map.of("message", "This problem has no test cases yet"));
         }
 
-        SubmissionEntity submission = createSubmission(authenticatedUser.id(), request);
-        CompletableFuture<SubmissionCompletedEvent> completion =
-            completionRegistry.register(submission.getId());
+        // The row and its SubmissionCreated event (outbox) commit together, or neither does. Kafka
+        // is not touched here: SubmissionOutboxRelay publishes the event once this commits (it is
+        // woken by the commit) and keeps retrying it, so neither a broker outage nor a crash
+        // right after this line can leave a submission QUEUED with nothing left to send it.
+        SubmissionEntity submission = transactionTemplate.execute(status -> {
+            SubmissionEntity saved = createSubmission(authenticatedUser.id(), request);
+            submissionOutbox.enqueue(toSubmissionCreatedEvent(saved, authenticatedUser.id(), request));
+            return saved;
+        });
 
-        try {
-            eventPublisher.publishSubmissionCreated(
-                toSubmissionCreatedEvent(submission, authenticatedUser.id(), request)
-            );
-            SubmissionCompletedEvent completed = completion.get(
-                appProperties.getKafka().getSubmitWaitTimeoutMs(),
-                TimeUnit.MILLISECONDS
-            );
-            return ResponseEntity.ok(completed.responseBody());
-        } catch (TimeoutException error) {
-            completionRegistry.forget(submission.getId());
-            log.warn("Timed out waiting for submission completion submissionId={}", submission.getId());
-            // 202: the submission is accepted and still being judged. The client polls
-            // GET /api/view-submissions for the terminal verdict from here.
-            return ResponseEntity.status(HttpStatus.ACCEPTED).body(queuedResponse(submission.getId()));
-        } catch (Exception error) {
-            completionRegistry.forget(submission.getId());
-            log.error("Submission pipeline failed submissionId={}", submission.getId(), error);
-            JudgeResult result = verdictService.internalError(null, Collections.emptyList(), error);
-            // Persist the terminal status first so the submission is not stranded in QUEUED,
-            // then report the failure honestly as a 500 rather than a 200 carrying a verdict.
-            handleSubmissionCompleted(
-                SubmissionCompletedEvent.fromJudgeResult(submission.getId(), result)
-            );
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(result.responseBody());
+        // 202: accepted and queued. The verdict is delivered by GET /api/submission-events (SSE),
+        // and GET /api/view-submission reads the persisted status at any time.
+        return ResponseEntity.status(HttpStatus.ACCEPTED)
+            .location(URI.create("/api/view-submission?submissionId=" + submission.getId()))
+            .body(SubmissionStatusResponse.fromEntity(submission));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public ResponseEntity<Object> getSubmissionStatus(String authorizationHeader, String submissionId) {
+        Optional<AuthenticatedUser> principal = authService.authenticate(authorizationHeader);
+        if (principal.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                .body(Map.of("message", "User not identified"));
         }
+        if (submissionId == null || submissionId.isBlank()) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .body(Map.of("message", "Missing submissionId"));
+        }
+
+        // Another user's submission answers exactly like a missing one, so ids cannot be probed.
+        Optional<SubmissionEntity> submission = findOwnedSubmission(submissionId, principal.get().id());
+        if (submission.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(Map.of("message", "Submission not found"));
+        }
+        return ResponseEntity.ok(SubmissionStatusResponse.fromEntity(submission.get()));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<SubmissionEntity> findOwnedSubmission(String submissionId, String userId) {
+        return submissionRepository.findById(submissionId)
+            .filter(submission -> submission.getUserId().equals(userId));
     }
 
     @Override
@@ -145,9 +155,11 @@ public class SubmissionServiceImpl implements SubmissionService {
     @Override
     @Transactional
     public boolean markRunning(String submissionId) {
-        SubmissionEntity submission = submissionRepository.findById(submissionId)
+        // Locked: a publish failure or a completion may be making this row terminal concurrently,
+        // and RUNNING must never overwrite a terminal status.
+        SubmissionEntity submission = submissionRepository.findByIdForUpdate(submissionId)
             .orElseThrow(() -> new IllegalArgumentException("Submission not found: " + submissionId));
-        if (submission.getStatus().terminal()) {
+        if (!submission.getStatus().canTransitionTo(SubmissionStatus.RUNNING)) {
             log.info(
                 "Skipping already terminal submission submissionId={} status={}",
                 submission.getId(),
@@ -158,31 +170,49 @@ public class SubmissionServiceImpl implements SubmissionService {
         submission.setStatus(SubmissionStatus.RUNNING);
         submission.setVerdict(SubmissionStatus.RUNNING.displayVerdict());
         submissionRepository.save(submission);
+        // Reaches only SSE subscribers connected to this same process (a single-process local
+        // run). On a separate judge, API instances pick RUNNING up in the SSE heartbeat's
+        // reconciliation read instead.
+        applicationEventPublisher.publishEvent(new SubmissionStatusChangedEvent(submission.getId()));
         log.info("Submission running submissionId={}", submission.getId());
         return true;
     }
 
     /**
-     * Intentionally idempotent. Every API instance consumes every completion event (each has its
-     * own consumer group), so this runs N times for N instances, and Kafka redelivery can repeat
-     * it again. The terminal-status guard below is therefore the first thing to run, ahead of any
-     * side effect: no database write and no cache eviction happens on a duplicate. The waiting
-     * future is still released on that path, since the instance holding it may well be the one
-     * that sees the duplicate.
+     * Intentionally idempotent. The judge calls this before it publishes the completion event,
+     * and every API instance then calls it again for that event (each has its own consumer
+     * group), and Kafka redelivery can repeat it. The transition guard below is therefore the
+     * first thing to run, ahead of any side effect: no database write and no cache eviction
+     * happens on a duplicate. The status change is still announced on that path, because the
+     * instance seeing the duplicate may be the one holding the client's SSE connection. The
+     * announcement has no side effect of its own and is acted on only after this transaction
+     * commits (see SubmissionStatusStreamService).
      */
     @Override
     @Transactional
     public void handleSubmissionCompleted(SubmissionCompletedEvent event) {
-        SubmissionEntity submission = submissionRepository.findById(event.submissionId())
+        // A completion must carry a verdict. Applying RUNNING (or nothing) from one would leave
+        // the row looking finished to nobody and stuck forever; retrying cannot fix the event.
+        if (event.status() == null || !event.status().terminal()) {
+            log.warn(
+                "Ignoring completion event without a terminal status submissionId={} status={}",
+                event.submissionId(),
+                event.status()
+            );
+            return;
+        }
+        // Locked, so the transition check below and the write after it are atomic with respect
+        // to markRunning and to the same event being handled on another instance.
+        SubmissionEntity submission = submissionRepository.findByIdForUpdate(event.submissionId())
             .orElseThrow(() -> new IllegalArgumentException("Submission not found: " + event.submissionId()));
-        if (submission.getStatus().terminal()) {
+        if (!submission.getStatus().canTransitionTo(event.status())) {
             log.info(
                 "Ignoring duplicate completion event submissionId={} currentStatus={} eventStatus={}",
                 submission.getId(),
                 submission.getStatus(),
                 event.status()
             );
-            completionRegistry.complete(event);
+            applicationEventPublisher.publishEvent(new SubmissionStatusChangedEvent(submission.getId()));
             return;
         }
         // Order matters. This probe must run before any setter below dirties the entity:
@@ -201,7 +231,9 @@ public class SubmissionServiceImpl implements SubmissionService {
         submission.setExecutionTimeMs(event.executionTimeMs());
         submission.setMemoryUsageKb(event.memoryUsageKb());
         submission.setLanguage(event.language());
-        submission.setJudgeLogs(event.judgeLogs());
+        // Program output can contain NUL, which PostgreSQL refuses in TEXT and JSONB alike.
+        submission.setJudgeLogs(PostgresText.clean(event.judgeLogs()));
+        submission.setResultDetails(PostgresText.cleanJson(event.responseBody()));
         submissionRepository.save(submission);
 
         // Only a first solve can move the standings. A non-accepted verdict changes nothing, and
@@ -210,7 +242,7 @@ public class SubmissionServiceImpl implements SubmissionService {
         if (event.status() == SubmissionStatus.ACCEPTED && !alreadySolvedThisProblem) {
             cacheInvalidationService.evictLeaderboard();
         }
-        completionRegistry.complete(event);
+        applicationEventPublisher.publishEvent(new SubmissionStatusChangedEvent(submission.getId()));
         log.info(
             "Submission completed submissionId={} status={} compileTimeMs={} executionTimeMs={}",
             submission.getId(),
@@ -233,7 +265,8 @@ public class SubmissionServiceImpl implements SubmissionService {
             .judgeLogs("")
             .build();
 
-        SubmissionEntity saved = submissionRepository.save(submission);
+        // Flushed at once: the outbox row written next references this one by foreign key.
+        SubmissionEntity saved = submissionRepository.saveAndFlush(submission);
         log.info(
             "Submission queued submissionId={} userId={} problemId={}",
             saved.getId(),
@@ -256,13 +289,5 @@ public class SubmissionServiceImpl implements SubmissionService {
             "cpp",
             Instant.now()
         );
-    }
-
-    private Map<String, Object> queuedResponse(String submissionId) {
-        Map<String, Object> response = new LinkedHashMap<>();
-        response.put("message", "Queued");
-        response.put("status", "Submission queued");
-        response.put("submissionId", submissionId);
-        return response;
     }
 }

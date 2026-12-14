@@ -1,0 +1,294 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>SubmissionServiceImpl.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">divzero-api</a> &gt; <a href="index.source.html" class="el_package">com.divzero.service.impl</a> &gt; <span class="el_source">SubmissionServiceImpl.java</span></div><h1>SubmissionServiceImpl.java</h1><pre class="source lang-java linenums">package com.divzero.service.impl;
+
+import com.divzero.dto.RateLimitDecision;
+import com.divzero.dto.SubmissionResponse;
+import com.divzero.dto.SubmissionStatusResponse;
+import com.divzero.dto.SubmitCodeRequest;
+import com.divzero.entity.SubmissionEntity;
+import com.divzero.entity.SubmissionStatus;
+import com.divzero.event.SubmissionCompletedEvent;
+import com.divzero.event.SubmissionCreatedEvent;
+import com.divzero.event.SubmissionStatusChangedEvent;
+import com.divzero.outbox.SubmissionOutbox;
+import com.divzero.repository.ProblemRepository;
+import com.divzero.repository.SubmissionRepository;
+import com.divzero.repository.TestCaseRepository;
+import com.divzero.security.AuthenticatedUser;
+import com.divzero.service.AuthService;
+import com.divzero.service.CacheInvalidationService;
+import com.divzero.service.SubmissionRateLimiter;
+import com.divzero.service.SubmissionService;
+import com.divzero.util.PostgresText;
+import java.net.URI;
+import java.time.Instant;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
+
+<span class="fc" id="L37">@Slf4j</span>
+@Service
+@RequiredArgsConstructor
+public class SubmissionServiceImpl implements SubmissionService {
+
+    private final SubmissionRepository submissionRepository;
+    private final ProblemRepository problemRepository;
+    private final TestCaseRepository testCaseRepository;
+    private final AuthService authService;
+    private final SubmissionOutbox submissionOutbox;
+    private final CacheInvalidationService cacheInvalidationService;
+    private final SubmissionRateLimiter submissionRateLimiter;
+    private final ApplicationEventPublisher applicationEventPublisher;
+    private final TransactionTemplate transactionTemplate;
+
+    @Override
+    public ResponseEntity&lt;Object&gt; submitCode(String authorizationHeader, SubmitCodeRequest request) {
+<span class="fc" id="L54">        Optional&lt;AuthenticatedUser&gt; principal = authService.authenticate(authorizationHeader);</span>
+<span class="fc bfc" id="L55" title="All 2 branches covered.">        if (principal.isEmpty()) {</span>
+<span class="fc" id="L56">            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)</span>
+<span class="fc" id="L57">                .body(Map.of(&quot;message&quot;, &quot;User not identified&quot;));</span>
+        }
+
+        // The submission owner is always the authenticated principal, never a client-supplied value.
+<span class="fc" id="L61">        AuthenticatedUser authenticatedUser = principal.get();</span>
+
+        // Throttle before a row is written, so a rejected attempt leaves no submission behind.
+<span class="fc" id="L64">        RateLimitDecision rateLimit = submissionRateLimiter.checkSubmission(authenticatedUser.id());</span>
+<span class="fc bfc" id="L65" title="All 2 branches covered.">        if (!rateLimit.allowed()) {</span>
+<span class="fc" id="L66">            return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)</span>
+<span class="fc" id="L67">                .header(HttpHeaders.RETRY_AFTER, String.valueOf(rateLimit.retryAfterSeconds()))</span>
+<span class="fc" id="L68">                .body(Map.of(</span>
+<span class="fc" id="L69">                    &quot;message&quot;, &quot;Too many submissions. Try again shortly.&quot;,</span>
+<span class="fc" id="L70">                    &quot;retryAfterSeconds&quot;, rateLimit.retryAfterSeconds()</span>
+                ));
+        }
+
+        // Checked up front: an unknown problem used to surface as an opaque foreign-key 400, and a
+        // problem with no tests would be judged Accepted for any code that compiles.
+<span class="fc bfc" id="L76" title="All 2 branches covered.">        if (!problemRepository.existsById(request.getProblemId())) {</span>
+<span class="fc" id="L77">            return ResponseEntity.status(HttpStatus.NOT_FOUND)</span>
+<span class="fc" id="L78">                .body(Map.of(&quot;message&quot;, &quot;Problem not found&quot;));</span>
+        }
+<span class="fc bfc" id="L80" title="All 2 branches covered.">        if (!testCaseRepository.existsByProblemId(request.getProblemId())) {</span>
+<span class="fc" id="L81">            return ResponseEntity.status(HttpStatus.CONFLICT)</span>
+<span class="fc" id="L82">                .body(Map.of(&quot;message&quot;, &quot;This problem has no test cases yet&quot;));</span>
+        }
+
+        // The row and its SubmissionCreated event (outbox) commit together, or neither does. Kafka
+        // is not touched here: SubmissionOutboxRelay publishes the event once this commits (it is
+        // woken by the commit) and keeps retrying it, so neither a broker outage nor a crash
+        // right after this line can leave a submission QUEUED with nothing left to send it.
+<span class="fc" id="L89">        SubmissionEntity submission = transactionTemplate.execute(status -&gt; {</span>
+<span class="fc" id="L90">            SubmissionEntity saved = createSubmission(authenticatedUser.id(), request);</span>
+<span class="fc" id="L91">            submissionOutbox.enqueue(toSubmissionCreatedEvent(saved, authenticatedUser.id(), request));</span>
+<span class="fc" id="L92">            return saved;</span>
+        });
+
+        // 202: accepted and queued. The verdict is delivered by GET /api/submission-events (SSE),
+        // and GET /api/view-submission reads the persisted status at any time.
+<span class="fc" id="L97">        return ResponseEntity.status(HttpStatus.ACCEPTED)</span>
+<span class="fc" id="L98">            .location(URI.create(&quot;/api/view-submission?submissionId=&quot; + submission.getId()))</span>
+<span class="fc" id="L99">            .body(SubmissionStatusResponse.fromEntity(submission));</span>
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public ResponseEntity&lt;Object&gt; getSubmissionStatus(String authorizationHeader, String submissionId) {
+<span class="fc" id="L105">        Optional&lt;AuthenticatedUser&gt; principal = authService.authenticate(authorizationHeader);</span>
+<span class="pc bpc" id="L106" title="1 of 2 branches missed.">        if (principal.isEmpty()) {</span>
+<span class="nc" id="L107">            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)</span>
+<span class="nc" id="L108">                .body(Map.of(&quot;message&quot;, &quot;User not identified&quot;));</span>
+        }
+<span class="pc bpc" id="L110" title="2 of 4 branches missed.">        if (submissionId == null || submissionId.isBlank()) {</span>
+<span class="nc" id="L111">            return ResponseEntity.status(HttpStatus.BAD_REQUEST)</span>
+<span class="nc" id="L112">                .body(Map.of(&quot;message&quot;, &quot;Missing submissionId&quot;));</span>
+        }
+
+        // Another user's submission answers exactly like a missing one, so ids cannot be probed.
+<span class="fc" id="L116">        Optional&lt;SubmissionEntity&gt; submission = findOwnedSubmission(submissionId, principal.get().id());</span>
+<span class="fc bfc" id="L117" title="All 2 branches covered.">        if (submission.isEmpty()) {</span>
+<span class="fc" id="L118">            return ResponseEntity.status(HttpStatus.NOT_FOUND)</span>
+<span class="fc" id="L119">                .body(Map.of(&quot;message&quot;, &quot;Submission not found&quot;));</span>
+        }
+<span class="fc" id="L121">        return ResponseEntity.ok(SubmissionStatusResponse.fromEntity(submission.get()));</span>
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Optional&lt;SubmissionEntity&gt; findOwnedSubmission(String submissionId, String userId) {
+<span class="fc" id="L127">        return submissionRepository.findById(submissionId)</span>
+<span class="fc" id="L128">            .filter(submission -&gt; submission.getUserId().equals(userId));</span>
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public ResponseEntity&lt;Object&gt; getSubmissions(String authorizationHeader, String problemId, String userId) {
+<span class="nc" id="L134">        Optional&lt;AuthenticatedUser&gt; principal = authService.authenticate(authorizationHeader);</span>
+<span class="nc bnc" id="L135" title="All 2 branches missed.">        if (principal.isEmpty()) {</span>
+<span class="nc" id="L136">            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)</span>
+<span class="nc" id="L137">                .body(Map.of(&quot;message&quot;, &quot;User not identified&quot;));</span>
+        }
+
+<span class="nc bnc" id="L140" title="All 4 branches missed.">        if (problemId == null || problemId.isBlank()) {</span>
+<span class="nc" id="L141">            return ResponseEntity.status(HttpStatus.BAD_REQUEST)</span>
+<span class="nc" id="L142">                .body(Map.of(&quot;message&quot;, &quot;Missing problemId&quot;));</span>
+        }
+
+        // The userId parameter is deliberately ignored: a caller may only read their own submissions.
+<span class="nc" id="L146">        List&lt;SubmissionResponse&gt; submissions = submissionRepository</span>
+<span class="nc" id="L147">            .findByProblemIdAndUserIdOrderByTimeDesc(problemId, principal.get().id())</span>
+<span class="nc" id="L148">            .stream()</span>
+<span class="nc" id="L149">            .map(SubmissionResponse::fromEntity)</span>
+<span class="nc" id="L150">            .toList();</span>
+
+<span class="nc" id="L152">        return ResponseEntity.ok(submissions);</span>
+    }
+
+    @Override
+    @Transactional
+    public boolean markRunning(String submissionId) {
+        // Locked: a publish failure or a completion may be making this row terminal concurrently,
+        // and RUNNING must never overwrite a terminal status.
+<span class="fc" id="L160">        SubmissionEntity submission = submissionRepository.findByIdForUpdate(submissionId)</span>
+<span class="pc" id="L161">            .orElseThrow(() -&gt; new IllegalArgumentException(&quot;Submission not found: &quot; + submissionId));</span>
+<span class="fc bfc" id="L162" title="All 2 branches covered.">        if (!submission.getStatus().canTransitionTo(SubmissionStatus.RUNNING)) {</span>
+<span class="fc" id="L163">            log.info(</span>
+<span class="fc" id="L164">                &quot;Skipping already terminal submission submissionId={} status={}&quot;,</span>
+<span class="fc" id="L165">                submission.getId(),</span>
+<span class="fc" id="L166">                submission.getStatus()</span>
+            );
+<span class="fc" id="L168">            return false;</span>
+        }
+<span class="fc" id="L170">        submission.setStatus(SubmissionStatus.RUNNING);</span>
+<span class="fc" id="L171">        submission.setVerdict(SubmissionStatus.RUNNING.displayVerdict());</span>
+<span class="fc" id="L172">        submissionRepository.save(submission);</span>
+        // Reaches only SSE subscribers connected to this same process (a single-process local
+        // run). On a separate judge, API instances pick RUNNING up in the SSE heartbeat's
+        // reconciliation read instead.
+<span class="fc" id="L176">        applicationEventPublisher.publishEvent(new SubmissionStatusChangedEvent(submission.getId()));</span>
+<span class="fc" id="L177">        log.info(&quot;Submission running submissionId={}&quot;, submission.getId());</span>
+<span class="fc" id="L178">        return true;</span>
+    }
+
+    /**
+     * Intentionally idempotent. The judge calls this before it publishes the completion event,
+     * and every API instance then calls it again for that event (each has its own consumer
+     * group), and Kafka redelivery can repeat it. The transition guard below is therefore the
+     * first thing to run, ahead of any side effect: no database write and no cache eviction
+     * happens on a duplicate. The status change is still announced on that path, because the
+     * instance seeing the duplicate may be the one holding the client's SSE connection. The
+     * announcement has no side effect of its own and is acted on only after this transaction
+     * commits (see SubmissionStatusStreamService).
+     */
+    @Override
+    @Transactional
+    public void handleSubmissionCompleted(SubmissionCompletedEvent event) {
+        // A completion must carry a verdict. Applying RUNNING (or nothing) from one would leave
+        // the row looking finished to nobody and stuck forever; retrying cannot fix the event.
+<span class="fc bfc" id="L196" title="All 4 branches covered.">        if (event.status() == null || !event.status().terminal()) {</span>
+<span class="fc" id="L197">            log.warn(</span>
+<span class="fc" id="L198">                &quot;Ignoring completion event without a terminal status submissionId={} status={}&quot;,</span>
+<span class="fc" id="L199">                event.submissionId(),</span>
+<span class="fc" id="L200">                event.status()</span>
+            );
+<span class="fc" id="L202">            return;</span>
+        }
+        // Locked, so the transition check below and the write after it are atomic with respect
+        // to markRunning and to the same event being handled on another instance.
+<span class="fc" id="L206">        SubmissionEntity submission = submissionRepository.findByIdForUpdate(event.submissionId())</span>
+<span class="pc" id="L207">            .orElseThrow(() -&gt; new IllegalArgumentException(&quot;Submission not found: &quot; + event.submissionId()));</span>
+<span class="fc bfc" id="L208" title="All 2 branches covered.">        if (!submission.getStatus().canTransitionTo(event.status())) {</span>
+<span class="fc" id="L209">            log.info(</span>
+<span class="fc" id="L210">                &quot;Ignoring duplicate completion event submissionId={} currentStatus={} eventStatus={}&quot;,</span>
+<span class="fc" id="L211">                submission.getId(),</span>
+<span class="fc" id="L212">                submission.getStatus(),</span>
+<span class="fc" id="L213">                event.status()</span>
+            );
+<span class="fc" id="L215">            applicationEventPublisher.publishEvent(new SubmissionStatusChangedEvent(submission.getId()));</span>
+<span class="fc" id="L216">            return;</span>
+        }
+        // Order matters. This probe must run before any setter below dirties the entity:
+        // Hibernate flushes pending changes ahead of a query against the same table, so once
+        // this submission's own ACCEPTED status is in flight the probe would match the very row
+        // we are about to write and always report &quot;already solved&quot;.
+<span class="fc" id="L222">        boolean alreadySolvedThisProblem = submissionRepository.existsByUserIdAndProblemIdAndStatus(</span>
+<span class="fc" id="L223">            submission.getUserId(),</span>
+<span class="fc" id="L224">            submission.getProblemId(),</span>
+<span class="fc" id="L225">            SubmissionStatus.ACCEPTED</span>
+        );
+
+<span class="fc" id="L228">        submission.setStatus(event.status());</span>
+<span class="fc" id="L229">        submission.setVerdict(event.verdict());</span>
+<span class="fc" id="L230">        submission.setCompileTimeMs(event.compileTimeMs());</span>
+<span class="fc" id="L231">        submission.setExecutionTimeMs(event.executionTimeMs());</span>
+<span class="fc" id="L232">        submission.setMemoryUsageKb(event.memoryUsageKb());</span>
+<span class="fc" id="L233">        submission.setLanguage(event.language());</span>
+        // Program output can contain NUL, which PostgreSQL refuses in TEXT and JSONB alike.
+<span class="fc" id="L235">        submission.setJudgeLogs(PostgresText.clean(event.judgeLogs()));</span>
+<span class="fc" id="L236">        submission.setResultDetails(PostgresText.cleanJson(event.responseBody()));</span>
+<span class="fc" id="L237">        submissionRepository.save(submission);</span>
+
+        // Only a first solve can move the standings. A non-accepted verdict changes nothing, and
+        // re-solving an already-solved problem changes neither the distinct-problem count nor the
+        // rank order, so the leaderboard TTL is left to expire on its own in both cases.
+<span class="fc bfc" id="L242" title="All 4 branches covered.">        if (event.status() == SubmissionStatus.ACCEPTED &amp;&amp; !alreadySolvedThisProblem) {</span>
+<span class="fc" id="L243">            cacheInvalidationService.evictLeaderboard();</span>
+        }
+<span class="fc" id="L245">        applicationEventPublisher.publishEvent(new SubmissionStatusChangedEvent(submission.getId()));</span>
+<span class="fc" id="L246">        log.info(</span>
+<span class="fc" id="L247">            &quot;Submission completed submissionId={} status={} compileTimeMs={} executionTimeMs={}&quot;,</span>
+<span class="fc" id="L248">            submission.getId(),</span>
+<span class="fc" id="L249">            event.status(),</span>
+<span class="fc" id="L250">            event.compileTimeMs(),</span>
+<span class="fc" id="L251">            event.executionTimeMs()</span>
+        );
+<span class="fc" id="L253">    }</span>
+
+    private SubmissionEntity createSubmission(String userId, SubmitCodeRequest request) {
+<span class="fc" id="L256">        SubmissionEntity submission = SubmissionEntity.builder()</span>
+<span class="fc" id="L257">            .userId(userId)</span>
+<span class="fc" id="L258">            .problemId(request.getProblemId())</span>
+<span class="fc" id="L259">            .status(SubmissionStatus.QUEUED)</span>
+<span class="fc" id="L260">            .verdict(SubmissionStatus.QUEUED.displayVerdict())</span>
+<span class="fc" id="L261">            .language(&quot;cpp&quot;)</span>
+<span class="fc" id="L262">            .compileTimeMs(0L)</span>
+<span class="fc" id="L263">            .executionTimeMs(0L)</span>
+<span class="fc" id="L264">            .memoryUsageKb(null)</span>
+<span class="fc" id="L265">            .judgeLogs(&quot;&quot;)</span>
+<span class="fc" id="L266">            .build();</span>
+
+        // Flushed at once: the outbox row written next references this one by foreign key.
+<span class="fc" id="L269">        SubmissionEntity saved = submissionRepository.saveAndFlush(submission);</span>
+<span class="fc" id="L270">        log.info(</span>
+<span class="fc" id="L271">            &quot;Submission queued submissionId={} userId={} problemId={}&quot;,</span>
+<span class="fc" id="L272">            saved.getId(),</span>
+<span class="fc" id="L273">            saved.getUserId(),</span>
+<span class="fc" id="L274">            saved.getProblemId()</span>
+        );
+<span class="fc" id="L276">        return saved;</span>
+    }
+
+    private SubmissionCreatedEvent toSubmissionCreatedEvent(
+        SubmissionEntity submission,
+        String userId,
+        SubmitCodeRequest request
+    ) {
+<span class="fc" id="L284">        return new SubmissionCreatedEvent(</span>
+<span class="fc" id="L285">            submission.getId(),</span>
+<span class="fc" id="L286">            userId,</span>
+<span class="fc" id="L287">            request.getProblemId(),</span>
+<span class="fc" id="L288">            request.getCode(),</span>
+<span class="fc" id="L289">            &quot;cpp&quot;,</span>
+<span class="fc" id="L290">            Instant.now()</span>
+        );
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

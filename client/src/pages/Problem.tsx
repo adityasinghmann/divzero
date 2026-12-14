@@ -2,7 +2,9 @@ import { useEffect, useState, useRef, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import Editor from '@monaco-editor/react';
 import Navbar from '../components/Navbar';
-import { api } from '../lib/api';
+import { api, submissionWatchDeps } from '../lib/api';
+import { watchSubmission, type ConnectionState, type SubmissionStatusView } from '../lib/submissions';
+import { verdictFromStatus, type VerdictState } from '../lib/verdict';
 import { useAuth } from '../context/auth';
 
 interface Problem {
@@ -32,35 +34,6 @@ interface Submission {
   time: string;
 }
 
-type VerdictState =
-  | { status: 'idle' }
-  | { status: 'running' }
-  | { status: 'queued'; current: string }
-  | { status: 'polled'; verdict: string }
-  | { status: 'accepted' }
-  // io is null when the failing test is hidden: the API withholds its data.
-  | { status: 'wrong_answer'; testId: string; io: { input: string; expected: string; got: string } | null }
-  | { status: 'compile_error'; details: string }
-  | { status: 'runtime_error'; testId: string; stderr?: string }
-  | { status: 'time_limit'; testId: string }
-  | { status: 'memory_limit'; testId: string }
-  | { status: 'error'; message: string };
-
-// The API answers 202 when judging outlives the short synchronous wait; from there the
-// verdict is retrieved by polling, which is also the durable path if the API instance that
-// held the request is replaced mid-judge.
-const POLL_INTERVAL_MS = 1500;
-const POLL_TIMEOUT_MS = 60000;
-const TERMINAL_VERDICTS = new Set([
-  'Accepted',
-  'Wrong Answer',
-  'Compilation Error',
-  'Runtime Error',
-  'Time Limit Exceeded',
-  'Memory Limit Exceeded',
-  'Internal Error',
-]);
-
 const submissionsPath = (problemId: string) =>
   `/view-submissions?problemId=${encodeURIComponent(problemId)}`;
 
@@ -79,8 +52,8 @@ int main() {
 
 /**
  * Keyed by problem id so that moving between problems remounts the page: every piece of state
- * (problem, tests, verdict, editor contents) starts fresh, and the previous page's polling loop
- * is stopped by its unmount instead of writing into the new problem's view.
+ * (problem, tests, verdict, editor contents) starts fresh, and the previous page's submission
+ * stream is aborted by its unmount instead of writing into the new problem's view.
  */
 export default function Problem() {
   const { id } = useParams<{ id: string }>();
@@ -99,9 +72,12 @@ function ProblemView() {
   const [verdict, setVerdict] = useState<VerdictState>({ status: 'idle' });
   const [dialogOpen, setDialogOpen] = useState(false);
   const [submissions, setSubmissions] = useState<Submission[]>([]);
+  // The submission whose verdict is being awaited; its stream lives exactly as long as this is set.
+  const [activeSubmissionId, setActiveSubmissionId] = useState<string | null>(null);
+  const [connection, setConnection] = useState<ConnectionState>('live');
 
   const codeRef = useRef<string>(DEFAULT_CODE);
-  // Cleared on unmount so an in-flight polling loop stops instead of running for up to a minute.
+  // Cleared on unmount so a submit response that arrives late does not update a dead page.
   const mountedRef = useRef(true);
   useEffect(() => {
     mountedRef.current = true;
@@ -116,44 +92,59 @@ function ProblemView() {
     if (res.ok && mountedRef.current) setSubmissions(res.data);
   }, [id, user, token]);
 
-  const pollForVerdict = useCallback(
-    async (submissionId: string) => {
-      if (!id) return;
-      const deadline = Date.now() + POLL_TIMEOUT_MS;
-      setVerdict({ status: 'queued', current: 'Queued' });
+  // Read through a ref so a new fetchSubmissions identity does not restart an open stream.
+  const fetchSubmissionsRef = useRef(fetchSubmissions);
+  useEffect(() => {
+    fetchSubmissionsRef.current = fetchSubmissions;
+  }, [fetchSubmissions]);
 
-      while (Date.now() < deadline) {
-        await new Promise((resolve) => setTimeout(resolve, POLL_INTERVAL_MS));
-        if (!mountedRef.current) return;
-        const res = await api.get<Submission[]>(submissionsPath(id), token);
-        if (!mountedRef.current) return;
-        if (!res.ok) continue;
+  // Follow the active submission over SSE until its verdict. The abort in the cleanup closes the
+  // stream on unmount, on a new submission, or on logout, and every callback checks it, so a
+  // stale stream can never write into the current view.
+  useEffect(() => {
+    if (!activeSubmissionId) return;
+    const controller = new AbortController();
+    const { signal } = controller;
 
-        const found = res.data.find((s) => s.id === submissionId);
-        if (!found) continue;
-
-        setSubmissions(res.data);
-        if (TERMINAL_VERDICTS.has(found.verdict)) {
-          setVerdict(
-            found.verdict === 'Accepted'
-              ? { status: 'accepted' }
-              : { status: 'polled', verdict: found.verdict },
-          );
-          return;
-        }
-        setVerdict({ status: 'queued', current: found.verdict });
-      }
-
-      setVerdict({
-        status: 'error',
-        message: 'Still judging. Check your submissions list in a moment.',
+    watchSubmission(
+      activeSubmissionId,
+      {
+        signal,
+        onStatus: (view: SubmissionStatusView) => {
+          if (signal.aborted || view.terminal) return;
+          setVerdict({ status: 'queued', current: view.verdict });
+        },
+        onConnectionChange: (state) => {
+          if (!signal.aborted) setConnection(state);
+        },
+      },
+      submissionWatchDeps(token),
+    )
+      .then((outcome) => {
+        if (signal.aborted || outcome.kind === 'aborted') return;
+        setVerdict(
+          outcome.kind === 'terminal'
+            ? verdictFromStatus(outcome.status)
+            : outcome.kind === 'still_judging'
+              ? { status: 'pending', message: outcome.message }
+              : { status: 'error', message: outcome.message },
+        );
+        setActiveSubmissionId(null);
+        fetchSubmissionsRef.current();
+      })
+      // Never leave the page stuck on "RUNNING..." with the submit button disabled.
+      .catch(() => {
+        if (signal.aborted) return;
+        setVerdict({ status: 'error', message: 'Lost track of the submission. Check your submissions list.' });
+        setActiveSubmissionId(null);
+        fetchSubmissionsRef.current();
       });
-    },
-    [id, token],
-  );
+
+    return () => controller.abort();
+  }, [activeSubmissionId, token]);
 
   const closeDialog = useCallback(() => {
-    if (verdict.status === 'running') return;
+    if (verdict.status === 'submitting') return;
     setDialogOpen(false);
   }, [verdict.status]);
 
@@ -191,20 +182,25 @@ function ProblemView() {
     };
   }, [id, token, navigate]);
 
-  const handleSubmit = async () => {
-    if (!id || !user) return;
-    setVerdict({ status: 'running' });
+  // Set synchronously, so a double click cannot send two POSTs before the button re-renders disabled.
+  const submittingRef = useRef(false);
 
-    const res = await api.post<{
-      message: string;
-      status?: string;
-      errorDetails?: string;
-      userOutput?: string;
-      correctOutput?: string;
-      input?: string;
-      stderr?: string;
-      submissionId?: string;
-    }>('/submit-code', { code: codeRef.current, problemId: id }, token);
+  const handleSubmit = async () => {
+    if (!id || !user || submittingRef.current) return;
+    submittingRef.current = true;
+    setActiveSubmissionId(null);
+    setVerdict({ status: 'submitting' });
+
+    let res;
+    try {
+      res = await api.post<SubmissionStatusView>(
+        '/submit-code',
+        { code: codeRef.current, problemId: id },
+        token,
+      );
+    } finally {
+      submittingRef.current = false;
+    }
     if (!mountedRef.current) return;
 
     if (!res.ok) {
@@ -212,43 +208,14 @@ function ProblemView() {
       return;
     }
 
-    // 202 = queued, still judging. Fall back to polling for the terminal verdict.
-    if (res.status === 202 && res.data?.submissionId) {
-      await pollForVerdict(res.data.submissionId);
-      // pollForVerdict also returns early on unmount; nothing further should be fetched then.
-      fetchSubmissions();
+    // 202 = accepted and queued. The verdict arrives over the submission's event stream.
+    if (res.status !== 202 || !res.data?.submissionId) {
+      setVerdict({ status: 'error', message: 'Unexpected response from the server' });
       return;
     }
-
-    const { errorDetails, userOutput, correctOutput, input, stderr } = res.data ?? {};
-    const message = res.data?.message ?? '';
-    const testId = message.match(/test (\S+)/)?.[1] ?? '?';
-
-    if (message === 'Accepted') {
-      setVerdict({ status: 'accepted' });
-    } else if (message.startsWith('Failed on test')) {
-      setVerdict({
-        status: 'wrong_answer',
-        testId,
-        // The API only includes these fields when the failing test is a sample.
-        io:
-          input === undefined
-            ? null
-            : { input, expected: correctOutput ?? '', got: userOutput ?? '' },
-      });
-    } else if (message === 'Compilation Error') {
-      setVerdict({ status: 'compile_error', details: errorDetails ?? '' });
-    } else if (message.startsWith('Runtime Error')) {
-      setVerdict({ status: 'runtime_error', testId, stderr });
-    } else if (message.startsWith('Time Limit Exceeded')) {
-      setVerdict({ status: 'time_limit', testId });
-    } else if (message.startsWith('Memory Limit Exceeded')) {
-      setVerdict({ status: 'memory_limit', testId });
-    } else {
-      setVerdict({ status: 'error', message: message || 'Unexpected response from the judge' });
-    }
-
-    // Refresh submissions list after judging completes
+    setVerdict({ status: 'queued', current: res.data.verdict || 'Queued' });
+    setConnection('live');
+    setActiveSubmissionId(res.data.submissionId);
     fetchSubmissions();
   };
 
@@ -405,10 +372,10 @@ function ProblemView() {
               <span className="font-mono text-xs text-white/30">C++ (g++)</span>
               <button
                 onClick={handleSubmitClick}
-                disabled={verdict.status === 'running' || verdict.status === 'queued'}
+                disabled={verdict.status === 'submitting' || verdict.status === 'queued'}
                 className="font-mono text-xs bg-white text-black px-4 py-1.5 hover:bg-white/80 transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
               >
-                {verdict.status === 'running' || verdict.status === 'queued'
+                {verdict.status === 'submitting' || verdict.status === 'queued'
                   ? 'RUNNING...'
                   : 'SUBMIT'}
               </button>
@@ -442,7 +409,7 @@ function ProblemView() {
 
       {/* Verdict dialog */}
       {dialogOpen && (
-        <VerdictDialog verdict={verdict} onClose={closeDialog} />
+        <VerdictDialog verdict={verdict} connection={connection} onClose={closeDialog} />
       )}
     </div>
   );
@@ -452,12 +419,14 @@ function ProblemView() {
 
 function VerdictDialog({
   verdict,
+  connection,
   onClose,
 }: {
   verdict: VerdictState;
+  connection: ConnectionState;
   onClose: () => void;
 }) {
-  const isRunning = verdict.status === 'running';
+  const isRunning = verdict.status === 'submitting';
 
   return (
     // Backdrop
@@ -485,8 +454,8 @@ function VerdictDialog({
 
         {/* Body */}
         <div className="px-5 py-5">
-          {verdict.status === 'running' && (
-            <p className="font-mono text-sm text-white/50 animate-pulse">JUDGING...</p>
+          {verdict.status === 'submitting' && (
+            <p className="font-mono text-sm text-white/50 animate-pulse">SUBMITTING...</p>
           )}
 
           {verdict.status === 'queued' && (
@@ -495,7 +464,11 @@ function VerdictDialog({
                 {verdict.current.toUpperCase()}...
               </p>
               <p className="font-mono text-xs text-white/30">
-                Judging is taking longer than the request wait — polling for the result.
+                {connection === 'live'
+                  ? 'The verdict will appear here as soon as the judge finishes.'
+                  : connection === 'reconnecting'
+                    ? 'Connection lost — reconnecting.'
+                    : 'Live updates unavailable — checking for the result periodically.'}
               </p>
             </div>
           )}
@@ -504,7 +477,7 @@ function VerdictDialog({
             <p className="font-mono text-sm font-bold text-green-400">✓ ACCEPTED — All tests passed.</p>
           )}
 
-          {verdict.status === 'polled' && (
+          {verdict.status === 'verdict_only' && (
             <p className={`font-mono text-sm font-bold ${verdictColor(verdict.verdict)}`}>
               ✗ {verdict.verdict.toUpperCase()}
             </p>
@@ -561,6 +534,10 @@ function VerdictDialog({
                 </pre>
               )}
             </div>
+          )}
+
+          {verdict.status === 'pending' && (
+            <p className="font-mono text-sm text-white/50">{verdict.message}</p>
           )}
 
           {verdict.status === 'error' && (

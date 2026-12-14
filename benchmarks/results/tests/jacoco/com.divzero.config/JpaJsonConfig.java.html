@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>JpaJsonConfig.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">divzero-api</a> &gt; <a href="index.source.html" class="el_package">com.divzero.config</a> &gt; <span class="el_source">JpaJsonConfig.java</span></div><h1>JpaJsonConfig.java</h1><pre class="source lang-java linenums">package com.divzero.config;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import org.hibernate.cfg.AvailableSettings;
+import org.hibernate.type.format.jackson.JacksonJsonFormatMapper;
+import org.springframework.boot.autoconfigure.orm.jpa.HibernatePropertiesCustomizer;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
+/**
+ * JSONB columns (&quot;resultDetails&quot;, the outbox &quot;payload&quot;) are read and written with the
+ * application's ObjectMapper, the same one that serializes HTTP and SSE responses.
+ *
+ * &lt;p&gt;Left alone, Hibernate builds its own ObjectMapper and registers every Jackson module found
+ * on the classpath. What a JSONB column turns into then depends on unrelated dependencies: with
+ * jackson-module-scala present (it arrives with Kafka's broker artifacts), nested JSON objects
+ * came back as Scala collections instead of Java maps and lists.
+ */
+@Configuration
+<span class="fc" id="L20">public class JpaJsonConfig {</span>
+
+    @Bean
+    public HibernatePropertiesCustomizer jsonFormatMapperCustomizer(ObjectMapper objectMapper) {
+<span class="fc" id="L24">        return properties -&gt; properties.put(</span>
+<span class="fc" id="L25">            AvailableSettings.JSON_FORMAT_MAPPER,</span>
+<span class="fc" id="L26">            new JacksonJsonFormatMapper(objectMapper)</span>
+<span class="fc" id="L27">        );</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

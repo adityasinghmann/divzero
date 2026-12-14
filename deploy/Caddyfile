@@ -1,0 +1,27 @@
+{$DOMAIN} {
+	# API, including the server-sent events stream. flush_interval -1 sends every event
+	# immediately instead of buffering; no compression here for the same reason.
+	handle /api/* {
+		reverse_proxy api:3000 {
+			flush_interval -1
+		}
+	}
+
+	# Spring Actuator is on the classpath; never expose it.
+	handle /actuator* {
+		respond 404
+	}
+
+	# Everything else is the React app (nginx inside the client container handles SPA routes).
+	handle {
+		encode zstd gzip
+		reverse_proxy client:80
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+}

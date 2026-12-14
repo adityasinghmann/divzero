@@ -35,7 +35,7 @@ the public API runs with `JUDGE_WORKER_ENABLED=false` and has no socket.
 
 ## Endpoints
 
-**14 routes.** Auth is a JWT in the `Authorization` header; a `Bearer ` prefix is accepted but
+**16 routes.** Auth is a JWT in the `Authorization` header; a `Bearer ` prefix is accepted but
 not required. "Public" means the route is in the `permitAll` list in `SecurityConfig`; "User"
 means any authenticated caller; "Admin" is enforced by `@PreAuthorize("hasRole('ADMIN')")`.
 
@@ -49,7 +49,9 @@ means any authenticated caller; "Admin" is enforced by `@PreAuthorize("hasRole('
 | GET | `/api/view-problems` | User | List all problems |
 | GET | `/api/view-problem?problemId=` | User | One problem plus its test cases (samples only unless admin) |
 | GET | `/api/view-tests?problemId=` | User | Test cases for a problem (samples only unless admin) |
-| POST | `/api/submit-code` | User | Compile and judge C++. 200 with a verdict, 202 if still judging, 429 if rate-limited, 500 on an internal failure |
+| POST | `/api/submit-code` | User | Queue C++ for judging. 202 with the queued status as soon as the submission and its outbox event are committed (Kafka is not on the request path), 400 for invalid code (including NUL characters), 429 if rate-limited |
+| GET | `/api/view-submission?submissionId=` | User | Persisted status of one of the caller's submissions; 404 for anyone else's |
+| GET | `/api/submission-events?submissionId=` | User | SSE stream of the caller's submission status (`submission-status` events); 404 for anyone else's, 429 past the per-user stream cap |
 | GET | `/api/view-submissions?problemId=` | User | The caller's own submissions |
 | POST | `/api/create-problem` | Admin | Create a problem |
 | POST | `/api/create-test` | Admin | Add a test case |
@@ -58,7 +60,9 @@ means any authenticated caller; "Admin" is enforced by `@PreAuthorize("hasRole('
 
 `POST /api/submit-code` accepts only `code` and `problemId`; the owner is the authenticated
 principal. `GET /api/view-submissions` ignores any `userId` parameter and always scopes results
-to the caller.
+to the caller. The submission status and event endpoints are owner-only; the lifecycle, payload
+schema and reconnect behaviour are documented in the
+[root README](../README.md#submission-lifecycle-and-live-updates).
 
 ### Status codes
 
@@ -74,13 +78,15 @@ to the caller.
 | Test case for an unknown problem | 404 |
 | Signin with an unknown username or a wrong password | 401, identical body for both (no username enumeration) |
 | Submission rate limit exceeded | 429 with a `Retry-After` header |
-| Judge pipeline failure | 500, with the submission persisted as `INTERNAL_ERROR` |
+| Kafka unavailable on submit | Still 202: the event waits in the outbox and is retried; after `OUTBOX_MAX_ATTEMPTS` failures the submission becomes `INTERNAL_ERROR` |
+| Status or events for another user's / an unknown submission | 404, identical for both |
+| More than `SSE_MAX_STREAMS_PER_USER` open event streams | 429 |
 
 No response body ever contains a raw exception string.
 
 ## Environment variables
 
-All 43 variables read by `src/main/resources/application.yml`, with their defaults.
+All 45 variables read by `src/main/resources/application.yml`, with their defaults.
 
 ### Server, datastores
 
@@ -132,14 +138,32 @@ All 43 variables read by `src/main/resources/application.yml`, with their defaul
 | `KAFKA_DLT_GROUP_ID` | `divzero-dead-letter-handler` |
 | `KAFKA_RETRY_MAX_ATTEMPTS` | `3` |
 | `KAFKA_RETRY_BACKOFF_MS` | `2000` |
-| `KAFKA_PUBLISH_TIMEOUT_MS` | `10000` |
-| `SUBMISSION_RESULT_WAIT_TIMEOUT_MS` | `5000` - past this the caller gets 202 and polls |
+| `KAFKA_PUBLISH_TIMEOUT_MS` | `10000` - how long the outbox relay (and the judge) wait for the broker to acknowledge one record; a timeout counts as a failed attempt |
 | `KAFKA_TOPIC_PARTITIONS` | `3` |
 | `KAFKA_TOPIC_REPLICAS` | `1` |
 | `KAFKA_TOPIC_SUBMISSION_CREATED` | `divzero.submission.created` |
 | `KAFKA_TOPIC_SUBMISSION_COMPLETED` | `divzero.submission.completed` |
 | `KAFKA_TOPIC_SUBMISSION_CREATED_DLT` | `divzero.submission.created.DLT` |
 | `KAFKA_TOPIC_SUBMISSION_COMPLETED_DLT` | `divzero.submission.completed.DLT` |
+
+### Server-sent events
+
+| Variable | Default |
+| --- | --- |
+| `SSE_EMITTER_TIMEOUT_MS` | `300000` - lifetime of one stream; the client reconciles and reconnects after it |
+| `SSE_HEARTBEAT_INTERVAL_MS` | `15000` - heartbeat comment and database reconciliation for open streams; keep it below any proxy idle timeout |
+| `SSE_MAX_STREAMS_PER_USER` | `10` - concurrent streams per user per instance |
+
+### Submission outbox
+
+| Variable | Default and meaning |
+| --- | --- |
+| `OUTBOX_RELAY_ENABLED` | `true` - whether this process publishes the outbox; any number may, at least one must |
+| `OUTBOX_POLL_INTERVAL_MS` | `1000` - pause between passes (a commit wakes the relay sooner) |
+| `OUTBOX_BATCH_SIZE` | `50` - rows claimed per pass |
+| `OUTBOX_MAX_ATTEMPTS` | `10` - failed attempts before the submission is made `INTERNAL_ERROR` |
+| `OUTBOX_INITIAL_BACKOFF_MS` / `OUTBOX_MAX_BACKOFF_MS` | `1000` / `60000` - retry backoff, doubling per failure |
+| `OUTBOX_RETENTION_MS` | `86400000` - how long published and abandoned rows (which hold source code) are kept |
 
 ### Rate limiting and caching
 
@@ -162,6 +186,8 @@ versioned file rather than editing one.
 | `V2__submission_lifecycle_metadata.sql` | Submission status, timings, language, judge logs |
 | `V3__submission_indexes.sql` | Indexes for submission history and the leaderboard aggregate |
 | `V4__problem_limits.sql` | Per-problem `timeLimitMs`, `memoryLimitMb`, `difficulty` |
+| `V5__test_sample_flag.sql` | `Test.isSample`; only sample tests are shown to non-admins |
+| `V6__submission_result_details.sql` | `Submission.resultDetails` (JSONB): the sanitised client result, so a client that connects after the verdict still gets its details |
 
 Column names are quoted camelCase (`"userId"`, `"problemId"`, `"executionTimeMs"`) and must be
 matched exactly in `@Column(name = "\`...\`")`, or `ddl-auto: validate` fails at startup.
@@ -177,8 +203,17 @@ mvn test
 | `VerdictServiceTest` | Plain JUnit | Compilation error, wrong answer on the second of three tests, TLE, runtime error, all-passing, and output normalisation |
 | `JwtServiceTest` | Plain JUnit | Token round-trip, foreign secret, expiry, tampering, every `extractToken` header shape |
 | `SubmissionRepositoryTest` | `@DataJpaTest` + Postgres Testcontainer | The distinct-problem scoring rule and the best-run-per-problem tiebreaker |
-| `SubmissionPipelineIntegrationTest` | `@SpringBootTest` + Postgres and Kafka Testcontainers | A full Kafka round trip with `JudgeService` mocked, plus the duplicate-completion idempotency guarantee |
-| `SecurityRulesTest` | `@SpringBootTest` + MockMvc | 401 unauthenticated, 403 for a USER token on admin routes, public routes |
+| `SubmissionPipelineIntegrationTest` | `@SpringBootTest` + Postgres and Kafka Testcontainers | Submit through the outbox relay to a verdict with `JudgeService` mocked; a send reported failed that was delivered (retried, duplicate skipped, judged once); an abandoned row whose event arrives late (never judged); duplicate and contradictory completions; a lost completion notification (verdict still persisted, delivered by SSE reconciliation) |
+| `SubmissionStatusRaceIntegrationTest` | `@SpringBootTest` + Postgres Testcontainer | Each interleaving of a failure verdict against the judge's `markRunning` and of concurrent completions, under real row locks; SSE notification only after commit (never for a rollback); NUL in program output |
+| `SecurityRulesTest` | `@SpringBootTest` + MockMvc | 401 unauthenticated, 403 for a USER token on admin routes, public routes, owner-only submission status and events, the SSE async dispatch |
+| `SubmissionServiceImplTest` | Plain JUnit + Mockito | 202 without waiting or Kafka, row and outbox event in one transaction, 401/404/409/429 paths, state transitions, first verdict wins, non-terminal completions ignored, NUL sanitising, owner-only status without judge logs |
+| `SubmissionStatusStreamServiceTest` | Plain JUnit + Mockito | Owner-only subscribe, snapshot, the connect race, forward-only ordering under concurrency, multi-tab fan-out, cleanup on completion/timeout/error/disconnect, heartbeat reconciliation, per-user cap |
+| `CompletionGroupIdEnvironmentPostProcessorTest` | Plain JUnit | Distinct completion consumer groups per instance, which SSE fan-out across instances relies on |
+| `SubmissionOutboxIntegrationTest` | `@SpringBootTest` + Postgres Testcontainer, publisher mocked | Atomic row + outbox write, recovery after a crash before publishing, retry with backoff, abandonment, four concurrent relays sending each row exactly once (`SKIP LOCKED`), a crashed relay releasing its claim, retention purge |
+| `SubmissionOutboxRelayTest`, `SubmissionOutboxTest` | Plain JUnit + Mockito | Relay ordering, stop-on-first-failure, backoff cap, abandonment, bounded error text; payload round trip |
+| `MultiInstanceSseIntegrationTest` | Three full API instances (real HTTP) + Postgres and Kafka Testcontainers | The instance holding a client's SSE stream delivers a verdict produced elsewhere, both consumer groups receive the event, idempotent application across instances, an instance that missed the event reconciles, reconnecting to another instance after the verdict |
+| `FlywayMigrationIntegrationTest` | Flyway + JDBC on Postgres | V6 and V7 applied on top of existing rows; old submissions keep `resultDetails` NULL; re-running is a no-op |
+| `SubmissionStatusTest` | Plain JUnit | The full transition table |
 
 Postgres uses `@ServiceConnection`. Kafka does not: Spring Boot 3.3 only ships connection-details
 factories for the older Confluent-based `KafkaContainer`, and support for

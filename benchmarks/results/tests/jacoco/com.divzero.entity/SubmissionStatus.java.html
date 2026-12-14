@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>SubmissionStatus.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">divzero-api</a> &gt; <a href="index.source.html" class="el_package">com.divzero.entity</a> &gt; <span class="el_source">SubmissionStatus.java</span></div><h1>SubmissionStatus.java</h1><pre class="source lang-java linenums">package com.divzero.entity;
+
+<span class="fc" id="L3">public enum SubmissionStatus {</span>
+<span class="fc" id="L4">    QUEUED(&quot;Queued&quot;),</span>
+<span class="fc" id="L5">    RUNNING(&quot;Running&quot;),</span>
+<span class="fc" id="L6">    ACCEPTED(&quot;Accepted&quot;),</span>
+<span class="fc" id="L7">    WRONG_ANSWER(&quot;Wrong Answer&quot;),</span>
+<span class="fc" id="L8">    COMPILATION_ERROR(&quot;Compilation Error&quot;),</span>
+<span class="fc" id="L9">    RUNTIME_ERROR(&quot;Runtime Error&quot;),</span>
+<span class="fc" id="L10">    TIME_LIMIT_EXCEEDED(&quot;Time Limit Exceeded&quot;),</span>
+<span class="fc" id="L11">    MEMORY_LIMIT_EXCEEDED(&quot;Memory Limit Exceeded&quot;),</span>
+<span class="fc" id="L12">    INTERNAL_ERROR(&quot;Internal Error&quot;);</span>
+
+    private final String displayVerdict;
+
+<span class="fc" id="L16">    SubmissionStatus(String displayVerdict) {</span>
+<span class="fc" id="L17">        this.displayVerdict = displayVerdict;</span>
+<span class="fc" id="L18">    }</span>
+
+    public String displayVerdict() {
+<span class="fc" id="L21">        return displayVerdict;</span>
+    }
+
+    public boolean terminal() {
+<span class="fc bfc" id="L25" title="All 2 branches covered.">        return switch (this) {</span>
+            case ACCEPTED,
+                 WRONG_ANSWER,
+                 COMPILATION_ERROR,
+                 RUNTIME_ERROR,
+                 TIME_LIMIT_EXCEEDED,
+                 MEMORY_LIMIT_EXCEEDED,
+<span class="fc" id="L32">                 INTERNAL_ERROR -&gt; true;</span>
+<span class="fc" id="L33">            case QUEUED, RUNNING -&gt; false;</span>
+        };
+    }
+
+    /**
+     * The only legal moves are QUEUED to RUNNING, QUEUED or RUNNING to any terminal status, and
+     * RUNNING to RUNNING (a judge re-running a submission whose event was redelivered after a
+     * crash or a rebalance). A terminal status is final: the first verdict to commit wins, and
+     * neither a late verdict nor a late RUNNING may replace it. Nothing ever moves back to QUEUED.
+     */
+    public boolean canTransitionTo(SubmissionStatus next) {
+<span class="fc bfc" id="L44" title="All 4 branches covered.">        if (next == null || terminal()) {</span>
+<span class="fc" id="L45">            return false;</span>
+        }
+<span class="fc bfc" id="L47" title="All 4 branches covered.">        return next == RUNNING || next.terminal();</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

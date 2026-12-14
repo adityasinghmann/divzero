@@ -3,6 +3,7 @@ package com.divzero.config;
 import com.divzero.security.JsonAccessDeniedHandler;
 import com.divzero.security.JsonAuthenticationEntryPoint;
 import com.divzero.security.JwtAuthenticationFilter;
+import jakarta.servlet.DispatcherType;
 import java.util.Arrays;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -41,6 +42,11 @@ public class SecurityConfig {
             .cors(Customizer.withDefaults())
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
+                // An ASYNC dispatch only finishes a request that was already authorized on its
+                // REQUEST dispatch (e.g. an SSE stream completing). JwtAuthenticationFilter, a
+                // OncePerRequestFilter, does not run again for it, so without this rule every
+                // completed stream would be denied after its response was already committed.
+                .dispatcherTypeMatchers(DispatcherType.ASYNC).permitAll()
                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/signup", "/api/signin").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/health", "/api/leaderboard").permitAll()

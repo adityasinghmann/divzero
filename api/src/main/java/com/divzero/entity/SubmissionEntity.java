@@ -9,12 +9,15 @@ import jakarta.persistence.Id;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 import java.time.LocalDateTime;
+import java.util.Map;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 @Getter
 @Setter
@@ -60,6 +63,14 @@ public class SubmissionEntity {
 
     @Column(name = "`judgeLogs`", columnDefinition = "TEXT")
     private String judgeLogs;
+
+    /**
+     * The sanitised, client-facing result body of a terminal submission. Unlike judgeLogs it never
+     * contains hidden-test data, so it is the only judge output that may be returned to a client.
+     */
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(name = "`resultDetails`", columnDefinition = "JSONB")
+    private Map<String, Object> resultDetails;
 
     @PrePersist
     void prePersist() {

@@ -17,6 +17,8 @@ A minimal competitive programming platform. Submit C++ code, get a verdict. No b
 DivZero/
 +-- api/        # Spring Boot HTTP server
 +-- client/     # React frontend
++-- deploy/     # Production Caddyfile and server scripts (see DEPLOYMENT.md)
++-- benchmarks/ # Load, latency and reliability benchmarks (see benchmarks/RESULTS.md)
 ```
 
 ---
@@ -81,9 +83,17 @@ browser's requests will fail CORS.
 
 ---
 
+## Deploying
+
+A free, single-VM production setup (Oracle Cloud Always Free + Caddy + automatic HTTPS) is
+described step by step in [DEPLOYMENT.md](DEPLOYMENT.md). It uses `docker-compose.prod.yml` and
+the scripts in `deploy/`.
+
+---
+
 ## API Endpoints
 
-**14 routes**, all under `/api`. Auth is a JWT in the `Authorization` header; a `Bearer `
+**16 routes**, all under `/api`. Auth is a JWT in the `Authorization` header; a `Bearer `
 prefix is accepted but not required.
 
 | Method | Route | Auth | Description |
@@ -96,7 +106,9 @@ prefix is accepted but not required.
 | GET | `/api/view-problems` | User | List all problems |
 | GET | `/api/view-problem?problemId=` | User | One problem plus its test cases (samples only unless admin) |
 | GET | `/api/view-tests?problemId=` | User | Test cases for a problem (samples only unless admin) |
-| POST | `/api/submit-code` | User | Compile and judge C++ |
+| POST | `/api/submit-code` | User | Queue C++ for judging; `202 Accepted` with the `submissionId` |
+| GET | `/api/view-submission?submissionId=` | User | Persisted status of one of the caller's submissions |
+| GET | `/api/submission-events?submissionId=` | User | Server-sent events for one of the caller's submissions |
 | GET | `/api/view-submissions?problemId=` | User | The caller's own submissions |
 | POST | `/api/create-problem` | Admin | Create a problem |
 | POST | `/api/create-test` | Admin | Add a test case |
@@ -113,6 +125,9 @@ Two identity rules worth stating explicitly:
   authenticated principal.
 - `GET /api/view-submissions` ignores any `userId` query parameter and always returns the
   caller's own submissions.
+- `GET /api/view-submission` and `GET /api/submission-events` answer only the submission's
+  owner. Another user's submission id gets the same `404` as a non-existent one, so ids cannot be
+  probed.
 
 ---
 
@@ -136,22 +151,25 @@ Consumer groups:
 | `SubmissionDeadLetterListener` | `divzero-dead-letter-handler` (shared) | A DLT message is handled once |
 
 The completion group ID is made unique per process at startup by
-`CompletionGroupIdEnvironmentPostProcessor`. This is deliberate. A synchronous submit parks the
-HTTP thread on an in-process `CompletableFuture`; with a shared group, a completion event
-delivered to instance B would never release a future held by instance A, and the caller would
-block until timeout. Broadcasting the topic to every instance fixes that.
+`CompletionGroupIdEnvironmentPostProcessor`. This is deliberate. A client's SSE stream is held
+by whichever API instance it connected to; with a shared group, a completion event delivered to
+instance B would never reach a stream held by instance A. Broadcasting the topic to every
+instance fixes that without any extra infrastructure.
 
-**The idempotency guard.** Because every instance now consumes every completion event,
+**The idempotency guard.** Because every instance consumes every completion event,
 `SubmissionServiceImpl.handleSubmissionCompleted` runs N times for N instances, and Kafka
 redelivery can repeat it again. The method is intentionally idempotent: a terminal-status check
 is the very first thing it does, ahead of any database write or cache eviction, and returns
-early on a duplicate - while still completing the waiting future, since the instance seeing the
-duplicate may be the one holding it.
+early on a duplicate. It still announces the status change on that path, because the instance
+seeing the duplicate may be the one holding the client's stream; the announcement only triggers
+a read of the committed row and has no side effects of its own.
 
-One consequence to be aware of: a fresh consumer group combined with
-`auto-offset-reset: earliest` means each instance replays the whole completion topic when it
-starts. Every replayed event hits the terminal-status guard and is discarded, so nothing is
-corrupted, but startup work grows with total submission history.
+The completion listener uses `auto.offset.reset=latest`, so a starting instance does not replay
+the topic's history. That is safe because the completion topic is a notification, not the
+record: the judge persists every verdict itself, in its own transaction, before it publishes the
+event, so the listener's database write is only an idempotent re-confirmation. An instance that
+was down when an event was sent holds no stream that could miss it, and streams opened later read
+the verdict from PostgreSQL.
 
 ### Redis cache layer
 
@@ -181,14 +199,11 @@ matters more than perfect throttling.
 
 ## How Judging Works
 
-A submission is persisted as `QUEUED` and published as a Kafka `SubmissionCreated` event. The
-worker marks it `RUNNING`, compiles and runs it, then publishes `SubmissionCompleted`, which the
-completion listener persists.
-
-The HTTP request waits up to `SUBMISSION_RESULT_WAIT_TIMEOUT_MS` (default **5000 ms**) for that
-completion. If the verdict arrives in time the response is `200` with the verdict; otherwise the
-response is **`202 Accepted`** carrying a `submissionId`, and the client polls
-`GET /api/view-submissions` every 1500 ms for up to 60 s until a terminal verdict appears.
+A submission is persisted as `QUEUED` together with its `SubmissionCreated` event (a transactional
+outbox), and the outbox relay publishes the event to Kafka. The worker marks it `RUNNING`,
+compiles and runs it, persists the verdict, then publishes `SubmissionCompleted` to tell every API
+instance. The client follows it over server-sent events; see
+[Submission lifecycle and live updates](#submission-lifecycle-and-live-updates).
 
 The worker writes the source to a per-submission workspace, compiles with `g++` in Docker, then
 runs the binary once per test case. Each container is started with:
@@ -231,6 +246,137 @@ Docker must be installed and reachable by the API process for submissions to wor
 
 ---
 
+## Submission Lifecycle and Live Updates
+
+```text
+browser                API instance(s)                Kafka                 judge worker
+  | POST /submit-code      |                              |                       |
+  |----------------------->| auth, rate limit, validate   |                       |
+  |                        | one transaction: INSERT      |                       |
+  |                        | Submission (QUEUED) + outbox |                       |
+  |<-- 202 {submissionId} -|                              |                       |
+  |                        | outbox relay (after commit) ->| SubmissionCreated --->| RUNNING, compile, run,
+  | GET /submission-events |                              |                       | persist the verdict
+  |----------------------->| register stream, then read   |                       |
+  |<-- snapshot (QUEUED) --| the row and send it          |<-- SubmissionCompleted|
+  |                        | every instance: re-confirm   |                       |
+  |                        | (idempotent), re-read the row|                       |
+  |<-- verdict, close -----| and push to its streams      |                       |
+```
+
+1. `POST /api/submit-code` checks auth, the rate limit and the problem, then writes the row as
+   `QUEUED` **and** its `SubmissionCreated` event to the `SubmissionOutbox` table in one transaction.
+   It returns **`202 Accepted`** without touching Kafka or waiting for the judge. The body is a
+   submission status (below) and `Location` points at the status endpoint. If the transaction
+   fails, nothing was stored and the caller gets an error.
+2. **The outbox relay** (`SubmissionOutboxRelay`, on every API instance) is woken by the commit and
+   also polls every `OUTBOX_POLL_INTERVAL_MS`. It claims due rows with
+   `FOR UPDATE SKIP LOCKED` (so instances never send the same row concurrently), publishes the
+   unchanged event, and marks the row published only after the broker acknowledged it. A failure
+   is retried with exponential backoff (`OUTBOX_INITIAL_BACKOFF_MS` doubling to
+   `OUTBOX_MAX_BACKOFF_MS`); a pass stops at its first failure, so an outage costs one send per
+   pass rather than one per pending row. After `OUTBOX_MAX_ATTEMPTS` failures the row is abandoned
+   and, in the same transaction, the submission becomes `INTERNAL_ERROR`. Rows live in
+   PostgreSQL, so a crash or restart loses nothing; finished rows are purged after
+   `OUTBOX_RETENTION_MS`.
+3. **Delivery is at least once, not exactly once.** A send that timed out may still have reached
+   Kafka, and a crash between the acknowledgement and the commit re-sends a row. Duplicates are
+   harmless: status changes follow one state machine (`SubmissionStatus.canTransitionTo`:
+   `QUEUED → RUNNING`, `RUNNING → RUNNING` for a re-run after a crash, either to any verdict, and
+   a verdict is final), and every transition reads the row with `SELECT … FOR UPDATE`. So a
+   duplicate of a judged submission is skipped by the judge, the first verdict to commit wins, and
+   a late verdict cannot replace an `INTERNAL_ERROR` from an abandoned row (or vice versa).
+   `SubmissionStatusRaceIntegrationTest`, `SubmissionOutboxIntegrationTest` and
+   `SubmissionPipelineIntegrationTest` force these orders against real PostgreSQL and Kafka.
+3. The client opens `GET /api/submission-events?submissionId=…`. The first event is always the
+   current **persisted** status; after that, every status change is pushed, and the stream closes
+   itself after the terminal verdict.
+4. When the completion transaction commits, each instance re-reads the row and pushes it to the
+   streams it holds (`@TransactionalEventListener(AFTER_COMMIT)`). Clients are never told about a
+   state that could still roll back, and payloads always come from PostgreSQL, never from the
+   Kafka event.
+
+### The SSE endpoint
+
+| | |
+| --- | --- |
+| **Route** | `GET /api/submission-events?submissionId=<id>` |
+| **Auth** | The usual `Authorization` header. Only the submission's owner may subscribe; anyone else gets `404` |
+| **Accept** | Send `text/event-stream, application/json`: errors before the stream starts (`401`, `404`, `429`) are JSON |
+| **Event name** | `submission-status` (`id:` is `<submissionId>:<STATUS>`) |
+| **Heartbeat** | An SSE comment (`:heartbeat`) every `SSE_HEARTBEAT_INTERVAL_MS` (15 s) |
+| **Lifetime** | Closes after the terminal verdict, or after `SSE_EMITTER_TIMEOUT_MS` (5 min) |
+| **Limit** | `SSE_MAX_STREAMS_PER_USER` (10) concurrent streams per user per instance; past it, `429` |
+
+Payload, shared by the SSE events, the 202 submit response and `GET /api/view-submission`:
+
+```json
+{
+  "submissionId": "cm1...",
+  "problemId": "cm0...",
+  "status": "WRONG_ANSWER",
+  "verdict": "Wrong Answer",
+  "terminal": true,
+  "compileTimeMs": 812,
+  "executionTimeMs": 14,
+  "memoryUsageKb": 3120,
+  "submittedAt": "2026-10-13T08:15:30Z",
+  "result": { "message": "Failed on test cm2... (Wrong Answer)", "input": "1 2", "correctOutput": "3", "userOutput": "4" }
+}
+```
+
+`status` is one of `QUEUED`, `RUNNING`, `ACCEPTED`, `WRONG_ANSWER`, `COMPILATION_ERROR`,
+`RUNTIME_ERROR`, `TIME_LIMIT_EXCEEDED`, `MEMORY_LIMIT_EXCEEDED`, `INTERNAL_ERROR`. `result` is
+`null` until the submission is terminal. It holds the same sanitised body the judge has always
+built for the caller: compiler output, and input/expected/actual output or stderr **only for a
+sample test**. `judgeLogs` (which can contain hidden-test data and internal exception text) is
+never part of any payload.
+
+### Authentication
+
+Native `EventSource` cannot send an `Authorization` header, and putting the JWT in the URL would
+leak it into logs. The client therefore reads the stream with `fetch()` (`client/src/lib/sse.ts`),
+which sends the bearer token exactly like every other request. The server needs no special case
+beyond one rule: Spring Security permits the servlet `ASYNC` dispatch that finishes an
+already-authorized stream.
+
+### Missed events, reconnects and fallback
+
+SSE is a notification channel, not the source of truth.
+
+- **The connect race.** The server registers the stream *before* reading the snapshot. A verdict
+  committed before that read is in the snapshot; one committed after it finds the stream
+  registered and is pushed. Each stream only ever moves forwards (`QUEUED` → `RUNNING` →
+  terminal), so the two paths cannot deliver out of order.
+- **Server-side reconciliation.** Each heartbeat also re-reads, in one query, the status of every
+  submission with an open stream on that instance. A notification lost for any reason (a
+  dead-letter verdict handled by another instance, `RUNNING` set by a separate judge process, a
+  failed listener) still arrives within one heartbeat interval.
+- **Client reconnects** (`client/src/lib/submissions.ts`). If a stream ends without a verdict, the
+  client reads `GET /api/view-submission`, stops if the verdict is already there, and otherwise
+  opens a new stream with exponential backoff (1 s up to 10 s). `401`, `403` and `404` stop
+  immediately instead of retrying. Only after five consecutive failed stream attempts does it fall
+  back to polling the status endpoint every 2 s for 60 s, then tries streaming again. A healthy
+  stream that reaches its 5-minute server timeout simply reconnects. The whole watch is bounded at
+  30 minutes, after which the dialog says the submission is still being judged (not an error).
+- **Cleanup.** Streams are removed on completion, timeout, error and failed writes, and the
+  heartbeat closes any stream older than its timeout even if no container callback fired. No
+  events are queued for disconnected clients. On the client, leaving the page or starting a new submission
+  aborts the stream, and events for any other submission id are ignored.
+
+### Multiple API instances
+
+Supported without new infrastructure. Streams live in a per-process registry, but every instance
+consumes every completion event (per-instance consumer group, above), and the database write is
+idempotent, so whichever instance holds a stream pushes the verdict to it. `RUNNING` is pushed
+immediately only when the judge runs in the same process (e.g. `mvn spring-boot:run`); with a
+separate judge, API instances pick it up on the next heartbeat. A load balancer needs no sticky
+sessions, but it must not buffer `text/event-stream` responses, and its idle timeout must be longer
+than the heartbeat interval. The API sets `Cache-Control: no-cache` and `X-Accel-Buffering: no` on
+the stream.
+
+---
+
 ## Leaderboard Scoring
 
 Ranking is by **distinct problems solved**, so solving the same problem five times scores 1, not
@@ -257,10 +403,29 @@ Admins get the `/admin` dashboard for creating problems and test cases.
 
 ```bash
 cd api && mvn test
+cd client && npm test
 ```
 
-Requires Docker: the repository, pipeline and security tests use Testcontainers. See
-[api/README.md](api/README.md#tests) for what each suite covers.
+The repository, pipeline and security tests use Testcontainers and require Docker; the other
+API suites (including the submission and SSE unit tests) run without it. See
+[api/README.md](api/README.md#tests) for what each suite covers. The client tests (Vitest, no
+browser needed) cover the SSE parser, the reconnect and reconciliation logic, and the verdict
+mapping.
+
+To check the whole flow by hand: start the stack, sign in, open a problem and submit. The
+browser's network tab should show `POST /api/submit-code` answered `202` immediately, then a
+`GET /api/submission-events` fetch request that streams `QUEUED` (and `RUNNING`) followed by the
+verdict, and then closes. From a terminal:
+
+```bash
+TOKEN=$(curl -s localhost:3000/api/signin -H 'Content-Type: application/json' \
+  -d '{"username":"you","password":"..."}' | jq -r .token)
+ID=$(curl -s localhost:3000/api/submit-code -H "Authorization: $TOKEN" -H 'Content-Type: application/json' \
+  -d '{"problemId":"<id>","code":"int main(){}"}' | jq -r .submissionId)
+curl -N "localhost:3000/api/submission-events?submissionId=$ID" \
+  -H "Authorization: $TOKEN" -H 'Accept: text/event-stream, application/json'
+curl -s "localhost:3000/api/view-submission?submissionId=$ID" -H "Authorization: $TOKEN"
+```
 
 ---
 
@@ -280,9 +445,15 @@ Stated plainly, because each one matters if you deploy this:
   without further isolation.
 - **Only C++ is supported.** There is one image, one compiler and one hard-coded `cpp` language
   tag. There is no language selector, and nothing in the schema models one.
-- **The synchronous submit path depends on the requesting instance staying alive.** The waiting
-  future lives in an in-process map. If the instance handling the request restarts mid-judge, the
-  future dies with it and that request never receives its verdict inline. Client polling is the
-  durable fallback and takes over automatically once the wait times out and returns 202.
+- **Publication is at least once, and bounded.** The outbox makes "stored" imply "will be
+  published", not "published atomically": duplicates are possible (and harmless, see above), and
+  if Kafka stays unreachable for the whole retry budget (about 4 minutes with the defaults) the
+  submission is failed as `INTERNAL_ERROR` rather than left queued. At least one instance must
+  run the relay (`OUTBOX_RELAY_ENABLED`). Source code is kept in the outbox until the row is purged.
+- **Completion notifications are best effort.** If the judge cannot publish `SubmissionCompleted`
+  after persisting a verdict, open streams get it from their next heartbeat (15 s) instead.
+- **SSE streams are per process.** If an API instance restarts, its streams drop. The client
+  reconciles from the status endpoint and reconnects to any instance; nothing is lost because
+  the status lives in PostgreSQL.
 - **Rate limiting fails open.** With Redis unavailable, submissions are not throttled at all.
 - **Admin promotion is a manual SQL statement.** There is no endpoint or UI for changing a role.

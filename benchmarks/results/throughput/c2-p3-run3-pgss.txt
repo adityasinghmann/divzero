@@ -1,0 +1,19 @@
+ calls | total_ms | mean_ms |                                                          query                                                           
+-------+----------+---------+--------------------------------------------------------------------------------------------------------------------------
+   254 |     2424 |    9.54 | select tce1_0."id",tce1_0."correctOutput",tce1_0."input",tce1_0."problemId",tce1_0."isSample" from "Test" tce1_0 where t
+   400 |     2023 |    5.06 | update "Submission" set "compileTimeMs"=$1,"executionTimeMs"=$2,"judgeLogs"=$3,"language"=$4,"memoryUsageKb"=$5,"problem
+  1348 |     1838 |    1.36 | select se1_0."id",se1_0."compileTimeMs",se1_0."executionTimeMs",se1_0."judgeLogs",se1_0."language",se1_0."memoryUsageKb"
+   200 |     1253 |    6.27 | insert into "Submission" ("compileTimeMs","executionTimeMs","judgeLogs","language","memoryUsageKb","problemId","resultDe
+    32 |      707 |   22.10 | DELETE FROM "SubmissionOutbox" WHERE "submissionId" IN ( SELECT "submissionId" FROM "SubmissionOutbox" WHERE "publishedA
+   200 |      254 |    1.27 | insert into "SubmissionOutbox" ("abandonedAt","attempts","createdAt","lastError","nextAttemptAt","payload","publishedAt"
+  1206 |      229 |    0.19 | select ue1_0."id",ue1_0."name",ue1_0."password",ue1_0."role",ue1_0."username" from "User" ue1_0 where ue1_0."id"=$1
+  1936 |      195 |    0.10 | SELECT * FROM "SubmissionOutbox" WHERE "publishedAt" IS NULL AND "abandonedAt" IS NULL AND "nextAttemptAt" <= $1 ORDER B
+   200 |      157 |    0.79 | select se1_0."id" from "Submission" se1_0 where se1_0."userId"=$1 and se1_0."problemId"=$2 and se1_0."status"=$3 fetch f
+   806 |      106 |    0.13 | select se1_0."id",se1_0."compileTimeMs",se1_0."executionTimeMs",se1_0."judgeLogs",se1_0."language",se1_0."memoryUsageKb"
+   200 |       72 |    0.36 | update "SubmissionOutbox" set "abandonedAt"=$1,"attempts"=$2,"createdAt"=$3,"lastError"=$4,"nextAttemptAt"=$5,"payload"=
+   254 |       66 |    0.26 | select pe1_0."id",pe1_0."description",pe1_0."difficulty",pe1_0."memoryLimitMb",pe1_0."timeLimitMs",pe1_0."title" from "P
+   200 |       59 |    0.30 | SELECT $2 FROM ONLY "public"."Submission" x WHERE "id" OPERATOR(pg_catalog.=) $1 FOR KEY SHARE OF x
+   200 |       52 |    0.26 | select tce1_0."id" from "Test" tce1_0 where tce1_0."problemId"=$1 fetch first $2 rows only
+   200 |       45 |    0.22 | select count(*) from "Problem" pe1_0 where pe1_0."id"=$1
+(15 rows)
+

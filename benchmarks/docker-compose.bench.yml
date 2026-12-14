@@ -1,0 +1,90 @@
+# Benchmark overlay for the repository's docker-compose.yml. Always used as
+#   docker compose -p divzero-bench -f docker-compose.yml -f benchmarks/docker-compose.bench.yml ...
+# so the stack gets its own containers, network and volumes and never touches a dev stack.
+#
+# Deviations from docker-compose.yml, all infrastructure-level:
+#   * api/judge run the bench image (same runtime, jar from the working tree, bench profile on).
+#   * JVM heaps are capped (-Xmx384m): the Docker VM on the benchmark machine has 3.7 GB in total.
+#   * Kafka heap 512 MB instead of the image default of 1 GB, for the same reason.
+#   * PostgreSQL loads pg_stat_statements (used to count queries per request).
+#   * Host ports are remapped (a native PostgreSQL already owns 5432). Load generators run inside
+#     the compose network and talk to api:3000 directly.
+#   * api2: a second API instance, started only with --profile multi (reliability test 5c).
+#   * The web client is not started.
+x-bench-env: &bench-env
+  SPRING_PROFILES_ACTIVE: bench
+  SPRING_CONFIG_ADDITIONAL_LOCATION: "optional:file:/bench/config/"
+  JAVA_OPTS: "-Xms256m -Xmx384m"
+  RATE_LIMIT_SUBMISSIONS_PER_WINDOW: ${RATE_LIMIT_SUBMISSIONS_PER_WINDOW:-10}
+  BENCH_CACHE_MODE: ${BENCH_CACHE_MODE:-redis}
+  BENCH_SPRING_CACHE_TYPE: ${BENCH_SPRING_CACHE_TYPE:-redis}
+  KAFKA_TOPIC_PARTITIONS: ${KAFKA_TOPIC_PARTITIONS:-3}
+
+services:
+  postgres:
+    command: ["postgres", "-c", "shared_preload_libraries=pg_stat_statements",
+              "-c", "pg_stat_statements.track=all", "-c", "pg_stat_statements.max=10000"]
+    ports: !override
+      - "15432:5432"
+
+  kafka:
+    environment:
+      KAFKA_HEAP_OPTS: "-Xms512m -Xmx512m"
+    ports: !reset []
+
+  redis:
+    ports: !override
+      - "16379:6379"
+
+  api:
+    image: divzero-bench-api:latest
+    build: !reset null
+    pull_policy: never
+    environment:
+      <<: *bench-env
+    ports: !override
+      - "13000:3000"
+
+  judge:
+    image: divzero-bench-api:latest
+    build: !reset null
+    pull_policy: never
+    environment:
+      <<: *bench-env
+      BENCH_JUDGE_LISTENER_CONCURRENCY: ${BENCH_JUDGE_LISTENER_CONCURRENCY:-0}
+
+  api2:
+    profiles: ["multi"]
+    image: divzero-bench-api:latest
+    pull_policy: never
+    environment:
+      PORT: 3000
+      DATABASE_URL: jdbc:postgresql://postgres:5432/divzero
+      DATABASE_USERNAME: divzero
+      DATABASE_PASSWORD: divzero
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      JWT_SECRET: REPLACE-ME-local-dev-only-jwt-secret-0123456789
+      FRONTEND_URL: http://localhost:5173
+      DOCKER_COMMAND: docker
+      JUDGE_WORKSPACE_ROOT: /var/lib/divzero-workspaces
+      JUDGE_DOCKER_IMAGE: frolvlad/alpine-gxx
+      JUDGE_MEMORY: 256m
+      JUDGE_CPUS: "0.5"
+      JUDGE_EXECUTION_TIMEOUT_MS: 10000
+      JUDGE_COMPILE_TIMEOUT_MS: 120000
+      JUDGE_WORKER_ENABLED: "false"
+      <<: *bench-env
+    ports:
+      - "13001:3000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  client:
+    profiles: ["never"]

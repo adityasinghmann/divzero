@@ -4,6 +4,7 @@ import java.time.Duration;
 import java.util.HashMap;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.CachingConfigurer;
 import org.springframework.cache.annotation.EnableCaching;
 import org.springframework.cache.interceptor.CacheErrorHandler;
 import org.springframework.cache.interceptor.LoggingCacheErrorHandler;
@@ -18,7 +19,7 @@ import org.springframework.data.redis.serializer.RedisSerializationContext;
 @Configuration
 @EnableCaching
 @RequiredArgsConstructor
-public class CacheConfig {
+public class CacheConfig implements CachingConfigurer {
 
     private final AppProperties appProperties;
 
@@ -43,15 +44,26 @@ public class CacheConfig {
             defaults.entryTtl(Duration.ofSeconds(appProperties.getCache().getLeaderboardTtlSeconds()))
         );
 
+        // Deliberately not transactionAware(). Cached reads are only reached from read-only GET
+        // paths, so there is nothing to roll back, and evictions are already deferred to
+        // afterCommit by CacheInvalidationServiceImpl. A transaction-aware decorator would only
+        // move @Cacheable puts into afterCommit, outside the error handler below, where a Redis
+        // failure escapes from the commit and turns a successful read into a 500.
         return RedisCacheManager.builder(redisConnectionFactory)
             .cacheDefaults(defaults)
             .withInitialCacheConfigurations(cacheConfigurations)
-            .transactionAware()
             .build();
     }
 
+    /**
+     * Logs and swallows cache failures so an unreachable Redis degrades reads to the database
+     * instead of failing them. It has to be supplied through CachingConfigurer: the caching
+     * infrastructure does not pick up a plain CacheErrorHandler bean, so declared as one it was
+     * silently ignored and every cached read answered 500 while Redis was down.
+     */
+    @Override
     @Bean
-    public CacheErrorHandler cacheErrorHandler() {
+    public CacheErrorHandler errorHandler() {
         return new LoggingCacheErrorHandler(true);
     }
 }

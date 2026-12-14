@@ -1,0 +1,100 @@
+[10:19:45] === step outage
+[10:19:54] stopping kafka
+[10:20:09] SUBMITTED 100: HTTP {202: 100}; kafka stays down for 60s more
+[10:21:10] starting kafka
+[10:21:12] waiting for every verdict
+  status  | submissions | max_outbox_attempts | abandoned 
+----------+-------------+---------------------+-----------
+ ACCEPTED |         100 |                   1 |         0
+(1 row)
+
+divzero.submission.created: 96 keys seen 1 time(s)
+divzero.submission.created: 4 keys seen 2 time(s)
+divzero.submission.created: 92 keys seen 1 time(s)
+divzero.submission.created: 8 keys seen 2 time(s)
+divzero.submission.completed: 100 keys seen 1 time(s)
+Starting judge submissionId=: 100 submissions x 1
+Consumed SubmissionCreated event submissionId=: 59 submissions x 2
+Consumed SubmissionCreated event submissionId=: 33 submissions x 3
+Consumed SubmissionCreated event submissionId=: 8 submissions x 5
+Submission completed submissionId=: 100 submissions x 1
+{'submitted': 100, 'accepted_202': 100, 'verdict_received': 100, 'no_verdict': 0, 'more_than_one_terminal_event': 0, 'verdict_counts': {'ACCEPTED': 100}}
+[10:35:08] === step throughput
+[10:35:08] judge concurrency=1 partitions=3
+[10:35:19] api healthy
+[10:36:06] throughput c1-p3-run1: 200 submissions at once
+{'n': 200, 'accepted_202': 200, 'verdicts': 200, 'verdict_counts': {'TIME_LIMIT_EXCEEDED': 6, 'ACCEPTED': 194}, 'first_verdict_s': 41.581806659698486, 'last_verdict_s': 2185.6367506980896, 'verdicts_per_min_overall': 5.490390842013073, 'verdicts_per_min_p10_p90': 5.438874144789273, 'sse_reconnects': 648, 'duplicate_terminal_events': 0}
+[11:13:17] throughput c1-p3-run2: 200 submissions at once
+{'n': 200, 'accepted_202': 200, 'verdicts': 200, 'verdict_counts': {'TIME_LIMIT_EXCEEDED': 1, 'ACCEPTED': 199}, 'first_verdict_s': 55.17225193977356, 'last_verdict_s': 1721.3951635360718, 'verdicts_per_min_overall': 6.971089645302434, 'verdicts_per_min_p10_p90': 7.6117599379973875, 'sse_reconnects': 536, 'duplicate_terminal_events': 0}
+[11:42:38] throughput c1-p3-run3: 200 submissions at once
+{'n': 200, 'accepted_202': 200, 'verdicts': 200, 'verdict_counts': {'ACCEPTED': 200}, 'first_verdict_s': 36.1245059967041, 'last_verdict_s': 1414.9909236431122, 'verdicts_per_min_overall': 8.480619768997634, 'verdicts_per_min_p10_p90': 8.676214334122395, 'sse_reconnects': 387, 'duplicate_terminal_events': 0}
+[12:06:50] judge concurrency=2 partitions=3
+[12:07:03] api healthy
+[12:08:02] throughput c2-p3-run1: 200 submissions at once
+{'n': 200, 'accepted_202': 200, 'verdicts': 200, 'verdict_counts': {'COMPILATION_ERROR': 4, 'ACCEPTED': 196}, 'first_verdict_s': 26.949962615966797, 'last_verdict_s': 1226.565152645111, 'verdicts_per_min_overall': 9.783418332178908, 'verdicts_per_min_p10_p90': 10.153895648684042, 'sse_reconnects': 278, 'duplicate_terminal_events': 0}
+[12:29:08] throughput c2-p3-run2: 200 submissions at once
+{'n': 200, 'accepted_202': 200, 'verdicts': 200, 'verdict_counts': {'ACCEPTED': 168, 'COMPILATION_ERROR': 32}, 'first_verdict_s': 19.64315915107727, 'last_verdict_s': 917.6151585578918, 'verdicts_per_min_overall': 13.077377687241995, 'verdicts_per_min_p10_p90': 14.164878896194542, 'sse_reconnects': 214, 'duplicate_terminal_events': 0}
+[12:45:03] throughput c2-p3-run3: 200 submissions at once
+{'n': 200, 'accepted_202': 200, 'verdicts': 200, 'verdict_counts': {'COMPILATION_ERROR': 12, 'ACCEPTED': 188}, 'first_verdict_s': 22.6029953956604, 'last_verdict_s': 953.7669389247894, 'verdicts_per_min_overall': 12.581690044244946, 'verdicts_per_min_p10_p90': 12.35038820007411, 'sse_reconnects': 203, 'duplicate_terminal_events': 0}
+[13:01:24] judge concurrency=4 partitions=3
+[13:01:31] api healthy
+[13:02:09] throughput c4-p3-run1: 200 submissions at once
+{'n': 200, 'accepted_202': 200, 'verdicts': 200, 'verdict_counts': {'ACCEPTED': 191, 'COMPILATION_ERROR': 9}, 'first_verdict_s': 23.73740553855896, 'last_verdict_s': 747.9789094924927, 'verdicts_per_min_overall': 16.043233101508246, 'verdicts_per_min_p10_p90': 16.617852264691887, 'sse_reconnects': 150, 'duplicate_terminal_events': 0}
+[13:15:16] throughput c4-p3-run2: 200 submissions at once
+{'n': 200, 'accepted_202': 200, 'verdicts': 200, 'verdict_counts': {'ACCEPTED': 190, 'COMPILATION_ERROR': 10}, 'first_verdict_s': 26.664074659347534, 'last_verdict_s': 689.8027191162109, 'verdicts_per_min_overall': 17.396278192951513, 'verdicts_per_min_p10_p90': 17.368986435930488, 'sse_reconnects': 138, 'duplicate_terminal_events': 0}
+[13:27:21] throughput c4-p3-run3: 200 submissions at once
+{'n': 200, 'accepted_202': 200, 'verdicts': 200, 'verdict_counts': {'COMPILATION_ERROR': 11, 'ACCEPTED': 188, 'TIME_LIMIT_EXCEEDED': 1}, 'first_verdict_s': 17.390716075897217, 'last_verdict_s': 684.1885137557983, 'verdicts_per_min_overall': 17.539025807561366, 'verdicts_per_min_p10_p90': 17.304941288599846, 'sse_reconnects': 133, 'duplicate_terminal_events': 0}
+[13:39:16] throughput runs complete
+[13:39:16] === step recheck
+[13:39:53] api healthy
+[13:41:04] recheck endpoint=problems mode=none rep=1
+[13:42:31] api healthy
+[13:43:38] recheck endpoint=problems mode=redis rep=1
+[13:45:03] api healthy
+[13:46:11] recheck endpoint=problems mode=redis rep=2
+[13:47:35] api healthy
+[13:48:43] recheck endpoint=problems mode=none rep=2
+[13:50:08] api healthy
+[13:51:15] recheck endpoint=problems mode=none rep=3
+[13:52:39] api healthy
+[13:53:44] recheck endpoint=problems mode=redis rep=3
+[13:55:08] api healthy
+[13:56:15] recheck endpoint=problem mode=none rep=1
+[13:57:41] api healthy
+[13:58:48] recheck endpoint=problem mode=redis rep=1
+[14:00:17] api healthy
+[14:01:26] recheck endpoint=problem mode=redis rep=2
+[14:02:53] api healthy
+[14:04:00] recheck endpoint=problem mode=none rep=2
+[14:05:25] api healthy
+[14:06:30] recheck endpoint=problem mode=none rep=3
+[14:07:57] api healthy
+[14:09:05] recheck endpoint=problem mode=redis rep=3
+[14:10:11] cache recheck complete
+[14:10:11] === step tests
+[ERROR] 	at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject(LifecycleModuleBuilder.java:105)
+[ERROR] 	at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject(LifecycleModuleBuilder.java:73)
+[ERROR] 	at org.apache.maven.lifecycle.internal.builder.singlethreaded.SingleThreadedBuilder.build(SingleThreadedBuilder.java:53)
+[ERROR] 	at org.apache.maven.lifecycle.internal.LifecycleStarter.execute(LifecycleStarter.java:118)
+[ERROR] 	at org.apache.maven.DefaultMaven.doExecute(DefaultMaven.java:261)
+[ERROR] 	at org.apache.maven.DefaultMaven.doExecute(DefaultMaven.java:173)
+[ERROR] 	at org.apache.maven.DefaultMaven.execute(DefaultMaven.java:101)
+[ERROR] 	at org.apache.maven.cli.MavenCli.execute(MavenCli.java:919)
+[ERROR] 	at org.apache.maven.cli.MavenCli.doMain(MavenCli.java:285)
+[ERROR] 	at org.apache.maven.cli.MavenCli.main(MavenCli.java:207)
+[ERROR] 	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+[ERROR] 	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+[ERROR] 	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+[ERROR] 	at java.base/java.lang.reflect.Method.invoke(Method.java:568)
+[ERROR] 	at org.codehaus.plexus.classworlds.launcher.Launcher.launchEnhanced(Launcher.java:255)
+[ERROR] 	at org.codehaus.plexus.classworlds.launcher.Launcher.launch(Launcher.java:201)
+[ERROR] 	at org.codehaus.plexus.classworlds.launcher.Launcher.mainWithExitCode(Launcher.java:362)
+[ERROR] 	at org.codehaus.plexus.classworlds.launcher.Launcher.main(Launcher.java:314)
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoExecutionException
+[14:10:51] === all steps finished

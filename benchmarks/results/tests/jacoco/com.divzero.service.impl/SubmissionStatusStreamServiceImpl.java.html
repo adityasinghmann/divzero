@@ -1,0 +1,195 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>SubmissionStatusStreamServiceImpl.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">divzero-api</a> &gt; <a href="index.source.html" class="el_package">com.divzero.service.impl</a> &gt; <span class="el_source">SubmissionStatusStreamServiceImpl.java</span></div><h1>SubmissionStatusStreamServiceImpl.java</h1><pre class="source lang-java linenums">package com.divzero.service.impl;
+
+import com.divzero.config.AppProperties;
+import com.divzero.dto.SubmissionStatusResponse;
+import com.divzero.event.SubmissionStatusChangedEvent;
+import com.divzero.exception.ApiException;
+import com.divzero.repository.SubmissionRepository;
+import com.divzero.security.AuthenticatedUser;
+import com.divzero.service.AuthService;
+import com.divzero.service.SubmissionService;
+import com.divzero.service.SubmissionStatusStreamService;
+import com.divzero.sse.SseEmitterFactory;
+import com.divzero.sse.SubmissionStream;
+import com.divzero.sse.SubmissionStreamRegistry;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
+import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.event.TransactionPhase;
+import org.springframework.transaction.event.TransactionalEventListener;
+import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
+
+/**
+ * Submission status over SSE. The database is the source of truth throughout; a stream is only a
+ * notification channel, and every payload is built from a committed row.
+ *
+ * &lt;p&gt;&lt;b&gt;Missed-update window.&lt;/b&gt; {@link #subscribe} registers the stream &lt;em&gt;before&lt;/em&gt; it reads
+ * the snapshot. A completion that commits before that read is visible to it; one that commits
+ * after it finds the stream already registered and pushes to it. Either way the client sees the
+ * verdict, and {@link SubmissionStream} keeps the two paths from sending it out of order.
+ *
+ * &lt;p&gt;&lt;b&gt;Multiple instances.&lt;/b&gt; Streams live in a process-local registry, but completion events
+ * are broadcast to every instance (per-instance consumer group, see
+ * CompletionGroupIdEnvironmentPostProcessor), and each instance raises
+ * {@link SubmissionStatusChangedEvent} even when its own database write was skipped as a
+ * duplicate. Whichever instance holds the connection therefore hears about the verdict.
+ *
+ * &lt;p&gt;&lt;b&gt;Safety net.&lt;/b&gt; {@link #heartbeat} re-reads the status of every open stream from the
+ * database, so a notification lost for any reason (a dead-letter or abandoned-outbox verdict
+ * recorded by another instance, RUNNING set by a separate judge process, a completion event that
+ * could not be published, a listener failure) still arrives within one heartbeat interval. That
+ * is one query per {@value #RECONCILE_BATCH_SIZE} watched submissions per interval per instance,
+ * and only while streams are open.
+ */
+<span class="fc" id="L49">@Slf4j</span>
+@Service
+@RequiredArgsConstructor
+public class SubmissionStatusStreamServiceImpl implements SubmissionStatusStreamService {
+
+    /** Submission ids per reconciliation query. */
+<span class="fc" id="L55">    static final int RECONCILE_BATCH_SIZE = 500;</span>
+
+    private final AppProperties appProperties;
+    private final AuthService authService;
+    private final SubmissionService submissionService;
+    private final SubmissionRepository submissionRepository;
+    private final SubmissionStreamRegistry registry;
+    private final SseEmitterFactory emitterFactory;
+
+    @Override
+    public SseEmitter subscribe(String authorizationHeader, String submissionId) {
+<span class="fc" id="L66">        AuthenticatedUser user = authService.authenticate(authorizationHeader)</span>
+<span class="fc" id="L67">            .orElseThrow(() -&gt; new ApiException(HttpStatus.UNAUTHORIZED, &quot;User not identified&quot;));</span>
+<span class="pc bpc" id="L68" title="1 of 4 branches missed.">        if (submissionId == null || submissionId.isBlank()) {</span>
+<span class="fc" id="L69">            throw new ApiException(HttpStatus.BAD_REQUEST, &quot;Missing submissionId&quot;);</span>
+        }
+        // Owner only, matching GET /api/view-submissions. A foreign id is indistinguishable from
+        // a missing one, so submission ids cannot be probed through this endpoint.
+<span class="fc bfc" id="L73" title="All 2 branches covered.">        if (submissionService.findOwnedSubmission(submissionId, user.id()).isEmpty()) {</span>
+<span class="fc" id="L74">            throw new ApiException(HttpStatus.NOT_FOUND, &quot;Submission not found&quot;);</span>
+        }
+
+<span class="fc" id="L77">        AppProperties.Sse sse = appProperties.getSse();</span>
+<span class="fc" id="L78">        SseEmitter emitter = emitterFactory.create(sse.getEmitterTimeoutMs());</span>
+<span class="fc" id="L79">        SubmissionStream stream = registry</span>
+<span class="fc" id="L80">            .register(submissionId, user.id(), emitter, sse.getMaxStreamsPerUser())</span>
+<span class="fc" id="L81">            .orElseThrow(() -&gt; new ApiException(</span>
+<span class="fc" id="L82">                HttpStatus.TOO_MANY_REQUESTS,</span>
+<span class="fc" id="L83">                &quot;Too many open submission streams&quot;</span>
+<span class="fc" id="L84">            ));</span>
+
+<span class="fc" id="L86">        emitter.onCompletion(() -&gt; {</span>
+<span class="fc" id="L87">            stream.markClosed();</span>
+<span class="fc" id="L88">            registry.remove(stream);</span>
+<span class="fc" id="L89">        });</span>
+<span class="fc" id="L90">        emitter.onTimeout(() -&gt; {</span>
+<span class="fc" id="L91">            stream.close();</span>
+<span class="fc" id="L92">            registry.remove(stream);</span>
+<span class="fc" id="L93">        });</span>
+<span class="fc" id="L94">        emitter.onError(error -&gt; {</span>
+<span class="fc" id="L95">            stream.markClosed();</span>
+<span class="fc" id="L96">            registry.remove(stream);</span>
+<span class="fc" id="L97">        });</span>
+
+        // Strictly after registration; see the class comment. Sends made before the controller
+        // returns are buffered by the emitter and flushed once the response is initialised.
+        try {
+<span class="fc" id="L102">            submissionRepository.findById(submissionId)</span>
+<span class="fc" id="L103">                .map(SubmissionStatusResponse::fromEntity)</span>
+<span class="fc" id="L104">                .ifPresent(stream::deliver);</span>
+<span class="pc" id="L105">        } catch (RuntimeException error) {</span>
+<span class="nc" id="L106">            registry.remove(stream);</span>
+<span class="nc" id="L107">            throw error;</span>
+        }
+<span class="fc bfc" id="L109" title="All 2 branches covered.">        if (!stream.isOpen()) {</span>
+            // Already terminal: the snapshot was the verdict and the emitter is complete.
+<span class="fc" id="L111">            registry.remove(stream);</span>
+        }
+<span class="fc" id="L113">        return emitter;</span>
+    }
+
+    /**
+     * After commit, so a client is never told about a status that could still roll back. Runs
+     * on the thread that committed (a Kafka listener thread). The read below executes in the
+     * afterCommit phase, so it sees the row exactly as just committed.
+     */
+    @Override
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
+    public void onSubmissionStatusChanged(SubmissionStatusChangedEvent event) {
+<span class="fc" id="L124">        List&lt;SubmissionStream&gt; streams = registry.streamsFor(event.submissionId());</span>
+<span class="fc bfc" id="L125" title="All 2 branches covered.">        if (streams.isEmpty()) {</span>
+<span class="fc" id="L126">            return;</span>
+        }
+        try {
+<span class="fc" id="L129">            submissionRepository.findById(event.submissionId())</span>
+<span class="fc" id="L130">                .map(SubmissionStatusResponse::fromEntity)</span>
+<span class="fc" id="L131">                .ifPresent(status -&gt; deliver(streams, status));</span>
+<span class="pc" id="L132">        } catch (RuntimeException error) {</span>
+            // Never fail the caller (the completion listener has already committed); the next
+            // heartbeat reconciles these streams from the database.
+<span class="nc" id="L135">            log.warn(&quot;Could not push submission status submissionId={}&quot;, event.submissionId(), error);</span>
+        }
+<span class="fc" id="L137">    }</span>
+
+    @Override
+    @Scheduled(
+        initialDelayString = &quot;${app.sse.heartbeat-interval-ms:15000}&quot;,
+        fixedDelayString = &quot;${app.sse.heartbeat-interval-ms:15000}&quot;
+    )
+    public void heartbeat() {
+<span class="fc" id="L145">        List&lt;SubmissionStream&gt; streams = registry.all();</span>
+<span class="fc bfc" id="L146" title="All 2 branches covered.">        if (streams.isEmpty()) {</span>
+<span class="fc" id="L147">            return;</span>
+        }
+
+<span class="fc" id="L150">        Map&lt;String, SubmissionStatusResponse&gt; current = new HashMap&lt;&gt;();</span>
+        try {
+<span class="fc" id="L152">            List&lt;String&gt; ids = streams.stream().map(SubmissionStream::submissionId).distinct().toList();</span>
+            // One query per chunk, so the IN list stays far below PostgreSQL's bind-parameter limit
+            // however many streams are open.
+<span class="fc bfc" id="L155" title="All 2 branches covered.">            for (int from = 0; from &lt; ids.size(); from += RECONCILE_BATCH_SIZE) {</span>
+<span class="fc" id="L156">                List&lt;String&gt; chunk = ids.subList(from, Math.min(from + RECONCILE_BATCH_SIZE, ids.size()));</span>
+<span class="fc" id="L157">                submissionRepository.findAllById(chunk).stream()</span>
+<span class="fc" id="L158">                    .map(SubmissionStatusResponse::fromEntity)</span>
+<span class="fc" id="L159">                    .forEach(status -&gt; current.put(status.submissionId(), status));</span>
+            }
+<span class="pc" id="L161">        } catch (RuntimeException error) {</span>
+<span class="nc" id="L162">            log.warn(&quot;Submission stream reconciliation read failed streams={}&quot;, streams.size(), error);</span>
+        }
+
+        // The container's timeout normally ends a stream first. This is the backstop for one whose
+        // callbacks never fire, so no stream (or its buffered writes) can outlive its timeout.
+<span class="fc" id="L167">        AppProperties.Sse sse = appProperties.getSse();</span>
+<span class="fc" id="L168">        long maxAgeMs = sse.getEmitterTimeoutMs() + sse.getHeartbeatIntervalMs();</span>
+
+<span class="fc bfc" id="L170" title="All 2 branches covered.">        for (SubmissionStream stream : streams) {</span>
+<span class="fc bfc" id="L171" title="All 2 branches covered.">            if (stream.olderThan(maxAgeMs)) {</span>
+<span class="fc" id="L172">                stream.close();</span>
+<span class="fc" id="L173">                registry.remove(stream);</span>
+<span class="fc" id="L174">                continue;</span>
+            }
+<span class="fc" id="L176">            SubmissionStatusResponse status = current.get(stream.submissionId());</span>
+<span class="pc bpc" id="L177" title="1 of 2 branches missed.">            boolean open = status == null ? stream.isOpen() : stream.deliver(status);</span>
+<span class="fc bfc" id="L178" title="All 2 branches covered.">            if (open) {</span>
+<span class="fc" id="L179">                open = stream.heartbeat();</span>
+            }
+<span class="fc bfc" id="L181" title="All 2 branches covered.">            if (!open) {</span>
+<span class="fc" id="L182">                registry.remove(stream);</span>
+            }
+        }
+<span class="fc" id="L185">    }</span>
+
+    private void deliver(List&lt;SubmissionStream&gt; streams, SubmissionStatusResponse status) {
+<span class="fc bfc" id="L188" title="All 2 branches covered.">        for (SubmissionStream stream : streams) {</span>
+<span class="fc bfc" id="L189" title="All 2 branches covered.">            if (!stream.deliver(status)) {</span>
+<span class="fc" id="L190">                registry.remove(stream);</span>
+            }
+        }
+<span class="fc" id="L193">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

@@ -70,6 +70,9 @@ public class KafkaConfig {
             new ConcurrentKafkaListenerContainerFactory<>();
         factory.setConsumerFactory(consumerFactory);
         factory.setCommonErrorHandler(commonErrorHandler);
+        // This factory replaces Boot's, so spring.kafka.listener.* is not applied automatically.
+        // Without this, spring.kafka.listener.auto-startup=false was silently ignored.
+        factory.setAutoStartup(kafkaProperties.getListener().isAutoStartup());
         return factory;
     }
 

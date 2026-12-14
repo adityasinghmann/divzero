@@ -1,0 +1,5 @@
+ calls | total_ms | mean_ms |                                                                              query                                                                               
+-------+----------+---------+------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ 34122 | 314654.2 |   9.221 | WITH "bestPerProblem" AS ( SELECT s."userId" AS "userId", s."problemId" AS "problemId", MIN(s."executionTimeMs") AS "bestExecutionTimeMs" FROM "Submission" s WH
+(1 row)
+

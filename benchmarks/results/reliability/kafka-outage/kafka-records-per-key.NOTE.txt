@@ -1,0 +1,7 @@
+kafka-records-per-key.txt contains two "divzero.submission.created" blocks. The first
+("96 keys seen 1 time(s) / 4 keys seen 2 time(s)") was appended by an aborted earlier attempt of
+this scenario (10:08 IST, whose 100 submissions were later deleted); the second block
+("92 keys x 1 / 8 keys x 2") and the "completed" block belong to this run (ids.txt).
+No "divzero.submission.created.DLT" line = none of this run's ids reached the DLT.
+A clean recount of this run's ids is in kafka-records-per-key.recount.txt (taken after the
+throughput runs, when a full topic scan could not disturb a measurement).

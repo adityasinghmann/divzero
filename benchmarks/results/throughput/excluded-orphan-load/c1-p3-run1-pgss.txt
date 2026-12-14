@@ -1,0 +1,19 @@
+ calls  | total_ms | mean_ms |                                                          query                                                           
+--------+----------+---------+--------------------------------------------------------------------------------------------------------------------------
+ 812693 |   101800 |    0.13 | select ue1_0."id",ue1_0."name",ue1_0."password",ue1_0."role",ue1_0."username" from "User" ue1_0 where ue1_0."id"=$1
+ 406996 |    10857 |    0.03 | select se1_0."id",se1_0."compileTimeMs",se1_0."executionTimeMs",se1_0."judgeLogs",se1_0."language",se1_0."memoryUsageKb"
+    200 |     6688 |   33.44 | select tce1_0."id",tce1_0."correctOutput",tce1_0."input",tce1_0."problemId",tce1_0."isSample" from "Test" tce1_0 where t
+    200 |     3300 |   16.50 | insert into "Submission" ("compileTimeMs","executionTimeMs","judgeLogs","language","memoryUsageKb","problemId","resultDe
+    400 |     2756 |    6.89 | update "Submission" set "compileTimeMs"=$1,"executionTimeMs"=$2,"judgeLogs"=$3,"language"=$4,"memoryUsageKb"=$5,"problem
+    988 |     1870 |    1.89 | select se1_0."id",se1_0."compileTimeMs",se1_0."executionTimeMs",se1_0."judgeLogs",se1_0."language",se1_0."memoryUsageKb"
+     73 |     1508 |   20.66 | DELETE FROM "SubmissionOutbox" WHERE "submissionId" IN ( SELECT "submissionId" FROM "SubmissionOutbox" WHERE "publishedA
+   4318 |     1084 |    0.25 | SELECT * FROM "SubmissionOutbox" WHERE "publishedAt" IS NULL AND "abandonedAt" IS NULL AND "nextAttemptAt" <= $1 ORDER B
+    200 |      766 |    3.83 | insert into "SubmissionOutbox" ("abandonedAt","attempts","createdAt","lastError","nextAttemptAt","payload","publishedAt"
+    200 |      344 |    1.72 | SELECT 1 FROM ONLY "public"."Problem" x WHERE "id" OPERATOR(pg_catalog.=) $1 FOR KEY SHARE OF x
+    200 |      306 |    1.53 | select count(*) from "Problem" pe1_0 where pe1_0."id"=$1
+    200 |      290 |    1.45 | SELECT 1 FROM ONLY "public"."User" x WHERE "id" OPERATOR(pg_catalog.=) $1 FOR KEY SHARE OF x
+    200 |      245 |    1.22 | select se1_0."id" from "Submission" se1_0 where se1_0."userId"=$1 and se1_0."problemId"=$2 and se1_0."status"=$3 fetch f
+    200 |      168 |    0.84 | update "SubmissionOutbox" set "abandonedAt"=$1,"attempts"=$2,"createdAt"=$3,"lastError"=$4,"nextAttemptAt"=$5,"payload"=
+    200 |      115 |    0.58 | select pe1_0."id",pe1_0."description",pe1_0."difficulty",pe1_0."memoryLimitMb",pe1_0."timeLimitMs",pe1_0."title" from "P
+(15 rows)
+

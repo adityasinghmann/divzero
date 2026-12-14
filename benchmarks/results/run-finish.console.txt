@@ -1,0 +1,41 @@
+[21:03:04] judge concurrency=1 partitions=3
+[21:03:11] api healthy
+[21:03:58] throughput c1-p3-run1: 200 submissions at once
+{'n': 200, 'accepted_202': 200, 'verdicts': 200, 'verdict_counts': {'ACCEPTED': 200}, 'first_verdict_s': 43.01702690124512, 'last_verdict_s': 1519.769698858261, 'verdicts_per_min_overall': 7.895933185807754, 'verdicts_per_min_p10_p90': 8.138034447144394, 'sse_reconnects': 430, 'duplicate_terminal_events': 0}
+[21:30:08] throughput c1-p3-run2: 200 submissions at once
+{'n': 200, 'accepted_202': 200, 'verdicts': 200, 'verdict_counts': {'ACCEPTED': 200}, 'first_verdict_s': 32.23675346374512, 'last_verdict_s': 1507.0852136611938, 'verdicts_per_min_overall': 7.962389844465495, 'verdicts_per_min_p10_p90': 7.919026092316156, 'sse_reconnects': 439, 'duplicate_terminal_events': 0}
+[21:55:54] throughput c1-p3-run3: 200 submissions at once
+{'n': 200, 'accepted_202': 200, 'verdicts': 200, 'verdict_counts': {'ACCEPTED': 200}, 'first_verdict_s': 19.558862686157227, 'last_verdict_s': 1259.4373457431793, 'verdicts_per_min_overall': 9.528064290422433, 'verdicts_per_min_p10_p90': 9.93588973182928, 'sse_reconnects': 322, 'duplicate_terminal_events': 0}
+[22:17:25] throughput runs complete
+[22:17:26] judge concurrency=2 partitions=3
+[22:17:35] api healthy
+[22:18:35] throughput c2-p3-run1: 200 submissions at once
+{'n': 200, 'accepted_202': 200, 'verdicts': 200, 'verdict_counts': {'ACCEPTED': 200}, 'first_verdict_s': 28.491657257080078, 'last_verdict_s': 1348.2548606395721, 'verdicts_per_min_overall': 8.90039439153778, 'verdicts_per_min_p10_p90': 9.664369280920834, 'sse_reconnects': 283, 'duplicate_terminal_events': 0}
+[22:41:58] throughput runs complete
+[22:41:58] throughput reruns finished
+# recount of this run's 100 ids, taken 2026-10-19T17:11:58.308Z
+divzero.submission.created: 92 keys x 1; 8 keys x 2; 
+divzero.submission.completed: 100 keys x 1; 
+divzero.submission.created.DLT: 0 keys
+[22:47:09] recount finished
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.654 s -- in com.divzero.config.CompletionGroupIdEnvironmentPostProcessorTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.175 s -- in com.divzero.dto.SubmissionResponseTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.124 s -- in com.divzero.entity.SubmissionStatusTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 55.34 s -- in com.divzero.outbox.SubmissionOutboxIntegrationTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.569 s -- in com.divzero.outbox.SubmissionOutboxRelayTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.107 s -- in com.divzero.outbox.SubmissionOutboxTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 43.80 s -- in com.divzero.pipeline.MultiInstanceSseIntegrationTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 32.78 s -- in com.divzero.pipeline.SubmissionPipelineIntegrationTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 13.71 s -- in com.divzero.pipeline.SubmissionStatusRaceIntegrationTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 6.853 s -- in com.divzero.repository.FlywayMigrationIntegrationTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 6.752 s -- in com.divzero.repository.SubmissionRepositoryTest
+[INFO] Tests run: 26, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 8.596 s -- in com.divzero.security.SecurityRulesTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.022 s -- in com.divzero.service.CacheInvalidationServiceTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.018 s -- in com.divzero.service.JwtServiceTest
+[INFO] Tests run: 15, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.971 s -- in com.divzero.service.SubmissionServiceImplTest
+[INFO] Tests run: 19, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.465 s -- in com.divzero.service.SubmissionStatusStreamServiceTest
+[INFO] Tests run: 17, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.007 s -- in com.divzero.service.VerdictServiceTest$OutputNormalisation
+[INFO] Tests run: 0, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.021 s -- in com.divzero.service.VerdictServiceTest
+[INFO] Tests run: 146, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[22:51:06] tests finished

@@ -1,0 +1,4 @@
+# spring.cache.type=none ONLY (bench.cache-mode=redis), 20 requests to /api/view-problems after FLUSHDB
+api env: BENCH_CACHE_MODE=redis BENCH_SPRING_CACHE_TYPE=none 
+DB loads logged ('Loading problem list from database'): 1
+redis keys after: problemList::all 

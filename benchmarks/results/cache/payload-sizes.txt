@@ -1,0 +1,6 @@
+/view-problems   response   70881 bytes
+/view-problem    response    2241 bytes
+/leaderboard     response   36514 bytes
+problemList      cached value 73055 bytes
+problemDetails   cached value 79361 bytes
+leaderboard      cached value 46990 bytes

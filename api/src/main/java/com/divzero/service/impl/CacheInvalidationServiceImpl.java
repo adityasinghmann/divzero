@@ -16,11 +16,12 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
  * Evicts cache entries after the surrounding transaction commits, and never lets a cache failure
  * reach the caller.
  *
- * <p>The cache manager is transaction-aware, so its caches already defer evictions to
- * afterCommit. But Spring propagates exceptions thrown from afterCommit to the caller, so with
- * Redis down a write that had already committed would still answer 500. This class therefore
- * unwraps the decorator and registers its own synchronization, with the failure caught and
- * logged: a stale entry for one TTL is far better than reporting a successful write as failed.
+ * <p>Evicting inside the transaction would let a concurrent reader re-cache the old value before
+ * the write commits, so evictions are deferred to afterCommit here. Spring propagates exceptions
+ * thrown from afterCommit to the caller, so with Redis down a write that had already committed
+ * would still answer 500; the failure is therefore caught and logged: a stale entry for one TTL
+ * is far better than reporting a successful write as failed. (The cache manager itself is not
+ * transaction-aware, see CacheConfig; a decorator, if one is present, is unwrapped.)
  */
 @Slf4j
 @Service

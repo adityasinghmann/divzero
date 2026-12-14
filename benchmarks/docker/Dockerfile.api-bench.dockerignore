@@ -1,0 +1,4 @@
+*
+!api/target/divzero-api-1.0.0.jar
+!benchmarks/bench-support/target/bench-support.jar
+!benchmarks/config/

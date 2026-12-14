@@ -1,0 +1,97 @@
+{
+ "kind": "ac",
+ "problem": {
+  "id": "cmvepit1l3ihjyk4cwxxlb1a530lyzmsmcm",
+  "title": "Array Sum #01",
+  "family": "array-sum"
+ },
+ "rows": [
+  {
+   "i": 0,
+   "submission_id": "cmvequpdlmh0muciyugqt2vd0uvvqz4nqt",
+   "t_send": 1792383491.3009055,
+   "t_accepted": 1792383491.6352665,
+   "events": [
+    {
+     "t": 1792383492.1022787,
+     "status": "RUNNING",
+     "terminal": false,
+     "connection": 1,
+     "verdict": "Running",
+     "result": null,
+     "compileTimeMs": 0,
+     "executionTimeMs": 0,
+     "memoryUsageKb": null
+    },
+    {
+     "t": 1792383501.4916255,
+     "status": "ACCEPTED",
+     "terminal": true,
+     "connection": 1,
+     "verdict": "Accepted",
+     "result": {
+      "status": "All tests passed!",
+      "message": "Accepted"
+     },
+     "compileTimeMs": 2628,
+     "executionTimeMs": 6648,
+     "memoryUsageKb": 6344
+    }
+   ],
+   "connections": 1,
+   "t_verdict": 1792383501.4916255,
+   "verdict": "ACCEPTED",
+   "compileTimeMs": 2628,
+   "executionTimeMs": 6648
+  },
+  {
+   "i": 1,
+   "submission_id": "cmvequy6b3dfllxvm9qfu485pjks94yfa",
+   "t_send": 1792383502.827808,
+   "t_accepted": 1792383503.0291135,
+   "events": [
+    {
+     "t": 1792383503.0934396,
+     "status": "QUEUED",
+     "terminal": false,
+     "connection": 1,
+     "verdict": "Queued",
+     "result": null,
+     "compileTimeMs": 0,
+     "executionTimeMs": 0,
+     "memoryUsageKb": null
+    },
+    {
+     "t": 1792383508.3953013,
+     "status": "RUNNING",
+     "terminal": false,
+     "connection": 1,
+     "verdict": "Running",
+     "result": null,
+     "compileTimeMs": 0,
+     "executionTimeMs": 0,
+     "memoryUsageKb": null
+    },
+    {
+     "t": 1792383513.4660883,
+     "status": "ACCEPTED",
+     "terminal": true,
+     "connection": 1,
+     "verdict": "Accepted",
+     "result": {
+      "status": "All tests passed!",
+      "message": "Accepted"
+     },
+     "compileTimeMs": 3986,
+     "executionTimeMs": 5646,
+     "memoryUsageKb": 6224
+    }
+   ],
+   "connections": 1,
+   "t_verdict": 1792383513.4660883,
+   "verdict": "ACCEPTED",
+   "compileTimeMs": 3986,
+   "executionTimeMs": 5646
+  }
+ ]
+}

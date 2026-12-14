@@ -1,0 +1,48 @@
+{
+ "kind": "ac",
+ "problem": {
+  "id": "cmvepit1l3ihjyk4cwxxlb1a530lyzmsmcm",
+  "title": "Array Sum #01",
+  "family": "array-sum"
+ },
+ "rows": [
+  {
+   "i": 0,
+   "submission_id": "cmvepmc1u2ogirhyykw5xr2sroxjh8sqvx8",
+   "t_send": 1792381421.2487273,
+   "t_accepted": 1792381421.4874647,
+   "events": [
+    {
+     "t": 1792381421.548631,
+     "status": "RUNNING",
+     "terminal": false,
+     "connection": 1,
+     "verdict": "Running",
+     "result": null,
+     "compileTimeMs": 0,
+     "executionTimeMs": 0,
+     "memoryUsageKb": null
+    },
+    {
+     "t": 1792381428.590241,
+     "status": "ACCEPTED",
+     "terminal": true,
+     "connection": 1,
+     "verdict": "Accepted",
+     "result": {
+      "status": "All tests passed!",
+      "message": "Accepted"
+     },
+     "compileTimeMs": 1474,
+     "executionTimeMs": 5493,
+     "memoryUsageKb": 6600
+    }
+   ],
+   "connections": 1,
+   "t_verdict": 1792381428.590241,
+   "verdict": "ACCEPTED",
+   "compileTimeMs": 1474,
+   "executionTimeMs": 5493
+  }
+ ]
+}

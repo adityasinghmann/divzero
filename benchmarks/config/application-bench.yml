@@ -1,0 +1,16 @@
+# "bench" Spring profile. Loaded only when SPRING_PROFILES_ACTIVE contains "bench" and
+# spring.config.additional-location points at this directory (see docker-compose.bench.yml).
+# Production defaults in api/src/main/resources/application.yml are untouched; every value
+# below falls back to the production value unless the benchmark sets the variable.
+
+bench:
+  # 0 = leave the application's own behaviour (one consumer thread). See BenchConfiguration.
+  judge-listener-concurrency: ${BENCH_JUDGE_LISTENER_CONCURRENCY:0}
+  # redis (production behaviour) | none (NoOpCacheManager, i.e. what spring.cache.type=none installs)
+  cache-mode: ${BENCH_CACHE_MODE:redis}
+
+spring:
+  cache:
+    # Kept so the effect of spring.cache.type=none can be checked on its own. With the app's own
+    # CacheManager bean in place Boot ignores it; bench.cache-mode is what actually disables caching.
+    type: ${BENCH_SPRING_CACHE_TYPE:redis}

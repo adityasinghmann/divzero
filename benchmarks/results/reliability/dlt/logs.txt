@@ -1,0 +1,129 @@
+judge-1  | 2026-10-19T04:23:27.433Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] com.divzero.worker.JudgeWorker           : Consumed SubmissionCreated event submissionId=benchdlt1792383804 problemId=cmvepiuum3ki9n325ivvop3k7p7xtfqgrnf
+judge-1  | 2026-10-19T04:23:29.943Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] o.a.k.c.c.internals.LegacyKafkaConsumer  : [Consumer clientId=consumer-divzero-judge-workers-3, groupId=divzero-judge-workers] Seeking to offset 16 for partition divzero.submission.created-0
+judge-1  | 2026-10-19T04:23:29.957Z ERROR 1 --- [divzero-api] [ntainer#0-0-C-1] o.s.k.l.KafkaMessageListenerContainer    : Error handler threw an exception
+judge-1  | 
+judge-1  | org.springframework.kafka.KafkaException: Seek to current after exception
+judge-1  | 	at org.springframework.kafka.listener.SeekUtils.seekOrRecover(SeekUtils.java:227) ~[spring-kafka-3.2.5.jar!/:3.2.5]
+judge-1  | 	at org.springframework.kafka.listener.DefaultErrorHandler.handleRemaining(DefaultErrorHandler.java:168) ~[spring-kafka-3.2.5.jar!/:3.2.5]
+judge-1  | 	at org.springframework.kafka.listener.KafkaMessageListenerContainer$ListenerConsumer.invokeErrorHandler(KafkaMessageListenerContainer.java:2835) ~[spring-kafka-3.2.5.jar!/:3.2.5]
+judge-1  | 	at org.springframework.kafka.listener.KafkaMessageListenerContainer$ListenerConsumer.lambda$doInvokeRecordListener$53(KafkaMessageListenerContainer.java:2712) ~[spring-kafka-3.2.5.jar!/:3.2.5]
+judge-1  | 	at io.micrometer.observation.Observation.observe(Observation.java:565) ~[micrometer-observation-1.13.8.jar!/:1.13.8]
+judge-1  | 	at org.springframework.kafka.listener.KafkaMessageListenerContainer$ListenerConsumer.doInvokeRecordListener(KafkaMessageListenerContainer.java:2698) ~[spring-kafka-3.2.5.jar!/:3.2.5]
+judge-1  | 	at org.springframework.kafka.listener.KafkaMessageListenerContainer$ListenerConsumer.doInvokeWithRecords(KafkaMessageListenerContainer.java:2540) ~[spring-kafka-3.2.5.jar!/:3.2.5]
+judge-1  | 	at org.springframework.kafka.listener.KafkaMessageListenerContainer$ListenerConsumer.invokeRecordListener(KafkaMessageListenerContainer.java:2429) ~[spring-kafka-3.2.5.jar!/:3.2.5]
+judge-1  | 	at org.springframework.kafka.listener.KafkaMessageListenerContainer$ListenerConsumer.invokeListener(KafkaMessageListenerContainer.java:2084) ~[spring-kafka-3.2.5.jar!/:3.2.5]
+judge-1  | 	at org.springframework.kafka.listener.KafkaMessageListenerContainer$ListenerConsumer.invokeIfHaveRecords(KafkaMessageListenerContainer.java:1460) ~[spring-kafka-3.2.5.jar!/:3.2.5]
+judge-1  | 	at org.springframework.kafka.listener.KafkaMessageListenerContainer$ListenerConsumer.pollAndInvoke(KafkaMessageListenerContainer.java:1425) ~[spring-kafka-3.2.5.jar!/:3.2.5]
+judge-1  | 	at org.springframework.kafka.listener.KafkaMessageListenerContainer$ListenerConsumer.run(KafkaMessageListenerContainer.java:1295) ~[spring-kafka-3.2.5.jar!/:3.2.5]
+judge-1  | 	at java.base/java.util.concurrent.CompletableFuture$AsyncRun.run(Unknown Source) ~[na:na]
+judge-1  | 	at java.base/java.lang.Thread.run(Unknown Source) ~[na:na]
+judge-1  | Caused by: org.springframework.kafka.listener.ListenerExecutionFailedException: Listener method 'public void com.divzero.worker.JudgeWorker.handleSubmissionCreated(com.divzero.event.SubmissionCreatedEvent)' threw exception
+judge-1  | 	at org.springframework.kafka.listener.KafkaMessageListenerContainer$ListenerConsumer.decorateException(KafkaMessageListenerContainer.java:2868) ~[spring-kafka-3.2.5.jar!/:3.2.5]
+judge-1  | 	at org.springframework.kafka.listener.KafkaMessageListenerContainer$ListenerConsumer.doInvokeOnMessage(KafkaMessageListenerContainer.java:2813) ~[spring-kafka-3.2.5.jar!/:3.2.5]
+judge-1  | 	at org.springframework.kafka.listener.KafkaMessageListenerContainer$ListenerConsumer.invokeOnMessage(KafkaMessageListenerContainer.java:2777) ~[spring-kafka-3.2.5.jar!/:3.2.5]
+judge-1  | 	at org.springframework.kafka.listener.KafkaMessageListenerContainer$ListenerConsumer.lambda$doInvokeRecordListener$53(KafkaMessageListenerContainer.java:2700) ~[spring-kafka-3.2.5.jar!/:3.2.5]
+judge-1  | 	... 10 common frames omitted
+judge-1  | 	Suppressed: org.springframework.kafka.listener.ListenerExecutionFailedException: Restored Stack Trace
+judge-1  | 		at org.springframework.kafka.listener.adapter.MessagingMessageListenerAdapter.invokeHandler(MessagingMessageListenerAdapter.java:434) ~[spring-kafka-3.2.5.jar!/:3.2.5]
+judge-1  | 		at org.springframework.kafka.listener.adapter.MessagingMessageListenerAdapter.invoke(MessagingMessageListenerAdapter.java:383) ~[spring-kafka-3.2.5.jar!/:3.2.5]
+judge-1  | 		at org.springframework.kafka.listener.adapter.RecordMessagingMessageListenerAdapter.onMessage(RecordMessagingMessageListenerAdapter.java:85) ~[spring-kafka-3.2.5.jar!/:3.2.5]
+judge-1  | 		at org.springframework.kafka.listener.adapter.RecordMessagingMessageListenerAdapter.onMessage(RecordMessagingMessageListenerAdapter.java:50) ~[spring-kafka-3.2.5.jar!/:3.2.5]
+judge-1  | 		at org.springframework.kafka.listener.KafkaMessageListenerContainer$ListenerConsumer.doInvokeOnMessage(KafkaMessageListenerContainer.java:2799) ~[spring-kafka-3.2.5.jar!/:3.2.5]
+judge-1  | Caused by: java.lang.IllegalArgumentException: Submission not found: benchdlt1792383804
+judge-1  | 	at com.divzero.service.impl.SubmissionServiceImpl.lambda$3(SubmissionServiceImpl.java:161) ~[!/:1.0.0]
+judge-1  | 	at java.base/java.util.Optional.orElseThrow(Unknown Source) ~[na:na]
+judge-1  | 	at com.divzero.service.impl.SubmissionServiceImpl.markRunning(SubmissionServiceImpl.java:161) ~[!/:1.0.0]
+judge-1  | 	at jdk.internal.reflect.GeneratedMethodAccessor49.invoke(Unknown Source) ~[na:na]
+judge-1  | 	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(Unknown Source) ~[na:na]
+judge-1  | 	at java.base/java.lang.reflect.Method.invoke(Unknown Source) ~[na:na]
+judge-1  | 	at org.springframework.aop.support.AopUtils.invokeJoinpointUsingReflection(AopUtils.java:355) ~[spring-aop-6.1.15.jar!/:6.1.15]
+judge-1  | 	at org.springframework.aop.framework.ReflectiveMethodInvocation.invokeJoinpoint(ReflectiveMethodInvocation.java:196) ~[spring-aop-6.1.15.jar!/:6.1.15]
+judge-1  | 	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:163) ~[spring-aop-6.1.15.jar!/:6.1.15]
+judge-1  | 	at org.springframework.aop.framework.CglibAopProxy$CglibMethodInvocation.proceed(CglibAopProxy.java:768) ~[spring-aop-6.1.15.jar!/:6.1.15]
+judge-1  | 	at org.springframework.transaction.interceptor.TransactionAspectSupport.invokeWithinTransaction(TransactionAspectSupport.java:379) ~[spring-tx-6.1.15.jar!/:6.1.15]
+judge-1  | 	at org.springframework.transaction.interceptor.TransactionInterceptor.invoke(TransactionInterceptor.java:119) ~[spring-tx-6.1.15.jar!/:6.1.15]
+judge-1  | 	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:184) ~[spring-aop-6.1.15.jar!/:6.1.15]
+judge-1  | 	at org.springframework.aop.framework.CglibAopProxy$CglibMethodInvocation.proceed(CglibAopProxy.java:768) ~[spring-aop-6.1.15.jar!/:6.1.15]
+judge-1  | 	at org.springframework.aop.framework.CglibAopProxy$DynamicAdvisedInterceptor.intercept(CglibAopProxy.java:720) ~[spring-aop-6.1.15.jar!/:6.1.15]
+judge-1  | 	at com.divzero.service.impl.SubmissionServiceImpl$$SpringCGLIB$$0.markRunning(<generated>) ~[!/:1.0.0]
+judge-1  | 	at com.divzero.worker.JudgeWorker.handleSubmissionCreated(JudgeWorker.java:42) ~[!/:1.0.0]
+judge-1  | 	at jdk.internal.reflect.GeneratedMethodAccessor48.invoke(Unknown Source) ~[na:na]
+judge-1  | 	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(Unknown Source) ~[na:na]
+judge-1  | 	at java.base/java.lang.reflect.Method.invoke(Unknown Source) ~[na:na]
+judge-1  | 	at org.springframework.messaging.handler.invocation.InvocableHandlerMethod.doInvoke(InvocableHandlerMethod.java:169) ~[spring-messaging-6.1.15.jar!/:6.1.15]
+judge-1  | 	at org.springframework.kafka.listener.adapter.KotlinAwareInvocableHandlerMethod.doInvoke(KotlinAwareInvocableHandlerMethod.java:45) ~[spring-kafka-3.2.5.jar!/:3.2.5]
+judge-1  | 	at org.springframework.messaging.handler.invocation.InvocableHandlerMethod.invoke(InvocableHandlerMethod.java:119) ~[spring-messaging-6.1.15.jar!/:6.1.15]
+judge-1  | 	at org.springframework.kafka.listener.adapter.HandlerAdapter.invoke(HandlerAdapter.java:70) ~[spring-kafka-3.2.5.jar!/:3.2.5]
+judge-1  | 	at org.springframework.kafka.listener.adapter.MessagingMessageListenerAdapter.invokeHandler(MessagingMessageListenerAdapter.java:419) ~[spring-kafka-3.2.5.jar!/:3.2.5]
+judge-1  | 	at org.springframework.kafka.listener.adapter.MessagingMessageListenerAdapter.invoke(MessagingMessageListenerAdapter.java:383) ~[spring-kafka-3.2.5.jar!/:3.2.5]
+judge-1  | 	at org.springframework.kafka.listener.adapter.RecordMessagingMessageListenerAdapter.onMessage(RecordMessagingMessageListenerAdapter.java:85) ~[spring-kafka-3.2.5.jar!/:3.2.5]
+judge-1  | 	at org.springframework.kafka.listener.adapter.RecordMessagingMessageListenerAdapter.onMessage(RecordMessagingMessageListenerAdapter.java:50) ~[spring-kafka-3.2.5.jar!/:3.2.5]
+judge-1  | 	at org.springframework.kafka.listener.KafkaMessageListenerContainer$ListenerConsumer.doInvokeOnMessage(KafkaMessageListenerContainer.java:2799) ~[spring-kafka-3.2.5.jar!/:3.2.5]
+judge-1  | 	... 12 common frames omitted
+judge-1  | 
+judge-1  | 2026-10-19T04:23:30.193Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] com.divzero.worker.JudgeWorker           : Consumed SubmissionCreated event submissionId=benchdlt1792383804 problemId=cmvepiuum3ki9n325ivvop3k7p7xtfqgrnf
+judge-1  | 2026-10-19T04:23:32.201Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] o.a.k.c.c.internals.LegacyKafkaConsumer  : [Consumer clientId=consumer-divzero-judge-workers-3, groupId=divzero-judge-workers] Seeking to offset 16 for partition divzero.submission.created-0
+judge-1  | 2026-10-19T04:23:32.201Z ERROR 1 --- [divzero-api] [ntainer#0-0-C-1] o.s.k.l.KafkaMessageListenerContainer    : Error handler threw an exception
+judge-1  | 
+judge-1  | org.springframework.kafka.KafkaException: Seek to current after exception
+judge-1  | 	at org.springframework.kafka.listener.SeekUtils.seekOrRecover(SeekUtils.java:227) ~[spring-kafka-3.2.5.jar!/:3.2.5]
+judge-1  | 	at org.springframework.kafka.listener.DefaultErrorHandler.handleRemaining(DefaultErrorHandler.java:168) ~[spring-kafka-3.2.5.jar!/:3.2.5]
+judge-1  | 	at org.springframework.kafka.listener.KafkaMessageListenerContainer$ListenerConsumer.invokeErrorHandler(KafkaMessageListenerContainer.java:2835) ~[spring-kafka-3.2.5.jar!/:3.2.5]
+judge-1  | 	at org.springframework.kafka.listener.KafkaMessageListenerContainer$ListenerConsumer.lambda$doInvokeRecordListener$53(KafkaMessageListenerContainer.java:2712) ~[spring-kafka-3.2.5.jar!/:3.2.5]
+judge-1  | 	at io.micrometer.observation.Observation.observe(Observation.java:565) ~[micrometer-observation-1.13.8.jar!/:1.13.8]
+judge-1  | 	at org.springframework.kafka.listener.KafkaMessageListenerContainer$ListenerConsumer.doInvokeRecordListener(KafkaMessageListenerContainer.java:2698) ~[spring-kafka-3.2.5.jar!/:3.2.5]
+judge-1  | 	at org.springframework.kafka.listener.KafkaMessageListenerContainer$ListenerConsumer.doInvokeWithRecords(KafkaMessageListenerContainer.java:2540) ~[spring-kafka-3.2.5.jar!/:3.2.5]
+judge-1  | 	at org.springframework.kafka.listener.KafkaMessageListenerContainer$ListenerConsumer.invokeRecordListener(KafkaMessageListenerContainer.java:2429) ~[spring-kafka-3.2.5.jar!/:3.2.5]
+judge-1  | 	at org.springframework.kafka.listener.KafkaMessageListenerContainer$ListenerConsumer.invokeListener(KafkaMessageListenerContainer.java:2084) ~[spring-kafka-3.2.5.jar!/:3.2.5]
+judge-1  | 	at org.springframework.kafka.listener.KafkaMessageListenerContainer$ListenerConsumer.invokeIfHaveRecords(KafkaMessageListenerContainer.java:1460) ~[spring-kafka-3.2.5.jar!/:3.2.5]
+judge-1  | 	at org.springframework.kafka.listener.KafkaMessageListenerContainer$ListenerConsumer.pollAndInvoke(KafkaMessageListenerContainer.java:1425) ~[spring-kafka-3.2.5.jar!/:3.2.5]
+judge-1  | 	at org.springframework.kafka.listener.KafkaMessageListenerContainer$ListenerConsumer.run(KafkaMessageListenerContainer.java:1295) ~[spring-kafka-3.2.5.jar!/:3.2.5]
+judge-1  | 	at java.base/java.util.concurrent.CompletableFuture$AsyncRun.run(Unknown Source) ~[na:na]
+judge-1  | 	at java.base/java.lang.Thread.run(Unknown Source) ~[na:na]
+judge-1  | Caused by: org.springframework.kafka.listener.ListenerExecutionFailedException: Listener method 'public void com.divzero.worker.JudgeWorker.handleSubmissionCreated(com.divzero.event.SubmissionCreatedEvent)' threw exception
+judge-1  | 	at org.springframework.kafka.listener.KafkaMessageListenerContainer$ListenerConsumer.decorateException(KafkaMessageListenerContainer.java:2868) ~[spring-kafka-3.2.5.jar!/:3.2.5]
+judge-1  | 	at org.springframework.kafka.listener.KafkaMessageListenerContainer$ListenerConsumer.doInvokeOnMessage(KafkaMessageListenerContainer.java:2813) ~[spring-kafka-3.2.5.jar!/:3.2.5]
+judge-1  | 	at org.springframework.kafka.listener.KafkaMessageListenerContainer$ListenerConsumer.invokeOnMessage(KafkaMessageListenerContainer.java:2777) ~[spring-kafka-3.2.5.jar!/:3.2.5]
+judge-1  | 	at org.springframework.kafka.listener.KafkaMessageListenerContainer$ListenerConsumer.lambda$doInvokeRecordListener$53(KafkaMessageListenerContainer.java:2700) ~[spring-kafka-3.2.5.jar!/:3.2.5]
+judge-1  | 	... 10 common frames omitted
+judge-1  | 	Suppressed: org.springframework.kafka.listener.ListenerExecutionFailedException: Restored Stack Trace
+judge-1  | 		at org.springframework.kafka.listener.adapter.MessagingMessageListenerAdapter.invokeHandler(MessagingMessageListenerAdapter.java:434) ~[spring-kafka-3.2.5.jar!/:3.2.5]
+judge-1  | 		at org.springframework.kafka.listener.adapter.MessagingMessageListenerAdapter.invoke(MessagingMessageListenerAdapter.java:383) ~[spring-kafka-3.2.5.jar!/:3.2.5]
+judge-1  | 		at org.springframework.kafka.listener.adapter.RecordMessagingMessageListenerAdapter.onMessage(RecordMessagingMessageListenerAdapter.java:85) ~[spring-kafka-3.2.5.jar!/:3.2.5]
+judge-1  | 		at org.springframework.kafka.listener.adapter.RecordMessagingMessageListenerAdapter.onMessage(RecordMessagingMessageListenerAdapter.java:50) ~[spring-kafka-3.2.5.jar!/:3.2.5]
+judge-1  | 		at org.springframework.kafka.listener.KafkaMessageListenerContainer$ListenerConsumer.doInvokeOnMessage(KafkaMessageListenerContainer.java:2799) ~[spring-kafka-3.2.5.jar!/:3.2.5]
+judge-1  | Caused by: java.lang.IllegalArgumentException: Submission not found: benchdlt1792383804
+judge-1  | 	at com.divzero.service.impl.SubmissionServiceImpl.lambda$3(SubmissionServiceImpl.java:161) ~[!/:1.0.0]
+judge-1  | 	at java.base/java.util.Optional.orElseThrow(Unknown Source) ~[na:na]
+judge-1  | 	at com.divzero.service.impl.SubmissionServiceImpl.markRunning(SubmissionServiceImpl.java:161) ~[!/:1.0.0]
+judge-1  | 	at jdk.internal.reflect.GeneratedMethodAccessor49.invoke(Unknown Source) ~[na:na]
+judge-1  | 	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(Unknown Source) ~[na:na]
+judge-1  | 	at java.base/java.lang.reflect.Method.invoke(Unknown Source) ~[na:na]
+judge-1  | 	at org.springframework.aop.support.AopUtils.invokeJoinpointUsingReflection(AopUtils.java:355) ~[spring-aop-6.1.15.jar!/:6.1.15]
+judge-1  | 	at org.springframework.aop.framework.ReflectiveMethodInvocation.invokeJoinpoint(ReflectiveMethodInvocation.java:196) ~[spring-aop-6.1.15.jar!/:6.1.15]
+judge-1  | 	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:163) ~[spring-aop-6.1.15.jar!/:6.1.15]
+judge-1  | 	at org.springframework.aop.framework.CglibAopProxy$CglibMethodInvocation.proceed(CglibAopProxy.java:768) ~[spring-aop-6.1.15.jar!/:6.1.15]
+judge-1  | 	at org.springframework.transaction.interceptor.TransactionAspectSupport.invokeWithinTransaction(TransactionAspectSupport.java:379) ~[spring-tx-6.1.15.jar!/:6.1.15]
+judge-1  | 	at org.springframework.transaction.interceptor.TransactionInterceptor.invoke(TransactionInterceptor.java:119) ~[spring-tx-6.1.15.jar!/:6.1.15]
+judge-1  | 	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:184) ~[spring-aop-6.1.15.jar!/:6.1.15]
+judge-1  | 	at org.springframework.aop.framework.CglibAopProxy$CglibMethodInvocation.proceed(CglibAopProxy.java:768) ~[spring-aop-6.1.15.jar!/:6.1.15]
+judge-1  | 	at org.springframework.aop.framework.CglibAopProxy$DynamicAdvisedInterceptor.intercept(CglibAopProxy.java:720) ~[spring-aop-6.1.15.jar!/:6.1.15]
+judge-1  | 	at com.divzero.service.impl.SubmissionServiceImpl$$SpringCGLIB$$0.markRunning(<generated>) ~[!/:1.0.0]
+judge-1  | 	at com.divzero.worker.JudgeWorker.handleSubmissionCreated(JudgeWorker.java:42) ~[!/:1.0.0]
+judge-1  | 	at jdk.internal.reflect.GeneratedMethodAccessor48.invoke(Unknown Source) ~[na:na]
+judge-1  | 	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(Unknown Source) ~[na:na]
+judge-1  | 	at java.base/java.lang.reflect.Method.invoke(Unknown Source) ~[na:na]
+judge-1  | 	at org.springframework.messaging.handler.invocation.InvocableHandlerMethod.doInvoke(InvocableHandlerMethod.java:169) ~[spring-messaging-6.1.15.jar!/:6.1.15]
+judge-1  | 	at org.springframework.kafka.listener.adapter.KotlinAwareInvocableHandlerMethod.doInvoke(KotlinAwareInvocableHandlerMethod.java:45) ~[spring-kafka-3.2.5.jar!/:3.2.5]
+judge-1  | 	at org.springframework.messaging.handler.invocation.InvocableHandlerMethod.invoke(InvocableHandlerMethod.java:119) ~[spring-messaging-6.1.15.jar!/:6.1.15]
+judge-1  | 	at org.springframework.kafka.listener.adapter.HandlerAdapter.invoke(HandlerAdapter.java:70) ~[spring-kafka-3.2.5.jar!/:3.2.5]
+judge-1  | 	at org.springframework.kafka.listener.adapter.MessagingMessageListenerAdapter.invokeHandler(MessagingMessageListenerAdapter.java:419) ~[spring-kafka-3.2.5.jar!/:3.2.5]
+judge-1  | 	at org.springframework.kafka.listener.adapter.MessagingMessageListenerAdapter.invoke(MessagingMessageListenerAdapter.java:383) ~[spring-kafka-3.2.5.jar!/:3.2.5]
+judge-1  | 	at org.springframework.kafka.listener.adapter.RecordMessagingMessageListenerAdapter.onMessage(RecordMessagingMessageListenerAdapter.java:85) ~[spring-kafka-3.2.5.jar!/:3.2.5]
+judge-1  | 	at org.springframework.kafka.listener.adapter.RecordMessagingMessageListenerAdapter.onMessage(RecordMessagingMessageListenerAdapter.java:50) ~[spring-kafka-3.2.5.jar!/:3.2.5]
+judge-1  | 	at org.springframework.kafka.listener.KafkaMessageListenerContainer$ListenerConsumer.doInvokeOnMessage(KafkaMessageListenerContainer.java:2799) ~[spring-kafka-3.2.5.jar!/:3.2.5]
+judge-1  | 	... 12 common frames omitted
+judge-1  | 
+judge-1  | 2026-10-19T04:23:32.212Z  INFO 1 --- [divzero-api] [ntainer#0-0-C-1] com.divzero.worker.JudgeWorker           : Consumed SubmissionCreated event submissionId=benchdlt1792383804 problemId=cmvepiuum3ki9n325ivvop3k7p7xtfqgrnf
+judge-1  | 2026-10-19T04:23:33.085Z ERROR 1 --- [divzero-api] [ntainer#3-0-C-1] c.d.worker.SubmissionDeadLetterListener  : SubmissionCreated event reached DLT submissionId=benchdlt1792383804 problemId=cmvepiuum3ki9n325ivvop3k7p7xtfqgrnf
+judge-1  | 2026-10-19T04:23:33.093Z ERROR 1 --- [divzero-api] [ntainer#3-0-C-1] c.d.worker.SubmissionDeadLetterListener  : Dead-lettered submission does not exist submissionId=benchdlt1792383804

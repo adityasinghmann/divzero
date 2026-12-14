@@ -1,0 +1,172 @@
+# Production stack for a single Linux VM (see DEPLOYMENT.md).
+#
+#   docker compose -f docker-compose.prod.yml --env-file .env.production up -d --build
+#
+# Differences from the development docker-compose.yml:
+#   - Only Caddy publishes ports (80/443). PostgreSQL, Kafka, Redis, the API and the judge are
+#     reachable only on the internal compose network.
+#   - Every secret comes from .env.production; startup fails loudly if one is missing.
+#   - Caddy terminates HTTPS (automatic Let's Encrypt) and serves the client and /api from one
+#     origin, so the browser never makes a cross-origin request.
+#   - Restart policies, log rotation and explicit memory budgets sized for a small VM.
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: divzero
+      POSTGRES_USER: divzero
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env.production}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U divzero -d divzero"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    logging: *logging
+
+  kafka:
+    image: apache/kafka:3.7.0
+    restart: unless-stopped
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,CONTROLLER:PLAINTEXT
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+      # Submissions are notifications, not the record (PostgreSQL is), so a few days is plenty.
+      KAFKA_LOG_RETENTION_HOURS: 72
+      KAFKA_HEAP_OPTS: "-Xms256m -Xmx512m"
+    volumes:
+      - kafka-data:/var/lib/kafka/data
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list >/dev/null 2>&1"]
+      interval: 10s
+      timeout: 10s
+      retries: 12
+    logging: *logging
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?set REDIS_PASSWORD in .env.production}
+    command: ["sh", "-c", "exec redis-server --requirepass \"$$REDIS_PASSWORD\" --appendonly yes --maxmemory 128mb --maxmemory-policy allkeys-lru"]
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a \"$$REDIS_PASSWORD\" --no-auth-warning ping | grep -q PONG"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    logging: *logging
+
+  # Public API. No Docker socket: it never runs submissions.
+  api:
+    build:
+      context: ./api
+    image: divzero-api:local
+    restart: unless-stopped
+    environment: &api-environment
+      PORT: 3000
+      JAVA_TOOL_OPTIONS: "-Xms256m -Xmx384m"
+      DATABASE_URL: jdbc:postgresql://postgres:5432/divzero
+      DATABASE_USERNAME: divzero
+      DATABASE_PASSWORD: ${POSTGRES_PASSWORD}
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET (32+ random characters) in .env.production}
+      # The browser's origin. Caddy serves the client and the API from the same host, but the
+      # browser still sends an Origin header that Spring checks against this list.
+      FRONTEND_URL: https://${DOMAIN:?set DOMAIN in .env.production}
+      DOCKER_COMMAND: docker
+      # Must be identical on the host and inside the judge container (passed to docker run -v).
+      JUDGE_WORKSPACE_ROOT: /var/lib/divzero-workspaces
+      JUDGE_DOCKER_IMAGE: frolvlad/alpine-gxx
+      JUDGE_MEMORY: 256m
+      JUDGE_CPUS: "0.5"
+      JUDGE_EXECUTION_TIMEOUT_MS: 10000
+      JUDGE_COMPILE_TIMEOUT_MS: 120000
+      RATE_LIMIT_SUBMISSIONS_PER_WINDOW: ${RATE_LIMIT_SUBMISSIONS_PER_WINDOW:-10}
+      RATE_LIMIT_WINDOW_SECONDS: ${RATE_LIMIT_WINDOW_SECONDS:-60}
+      JUDGE_WORKER_ENABLED: "false"
+    depends_on: &api-depends-on
+      postgres:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    logging: *logging
+
+  # Judge worker: same image, consumes Kafka, runs submissions in sibling containers.
+  # The only service with the Docker socket; it publishes no ports.
+  judge:
+    build:
+      context: ./api
+    image: divzero-api:local
+    restart: unless-stopped
+    environment:
+      <<: *api-environment
+      JUDGE_WORKER_ENABLED: "true"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - /var/lib/divzero-workspaces:/var/lib/divzero-workspaces
+    depends_on: *api-depends-on
+    logging: *logging
+
+  client:
+    build:
+      context: ./client
+      args:
+        # Same origin as the page: Caddy routes /api/* to the api service.
+        VITE_API_BASE: /api
+    image: divzero-client:local
+    restart: unless-stopped
+    depends_on:
+      - api
+    logging: *logging
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      DOMAIN: ${DOMAIN}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      - api
+      - client
+    logging: *logging
+
+volumes:
+  postgres-data:
+  kafka-data:
+  redis-data:
+  caddy-data:
+  caddy-config:

@@ -1,0 +1,1 @@
+{'n': 200, 'accepted_202': 200, 'verdicts': 200, 'verdict_counts': {'TIME_LIMIT_EXCEEDED': 1, 'ACCEPTED': 199}, 'first_verdict_s': 55.17225193977356, 'last_verdict_s': 1721.3951635360718, 'verdicts_per_min_overall': 6.971089645302434, 'verdicts_per_min_p10_p90': 7.6117599379973875, 'sse_reconnects': 536, 'duplicate_terminal_events': 0}

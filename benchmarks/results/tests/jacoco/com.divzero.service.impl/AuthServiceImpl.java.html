@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AuthServiceImpl.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">divzero-api</a> &gt; <a href="index.source.html" class="el_package">com.divzero.service.impl</a> &gt; <span class="el_source">AuthServiceImpl.java</span></div><h1>AuthServiceImpl.java</h1><pre class="source lang-java linenums">package com.divzero.service.impl;
+
+import com.auth0.jwt.interfaces.DecodedJWT;
+import com.divzero.dto.SigninRequest;
+import com.divzero.dto.SignupRequest;
+import com.divzero.entity.Role;
+import com.divzero.entity.UserEntity;
+import com.divzero.exception.ApiException;
+import com.divzero.repository.UserRepository;
+import com.divzero.security.AuthenticatedUser;
+import com.divzero.service.AuthService;
+import com.divzero.service.JwtService;
+import java.util.Map;
+import java.util.Optional;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+<span class="fc" id="L24">@Slf4j</span>
+@Service
+@RequiredArgsConstructor
+public class AuthServiceImpl implements AuthService {
+
+    private static final String USERNAME_TAKEN_MESSAGE = &quot;Username already taken&quot;;
+<span class="fc" id="L30">    private static final String INVALID_CREDENTIALS_MESSAGE = &quot;Invalid username or password&quot;;</span>
+
+    private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
+    private final JwtService jwtService;
+
+    // A benign race: two threads may both encode it, and either result is valid.
+    private volatile String dummyHash;
+
+    @Override
+    @Transactional
+    public ResponseEntity&lt;Object&gt; signup(SignupRequest request) {
+<span class="nc bnc" id="L42" title="All 2 branches missed.">        if (userRepository.findByUsername(request.getUsername()).isPresent()) {</span>
+<span class="nc" id="L43">            throw new ApiException(HttpStatus.CONFLICT, USERNAME_TAKEN_MESSAGE);</span>
+        }
+
+<span class="nc" id="L46">        UserEntity user = UserEntity.builder()</span>
+<span class="nc" id="L47">            .name(request.getName())</span>
+<span class="nc" id="L48">            .username(request.getUsername())</span>
+<span class="nc" id="L49">            .password(passwordEncoder.encode(request.getPassword()))</span>
+<span class="nc" id="L50">            .role(Role.USER)</span>
+<span class="nc" id="L51">            .build();</span>
+
+        try {
+            // saveAndFlush, not save: the unique-username violation has to surface inside this
+            // try block. A deferred flush would raise it after the method returns, where the
+            // race guard below could not turn it into a 409.
+<span class="nc" id="L57">            UserEntity saved = userRepository.saveAndFlush(user);</span>
+<span class="nc" id="L58">            return ResponseEntity.status(HttpStatus.CREATED)</span>
+<span class="nc" id="L59">                .body(Map.of(&quot;status&quot;, &quot;ok&quot;, &quot;token&quot;, jwtService.generateToken(saved)));</span>
+<span class="nc" id="L60">        } catch (DataIntegrityViolationException error) {</span>
+            // Two concurrent signups for the same username: the check above passed for both.
+<span class="nc" id="L62">            log.info(&quot;Duplicate username rejected at insert username={}&quot;, request.getUsername());</span>
+<span class="nc" id="L63">            throw new ApiException(HttpStatus.CONFLICT, USERNAME_TAKEN_MESSAGE);</span>
+        }
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public ResponseEntity&lt;Object&gt; signin(SigninRequest request) {
+<span class="fc" id="L70">        Optional&lt;UserEntity&gt; user = userRepository.findByUsername(request.getUsername());</span>
+
+        // An unknown username and a wrong password deliberately produce the same 401 with the
+        // same wording: telling them apart would let anyone enumerate registered usernames.
+        // They must also take the same time. BCrypt dominates the cost of this method, so an
+        // unknown username still pays for one comparison, against a fixed dummy hash.
+<span class="fc" id="L76">        String storedHash = user.map(UserEntity::getPassword).orElse(dummyHash());</span>
+<span class="fc" id="L77">        boolean passwordMatches = passwordEncoder.matches(request.getPassword(), storedHash);</span>
+<span class="pc bpc" id="L78" title="3 of 4 branches missed.">        if (user.isEmpty() || !passwordMatches) {</span>
+<span class="fc" id="L79">            throw new ApiException(HttpStatus.UNAUTHORIZED, INVALID_CREDENTIALS_MESSAGE);</span>
+        }
+
+<span class="nc" id="L82">        return ResponseEntity.ok(</span>
+<span class="nc" id="L83">            Map.of(&quot;status&quot;, &quot;success&quot;, &quot;token&quot;, jwtService.generateToken(user.get()))</span>
+        );
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Optional&lt;AuthenticatedUser&gt; authenticate(String authorizationHeader) {
+<span class="fc" id="L90">        String token = jwtService.extractToken(authorizationHeader);</span>
+<span class="fc" id="L91">        return jwtService.verify(token)</span>
+<span class="fc" id="L92">            .map(this::userIdFromToken)</span>
+<span class="fc" id="L93">            .flatMap(userRepository::findById)</span>
+<span class="fc" id="L94">            .map(user -&gt; new AuthenticatedUser(</span>
+<span class="fc" id="L95">                user.getId(),</span>
+<span class="fc" id="L96">                user.getName(),</span>
+<span class="fc" id="L97">                user.getUsername(),</span>
+<span class="fc" id="L98">                user.getRole()</span>
+<span class="fc" id="L99">            ));</span>
+    }
+
+    /** Encoded once, lazily, with the real encoder so its cost factor matches stored hashes. */
+    private String dummyHash() {
+<span class="fc" id="L104">        String hash = dummyHash;</span>
+<span class="pc bpc" id="L105" title="1 of 2 branches missed.">        if (hash == null) {</span>
+<span class="fc" id="L106">            hash = passwordEncoder.encode(&quot;divzero-timing-equaliser&quot;);</span>
+<span class="fc" id="L107">            dummyHash = hash;</span>
+        }
+<span class="fc" id="L109">        return hash;</span>
+    }
+
+    private String userIdFromToken(DecodedJWT decodedJWT) {
+<span class="fc" id="L113">        String subject = decodedJWT.getSubject();</span>
+<span class="pc bpc" id="L114" title="2 of 4 branches missed.">        if (subject != null &amp;&amp; !subject.isBlank()) {</span>
+<span class="fc" id="L115">            return subject;</span>
+        }
+<span class="nc" id="L117">        return decodedJWT.getClaim(&quot;id&quot;).asString();</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

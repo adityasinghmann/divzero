@@ -11,12 +11,12 @@ import org.springframework.core.env.MapPropertySource;
 /**
  * Derives a per-instance Kafka consumer group id for the submission-completion listener.
  *
- * <p>Completion events must reach <em>every</em> API instance, not one of them. The synchronous
- * submit path parks the caller on an in-process {@code CompletableFuture}, so if instance A holds
- * the waiting future and a shared consumer group hands the completion event to instance B, A's
- * future never completes and the request blocks until it times out. Giving each instance its own
- * group id turns the completion topic into a broadcast: every instance sees every event, releases
- * any future it happens to be holding, and ignores the rest.
+ * <p>Completion events must reach <em>every</em> API instance, not one of them. A client's SSE
+ * stream for a submission is held by whichever instance it happened to connect to, so if instance
+ * A holds the stream and a shared consumer group hands the completion event to instance B, A would
+ * never push the verdict. Giving each instance its own group id turns the completion topic into a
+ * broadcast: every instance sees every event, pushes it to any stream it happens to hold, and the
+ * idempotent completion handler turns the extra database work into a no-op.
  *
  * <p>Implemented as an {@link EnvironmentPostProcessor} rather than the alternatives because
  * {@code @KafkaListener(groupId = "...")} resolves a property placeholder, not a bean reference, so
