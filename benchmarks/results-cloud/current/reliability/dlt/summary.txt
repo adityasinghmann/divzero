@@ -1,0 +1,22 @@
+## listener attempts (judge log: Consumed SubmissionCreated event submissionId=benchdlt1797509077)
+judge-1 2026-12-17T12:04:38.594Z
+judge-1 2026-12-17T12:04:40.644Z
+judge-1 2026-12-17T12:04:42.653Z
+
+## error-handler log lines mentioning the record
+Caused by: java.lang.IllegalArgumentException: Submission not found: benchdlt1797509077
+
+## dead-letter handler
+api-1 2026-12-17T12:04:43.232Z SubmissionCreated event reached DLT
+api-1 2026-12-17T12:04:43.248Z Dead-lettered submission does not exist
+
+## record on divzero.submission.created.DLT (headers added by DeadLetterPublishingRecoverer)
+records for benchdlt1797509077 : 1
+kafka_dlt-original-topic: divzero.submission.created
+kafka_dlt-original-consumer-group: divzero-judge-workers
+kafka_dlt-exception-fqcn: org.springframework.kafka.listener.ListenerExecutionFailedException
+kafka_dlt-exception-cause-fqcn: java.lang.IllegalArgumentException
+kafka_dlt-exception-message contains: Submission not found: benchdlt1797509077
+
+## submission row (expected: none)
+0

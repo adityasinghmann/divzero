@@ -1,2 +1,0 @@
-2026-12-14T11:23:38.650Z  INFO 1 --- [divzero-api] [           main] com.divzero.DivZeroApplication           : The following 1 profile is active: "bench"
-2026-12-14T11:23:45.020Z  INFO 1 --- [divzero-api] [           main] com.divzero.bench.BenchConfiguration     : [bench] cache disabled: replacing cacheManager (RedisCacheManager) with NoOpCacheManager

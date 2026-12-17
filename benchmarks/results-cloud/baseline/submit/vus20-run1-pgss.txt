@@ -1,0 +1,13 @@
+ calls | total_ms | mean_ms |                                                                              query                                                                               
+-------+----------+---------+------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ 74666 |   2916.5 |   0.039 | select ue1_0."id",ue1_0."name",ue1_0."password",ue1_0."role",ue1_0."username" from "User" ue1_0 where ue1_0."id"=$1
+ 37333 |   1403.9 |   0.038 | SELECT 1 FROM ONLY "public"."Submission" x WHERE "id" OPERATOR(pg_catalog.=) $1 FOR KEY SHARE OF x
+ 37333 |   7083.2 |   0.190 | insert into "Submission" ("compileTimeMs","executionTimeMs","judgeLogs","language","memoryUsageKb","problemId","resultDetails","status","time","userId","verdict
+ 37333 |   4503.9 |   0.121 | insert into "SubmissionOutbox" ("abandonedAt","attempts","createdAt","lastError","nextAttemptAt","payload","publishedAt","submissionId") values ($1,$2,$3,$4,$5,
+ 37333 |   1220.2 |   0.033 | select tce1_0."id" from "Test" tce1_0 where tce1_0."problemId"=$1 fetch first $2 rows only
+ 37333 |   1468.3 |   0.039 | select count(*) from "Problem" pe1_0 where pe1_0."id"=$1
+ 37333 |    759.2 |   0.020 | SELECT 1 FROM ONLY "public"."Problem" x WHERE "id" OPERATOR(pg_catalog.=) $1 FOR KEY SHARE OF x
+ 37333 |   1478.4 |   0.040 | SELECT 1 FROM ONLY "public"."User" x WHERE "id" OPERATOR(pg_catalog.=) $1 FOR KEY SHARE OF x
+     5 |      0.5 |   0.091 | SELECT typinput=$2::regproc as is_array, typtype, typname, pg_type.oid FROM pg_catalog.pg_type LEFT JOIN (select ns.oid as nspoid, ns.nspname, r.r from pg_names
+(9 rows)
+

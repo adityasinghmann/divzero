@@ -1,0 +1,4 @@
+utc,label,host_avail_mb,host_mem_used_pct,host_swap_pages_per_sec,battery_pct,on_ac,vm_mem_total_mb,vm_mem_avail_mb,vm_load1
+2026-12-17T12:09:38.360Z,e2e-run1,13506,15.5,0,,n/a,15983,13506,3.45
+2026-12-17T12:10:10.643Z,e2e-run2,13472,15.7,0,,n/a,15983,13472,2.58
+2026-12-17T12:10:43.676Z,e2e-run3,13413,16.1,0,,n/a,15983,13413,1.82

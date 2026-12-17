@@ -1,0 +1,57 @@
+[12:04:15] === step cache
+[12:04:15] mode=redis: restarting api
+[12:04:16] api healthy
+[12:04:17] mode=redis endpoint=problems: warmup 15s
+[12:04:32] mode=redis endpoint=problems run=1
+[12:05:38] mode=redis endpoint=problems run=2
+[12:06:44] mode=redis endpoint=problems run=3
+[12:07:50] mode=redis endpoint=problem: warmup 15s
+[12:08:06] mode=redis endpoint=problem run=1
+[12:09:12] mode=redis endpoint=problem run=2
+[12:10:17] mode=redis endpoint=problem run=3
+[12:11:24] mode=redis endpoint=leaderboard: warmup 15s
+[12:11:39] mode=redis endpoint=leaderboard run=1
+[12:12:45] mode=redis endpoint=leaderboard run=2
+[12:13:51] mode=redis endpoint=leaderboard run=3
+[12:14:56] mode=none: restarting api
+[12:15:06] api healthy
+[12:15:08] mode=none endpoint=problems: warmup 15s
+[12:15:23] mode=none endpoint=problems run=1
+[12:16:29] mode=none endpoint=problems run=2
+[12:17:35] mode=none endpoint=problems run=3
+[12:18:41] mode=none endpoint=problem: warmup 15s
+[12:18:57] mode=none endpoint=problem run=1
+[12:20:03] mode=none endpoint=problem run=2
+[12:21:08] mode=none endpoint=problem run=3
+[12:22:15] mode=none endpoint=leaderboard: warmup 15s
+[12:22:30] mode=none endpoint=leaderboard run=1
+[12:23:36] mode=none endpoint=leaderboard run=2
+[12:24:42] mode=none endpoint=leaderboard run=3
+[12:25:49] cache runs complete
+[12:25:49] === step recheck
+[12:25:59] api healthy
+[12:27:00] recheck endpoint=problems mode=none rep=1
+[12:28:14] api healthy
+[12:29:16] recheck endpoint=problems mode=redis rep=1
+[12:30:30] api healthy
+[12:31:31] recheck endpoint=problems mode=redis rep=2
+[12:32:42] api healthy
+[12:33:43] recheck endpoint=problems mode=none rep=2
+[12:34:57] api healthy
+[12:35:59] recheck endpoint=problems mode=none rep=3
+[12:37:09] api healthy
+[12:38:11] recheck endpoint=problems mode=redis rep=3
+[12:39:22] api healthy
+[12:40:23] recheck endpoint=problem mode=none rep=1
+[12:41:34] api healthy
+[12:42:35] recheck endpoint=problem mode=redis rep=1
+[12:43:49] api healthy
+[12:44:51] recheck endpoint=problem mode=redis rep=2
+[12:46:05] api healthy
+[12:47:06] recheck endpoint=problem mode=none rep=2
+[12:48:17] api healthy
+[12:49:18] recheck endpoint=problem mode=none rep=3
+[12:50:33] api healthy
+[12:51:34] recheck endpoint=problem mode=redis rep=3
+[12:52:35] cache recheck complete
+[12:52:35] === all steps finished

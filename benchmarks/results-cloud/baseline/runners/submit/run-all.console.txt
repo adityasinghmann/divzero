@@ -1,0 +1,24 @@
+[12:04:28] === step submit
+[12:04:28] stopping judge; raising the rate limit on api for this test
+[12:04:42] api healthy
+[12:04:53] submit vus=20 run=1
+[12:06:00] submit vus=20 run=2
+[12:07:06] submit vus=20 run=3
+[12:08:24] submit vus=50 run=1
+[12:09:30] submit vus=50 run=2
+[12:10:37] submit vus=50 run=3
+[12:11:44] waiting for the outbox relay to drain
+  rows  |         first_created         |        last_published         | span_s | p50_relay_lag_ms | p95_relay_lag_ms | max_relay_lag_ms | abandoned 
+--------+-------------------------------+-------------------------------+--------+------------------+------------------+------------------+-----------
+ 379504 | 2026-12-17 12:04:44.186662+00 | 2026-12-17 12:12:23.388239+00 |  459.2 |          53527.0 |         106188.2 |         113540.6 |         0
+(1 row)
+
+[12:12:24] cleaning up benchmark submissions
+DELETE 379504
+VACUUM
+ERROR:  could not resize shared memory segment "/PostgreSQL.508561352" to 67128768 bytes: No space left on device
+[12:12:36] judge consumer group lag 0
+[12:12:36] restoring api defaults and restarting judge
+[12:13:00] api healthy
+[12:13:00] submit runs complete
+[12:13:00] === all steps finished

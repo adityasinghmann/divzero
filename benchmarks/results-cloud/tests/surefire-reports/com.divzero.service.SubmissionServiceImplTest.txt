@@ -1,4 +1,0 @@
--------------------------------------------------------------------------------
-Test set: com.divzero.service.SubmissionServiceImplTest
--------------------------------------------------------------------------------
-Tests run: 15, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.480 s -- in com.divzero.service.SubmissionServiceImplTest

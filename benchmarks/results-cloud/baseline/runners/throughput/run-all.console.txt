@@ -1,0 +1,27 @@
+[12:04:48] === step throughput
+[12:04:48] judge concurrency=1 partitions=3
+[12:04:51] api healthy
+[12:05:15] throughput c1-p3-run1: 200 submissions at once
+{'n': 200, 'accepted_202': 200, 'verdicts': 200, 'verdict_counts': {'ACCEPTED': 200}, 'first_verdict_s': 7.792917728424072, 'last_verdict_s': 601.7689099311829, 'verdicts_per_min_overall': 19.9412096603201, 'verdicts_per_min_p10_p90': 20.145716051560196, 'sse_reconnects': 100, 'duplicate_terminal_events': 0}
+[12:15:33] throughput c1-p3-run2: 200 submissions at once
+{'n': 200, 'accepted_202': 200, 'verdicts': 200, 'verdict_counts': {'ACCEPTED': 200}, 'first_verdict_s': 6.14803409576416, 'last_verdict_s': 596.1529850959778, 'verdicts_per_min_overall': 20.129061331577596, 'verdicts_per_min_p10_p90': 20.202967912284965, 'sse_reconnects': 100, 'duplicate_terminal_events': 0}
+[12:25:45] throughput c1-p3-run3: 200 submissions at once
+{'n': 200, 'accepted_202': 200, 'verdicts': 200, 'verdict_counts': {'ACCEPTED': 200}, 'first_verdict_s': 5.960197925567627, 'last_verdict_s': 593.1710495948792, 'verdicts_per_min_overall': 20.23025231625127, 'verdicts_per_min_p10_p90': 20.35928767421833, 'sse_reconnects': 98, 'duplicate_terminal_events': 0}
+[12:35:52] judge concurrency=2 partitions=3
+[12:35:55] api healthy
+[12:36:19] throughput c2-p3-run1: 200 submissions at once
+{'n': 200, 'accepted_202': 200, 'verdicts': 200, 'verdict_counts': {'ACCEPTED': 187, 'COMPILATION_ERROR': 13}, 'first_verdict_s': 6.874929666519165, 'last_verdict_s': 414.1257743835449, 'verdicts_per_min_overall': 28.97670404085048, 'verdicts_per_min_p10_p90': 27.614421146620035, 'sse_reconnects': 45, 'duplicate_terminal_events': 0}
+[12:43:29] throughput c2-p3-run2: 200 submissions at once
+{'n': 200, 'accepted_202': 200, 'verdicts': 200, 'verdict_counts': {'ACCEPTED': 200}, 'first_verdict_s': 5.970001935958862, 'last_verdict_s': 446.39492177963257, 'verdicts_per_min_overall': 26.882026238470342, 'verdicts_per_min_p10_p90': 28.638229152513766, 'sse_reconnects': 40, 'duplicate_terminal_events': 0}
+[12:51:12] throughput c2-p3-run3: 200 submissions at once
+{'n': 200, 'accepted_202': 200, 'verdicts': 200, 'verdict_counts': {'COMPILATION_ERROR': 1, 'ACCEPTED': 199}, 'first_verdict_s': 6.6436381340026855, 'last_verdict_s': 504.9339232444763, 'verdicts_per_min_overall': 23.765485834054175, 'verdicts_per_min_p10_p90': 24.197280017190707, 'sse_reconnects': 58, 'duplicate_terminal_events': 0}
+[12:59:50] judge concurrency=4 partitions=3
+[12:59:53] api healthy
+[13:00:18] throughput c4-p3-run1: 200 submissions at once
+{'n': 200, 'accepted_202': 200, 'verdicts': 200, 'verdict_counts': {'ACCEPTED': 200}, 'first_verdict_s': 7.265872001647949, 'last_verdict_s': 332.1037061214447, 'verdicts_per_min_overall': 36.13329143521151, 'verdicts_per_min_p10_p90': 40.144719367534954, 'sse_reconnects': 10, 'duplicate_terminal_events': 0}
+[13:06:06] throughput c4-p3-run2: 200 submissions at once
+{'n': 200, 'accepted_202': 200, 'verdicts': 200, 'verdict_counts': {'ACCEPTED': 200}, 'first_verdict_s': 6.8816077709198, 'last_verdict_s': 295.44668912887573, 'verdicts_per_min_overall': 40.61646463320333, 'verdicts_per_min_p10_p90': 40.725524277102195, 'sse_reconnects': 0, 'duplicate_terminal_events': 0}
+[13:11:17] throughput c4-p3-run3: 200 submissions at once
+{'n': 200, 'accepted_202': 200, 'verdicts': 200, 'verdict_counts': {'ACCEPTED': 200}, 'first_verdict_s': 6.626869201660156, 'last_verdict_s': 296.0878195762634, 'verdicts_per_min_overall': 40.52851622594072, 'verdicts_per_min_p10_p90': 40.98459455067379, 'sse_reconnects': 0, 'duplicate_terminal_events': 0}
+[13:16:27] throughput runs complete
+[13:16:27] === all steps finished

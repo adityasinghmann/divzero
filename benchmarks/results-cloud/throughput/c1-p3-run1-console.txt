@@ -1,1 +1,0 @@
-{'n': 200, 'accepted_202': 200, 'verdicts': 200, 'verdict_counts': {'ACCEPTED': 200}, 'first_verdict_s': 8.131676197052002, 'last_verdict_s': 635.6529722213745, 'verdicts_per_min_overall': 18.878225265059946, 'verdicts_per_min_p10_p90': 19.009587278402293, 'sse_reconnects': 117, 'duplicate_terminal_events': 0}

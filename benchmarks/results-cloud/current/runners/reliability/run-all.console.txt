@@ -1,0 +1,53 @@
+[12:04:20] === step dlt
+[12:04:38] waiting for the dead-letter handler
+## listener attempts (judge log: Consumed SubmissionCreated event submissionId=benchdlt1797509077)
+judge-1 2026-12-17T12:04:38.594Z
+judge-1 2026-12-17T12:04:40.644Z
+judge-1 2026-12-17T12:04:42.653Z
+
+## error-handler log lines mentioning the record
+Caused by: java.lang.IllegalArgumentException: Submission not found: benchdlt1797509077
+
+## dead-letter handler
+api-1 2026-12-17T12:04:43.232Z SubmissionCreated event reached DLT
+api-1 2026-12-17T12:04:43.248Z Dead-lettered submission does not exist
+
+## record on divzero.submission.created.DLT (headers added by DeadLetterPublishingRecoverer)
+records for benchdlt1797509077 : 1
+kafka_dlt-original-topic: divzero.submission.created
+kafka_dlt-original-consumer-group: divzero-judge-workers
+kafka_dlt-exception-fqcn: org.springframework.kafka.listener.ListenerExecutionFailedException
+kafka_dlt-exception-cause-fqcn: java.lang.IllegalArgumentException
+kafka_dlt-exception-message contains: Submission not found: benchdlt1797509077
+
+## submission row (expected: none)
+0
+[12:06:47] === step multi
+[12:07:00] api2 healthy
+0 api {'api': 'ACCEPTED', 'api2': 'ACCEPTED'} skew=68.93253326416016
+1 api2 {'api': 'ACCEPTED', 'api2': 'ACCEPTED'} skew=9.029626846313477
+2 api {'api': 'ACCEPTED', 'api2': 'ACCEPTED'} skew=2.340555191040039
+3 api2 {'api2': 'ACCEPTED', 'api': 'ACCEPTED'} skew=2.774953842163086
+4 api {'api': 'ACCEPTED', 'api2': 'ACCEPTED'} skew=6.658077239990234
+5 api2 {'api': 'ACCEPTED', 'api2': 'ACCEPTED'} skew=8.276224136352539
+6 api {'api': 'ACCEPTED', 'api2': 'ACCEPTED'} skew=9.531974792480469
+7 api2 {'api': 'ACCEPTED', 'api2': 'ACCEPTED'} skew=8.968830108642578
+8 api {'api': 'ACCEPTED', 'api2': 'ACCEPTED'} skew=8.883476257324219
+9 api2 {'api': 'ACCEPTED', 'api2': 'ACCEPTED'} skew=2.7074813842773438
+10 api {'api': 'ACCEPTED', 'api2': 'ACCEPTED'} skew=2.9044151306152344
+11 api2 {'api2': 'ACCEPTED', 'api': 'ACCEPTED'} skew=6.421327590942383
+12 api {'api': 'ACCEPTED', 'api2': 'ACCEPTED'} skew=1.2896060943603516
+13 api2 {'api': 'ACCEPTED', 'api2': 'ACCEPTED'} skew=0.2148151397705078
+14 api {'api': 'ACCEPTED', 'api2': 'ACCEPTED'} skew=4.544496536254883
+15 api2 {'api': 'ACCEPTED', 'api2': 'ACCEPTED'} skew=4.424333572387695
+16 api {'api': 'ACCEPTED', 'api2': 'ACCEPTED'} skew=8.173465728759766
+17 api2 {'api': 'ACCEPTED', 'api2': 'ACCEPTED'} skew=4.827022552490234
+18 api {'api': 'ACCEPTED', 'api2': 'ACCEPTED'} skew=7.0247650146484375
+19 api2 {'api': 'ACCEPTED', 'api2': 'ACCEPTED'} skew=6.908893585205078
+{'submissions': 20, 'delivered': {'api': 20, 'api2': 20}, 'delivered_on_other_instance': 20, 'both_instances_same_verdict': 20, 'delivery_skew_ms': {'n': 20, 'min': 0.2148151397705078, 'p50': 6.421327590942383, 'p95': 9.531974792480469, 'p99': 68.93253326416016, 'max': 68.93253326416016, 'mean': 8.741843700408936}}
+api: 20 completion events consumed, group 
+api2: 20 completion events consumed, group divzero-submission-completion-b1467a09-194a-4b75-97ad-26adc5e504fe-1
+[12:07:14] === step ratelimit
+[12:07:15] api healthy
+{'sequential_status_sequence': [202, 202, 202, 202, 202, 202, 202, 202, 202, 202, 429, 429, 429, 429, 429], 'sequential_counts': {202: 10, 429: 5}, 'first_rejected_attempt': 11, 'retry_after_values': ['60'], 'rejection_body': {'retryAfterSeconds': 60, 'message': 'Too many submissions. Try again shortly.'}, 'burst_counts': {429: 20, 202: 10}, 'rollover_counts': {202: 1}, 'accepted_ms': {'n': 20, 'min': 9.015798568725586, 'p50': 26.10039710998535, 'p95': 37.77313232421875, 'p99': 46.401262283325195, 'max': 46.401262283325195, 'mean': 26.220178604125977}, 'rejected_ms': {'n': 25, 'min': 4.638195037841797, 'p50': 23.619413375854492, 'p95': 40.37952423095703, 'p99': 41.245460510253906, 'max': 41.245460510253906, 'mean': 22.629070281982422}}
+[12:10:00] === all steps finished

@@ -1,0 +1,17 @@
+[12:05:06] === step outage
+[12:05:07] stopping kafka
+[12:05:10] SUBMITTED 100: HTTP {202: 100}; kafka stays down for 60s more
+[12:06:10] starting kafka
+[12:06:11] waiting for every verdict
+  status  | submissions | max_outbox_attempts | abandoned 
+----------+-------------+---------------------+-----------
+ ACCEPTED |         100 |                   1 |         0
+(1 row)
+
+divzero.submission.created: 100 keys seen 1 time(s)
+divzero.submission.completed: 100 keys seen 1 time(s)
+Starting judge submissionId=: 100 submissions x 1
+Consumed SubmissionCreated event submissionId=: 100 submissions x 1
+Submission completed submissionId=: 100 submissions x 1
+{'submitted': 100, 'accepted_202': 100, 'verdict_received': 100, 'no_verdict': 0, 'more_than_one_terminal_event': 0, 'verdict_counts': {'ACCEPTED': 100}}
+[12:12:00] === all steps finished

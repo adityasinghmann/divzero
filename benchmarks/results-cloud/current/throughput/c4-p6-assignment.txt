@@ -1,0 +1,11 @@
+2026-12-17T13:39:05.507Z  INFO 1 --- [divzero-api] [           main] com.divzero.bench.BenchConfiguration     : [bench] judge listener concurrency set to 4 (group divzero-judge-workers)
+2026-12-17T13:39:07.089Z  INFO 1 --- [divzero-api] [ntainer#2-0-C-1] o.s.k.l.KafkaMessageListenerContainer    : divzero-judge-workers: partitions assigned: [divzero.submission.created-0, divzero.submission.created-1]
+2026-12-17T13:39:07.104Z  INFO 1 --- [divzero-api] [ntainer#2-2-C-1] o.s.k.l.KafkaMessageListenerContainer    : divzero-judge-workers: partitions assigned: [divzero.submission.created-4, divzero.submission.created-5]
+2026-12-17T13:39:07.104Z  INFO 1 --- [divzero-api] [ntainer#2-1-C-1] o.s.k.l.KafkaMessageListenerContainer    : divzero-judge-workers: partitions assigned: [divzero.submission.created-2, divzero.submission.created-3]
+2026-12-17T13:39:10.038Z  INFO 1 --- [divzero-api] [ntainer#2-0-C-1] o.s.k.l.KafkaMessageListenerContainer    : divzero-judge-workers: partitions revoked: [divzero.submission.created-0, divzero.submission.created-1]
+2026-12-17T13:39:10.038Z  INFO 1 --- [divzero-api] [ntainer#2-1-C-1] o.s.k.l.KafkaMessageListenerContainer    : divzero-judge-workers: partitions revoked: [divzero.submission.created-2, divzero.submission.created-3]
+2026-12-17T13:39:10.044Z  INFO 1 --- [divzero-api] [ntainer#2-2-C-1] o.s.k.l.KafkaMessageListenerContainer    : divzero-judge-workers: partitions revoked: [divzero.submission.created-4, divzero.submission.created-5]
+2026-12-17T13:39:10.083Z  INFO 1 --- [divzero-api] [ntainer#2-3-C-1] o.s.k.l.KafkaMessageListenerContainer    : divzero-judge-workers: partitions assigned: [divzero.submission.created-5]
+2026-12-17T13:39:10.088Z  INFO 1 --- [divzero-api] [ntainer#2-0-C-1] o.s.k.l.KafkaMessageListenerContainer    : divzero-judge-workers: partitions assigned: [divzero.submission.created-0, divzero.submission.created-1]
+2026-12-17T13:39:10.185Z  INFO 1 --- [divzero-api] [ntainer#2-2-C-1] o.s.k.l.KafkaMessageListenerContainer    : divzero-judge-workers: partitions assigned: [divzero.submission.created-4]
+2026-12-17T13:39:10.194Z  INFO 1 --- [divzero-api] [ntainer#2-1-C-1] o.s.k.l.KafkaMessageListenerContainer    : divzero-judge-workers: partitions assigned: [divzero.submission.created-2, divzero.submission.created-3]

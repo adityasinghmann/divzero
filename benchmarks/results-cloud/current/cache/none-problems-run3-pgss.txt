@@ -1,0 +1,6 @@
+ calls  | total_ms | mean_ms |                                                                 query                                                                 
+--------+----------+---------+---------------------------------------------------------------------------------------------------------------------------------------
+ 147049 |   5227.1 |   0.036 | select ue1_0."id",ue1_0."name",ue1_0."password",ue1_0."role",ue1_0."username" from "User" ue1_0 where ue1_0."id"=$1
+ 147049 |  23079.5 |   0.157 | select pe1_0."id",pe1_0."description",pe1_0."difficulty",pe1_0."memoryLimitMb",pe1_0."timeLimitMs",pe1_0."title" from "Problem" pe1_0
+(2 rows)
+

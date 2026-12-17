@@ -1,0 +1,40 @@
+
+ac (n=5, verdicts=['ACCEPTED'])
+phase                              p50       p95       max
+total                              713       879       879
+accept                              12        29        29
+queue_wait                           4        10        10
+queue_outbox_publish                 3         7         7
+judge_setup                         82       345       345
+container_ovh                      105       207       207
+ovh_daemon_create_to_start         171       376       376
+ovh_die_to_destroy                  17        17        17
+compile                            325       487       487
+run                                 29        30        30
+verdict_delivery                    21        24        24
+verdict_persist                      5         6         6
+verdict_publish                     16        19        19
+per_test_container_wall_ms           3         3         3
+app_compile_durationMs             608       796       796
+app_run_durationMs_sum              29        30        30
+sum_of_phases                      713       879       879
+
+tle (n=5, verdicts=['TIME_LIMIT_EXCEEDED'])
+phase                              p50       p95       max
+total                             2544      2572      2572
+accept                               9        28        28
+queue_wait                           5         7         7
+queue_outbox_publish                 2         3         3
+judge_setup                         56        59        59
+container_ovh                      113       138       138
+ovh_daemon_create_to_start         211       250       250
+ovh_die_to_destroy                  24       116       116
+compile                            314       335       335
+run                               2002      2035      2035
+verdict_delivery                    23        31        31
+verdict_persist                      5         7         7
+verdict_publish                     18        25        25
+per_test_container_wall_ms        2002      2035      2035
+app_compile_durationMs             458       512       512
+app_run_durationMs_sum            2002      2035      2035
+sum_of_phases                     2544      2572      2572

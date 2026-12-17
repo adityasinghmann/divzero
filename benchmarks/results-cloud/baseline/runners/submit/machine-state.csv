@@ -1,0 +1,4 @@
+utc,label,host_avail_mb,host_mem_used_pct,host_swap_pages_per_sec,battery_pct,on_ac,vm_mem_total_mb,vm_mem_avail_mb,vm_load1
+2026-12-17T12:04:43.406Z,submit-20,14042,12.1,0,,n/a,15982,14042,3.76
+2026-12-17T12:08:13.601Z,submit-50,13560,15.2,0,,n/a,15982,13560,22.09
+2026-12-17T12:11:44.144Z,submit-done,13532,15.3,0,,n/a,15982,13532,20.28

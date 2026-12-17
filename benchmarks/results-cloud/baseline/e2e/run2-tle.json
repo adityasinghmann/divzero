@@ -1,0 +1,217 @@
+{
+ "kind": "tle",
+ "problem": {
+  "id": "cmxrij244xkw29s19m6xp18bxi03yejurm",
+  "title": "Array Sum #01",
+  "family": "array-sum"
+ },
+ "rows": [
+  {
+   "i": 0,
+   "submission_id": "cmxril21p1vgo84ezxgdzr14nltvxcgevx9",
+   "t_send": 1797509229.4432335,
+   "t_accepted": 1797509229.487366,
+   "events": [
+    {
+     "t": 1797509229.4930701,
+     "status": "QUEUED",
+     "terminal": false,
+     "connection": 1,
+     "verdict": "Queued",
+     "result": null,
+     "compileTimeMs": 0,
+     "executionTimeMs": 0,
+     "memoryUsageKb": null
+    },
+    {
+     "t": 1797509231.3328986,
+     "status": "RUNNING",
+     "terminal": false,
+     "connection": 1,
+     "verdict": "Running",
+     "result": null,
+     "compileTimeMs": 0,
+     "executionTimeMs": 0,
+     "memoryUsageKb": null
+    },
+    {
+     "t": 1797509232.3581746,
+     "status": "TIME_LIMIT_EXCEEDED",
+     "terminal": true,
+     "connection": 1,
+     "verdict": "Time Limit Exceeded",
+     "result": {
+      "message": "Time Limit Exceeded on test cmxrij2dv2bl8u5pekbhbg2xx24xn2ujwj6"
+     },
+     "compileTimeMs": 678,
+     "executionTimeMs": 2164,
+     "memoryUsageKb": 4516
+    }
+   ],
+   "connections": 1,
+   "t_verdict": 1797509232.3581746,
+   "verdict": "TIME_LIMIT_EXCEEDED",
+   "compileTimeMs": 678,
+   "executionTimeMs": 2164
+  },
+  {
+   "i": 1,
+   "submission_id": "cmxril51z2f6tlbcib098t15tp296qsw0z9",
+   "t_send": 1797509233.3596177,
+   "t_accepted": 1797509233.3716671,
+   "events": [
+    {
+     "t": 1797509233.3831651,
+     "status": "QUEUED",
+     "terminal": false,
+     "connection": 1,
+     "verdict": "Queued",
+     "result": null,
+     "compileTimeMs": 0,
+     "executionTimeMs": 0,
+     "memoryUsageKb": null
+    },
+    {
+     "t": 1797509236.3456583,
+     "status": "TIME_LIMIT_EXCEEDED",
+     "terminal": true,
+     "connection": 1,
+     "verdict": "Time Limit Exceeded",
+     "result": {
+      "message": "Time Limit Exceeded on test cmxrij2dv2bl8u5pekbhbg2xx24xn2ujwj6"
+     },
+     "compileTimeMs": 787,
+     "executionTimeMs": 2150,
+     "memoryUsageKb": 5020
+    }
+   ],
+   "connections": 1,
+   "t_verdict": 1797509236.3456583,
+   "verdict": "TIME_LIMIT_EXCEEDED",
+   "compileTimeMs": 787,
+   "executionTimeMs": 2150
+  },
+  {
+   "i": 2,
+   "submission_id": "cmxril84p2qlboewizwmiwdyjqhjw7z1z",
+   "t_send": 1797509237.3470893,
+   "t_accepted": 1797509237.3566704,
+   "events": [
+    {
+     "t": 1797509237.3628907,
+     "status": "QUEUED",
+     "terminal": false,
+     "connection": 1,
+     "verdict": "Queued",
+     "result": null,
+     "compileTimeMs": 0,
+     "executionTimeMs": 0,
+     "memoryUsageKb": null
+    },
+    {
+     "t": 1797509240.5090535,
+     "status": "TIME_LIMIT_EXCEEDED",
+     "terminal": true,
+     "connection": 1,
+     "verdict": "Time Limit Exceeded",
+     "result": {
+      "message": "Time Limit Exceeded on test cmxrij2dv2bl8u5pekbhbg2xx24xn2ujwj6"
+     },
+     "compileTimeMs": 949,
+     "executionTimeMs": 2173,
+     "memoryUsageKb": 4532
+    }
+   ],
+   "connections": 1,
+   "t_verdict": 1797509240.5090535,
+   "verdict": "TIME_LIMIT_EXCEEDED",
+   "compileTimeMs": 949,
+   "executionTimeMs": 2173
+  },
+  {
+   "i": 3,
+   "submission_id": "cmxrilbcf26etzgh40s7ei35bmxvqly2a89",
+   "t_send": 1797509241.5129416,
+   "t_accepted": 1797509241.5226586,
+   "events": [
+    {
+     "t": 1797509241.5286922,
+     "status": "QUEUED",
+     "terminal": false,
+     "connection": 1,
+     "verdict": "Queued",
+     "result": null,
+     "compileTimeMs": 0,
+     "executionTimeMs": 0,
+     "memoryUsageKb": null
+    },
+    {
+     "t": 1797509244.4209652,
+     "status": "TIME_LIMIT_EXCEEDED",
+     "terminal": true,
+     "connection": 1,
+     "verdict": "Time Limit Exceeded",
+     "result": {
+      "message": "Time Limit Exceeded on test cmxrij2dv2bl8u5pekbhbg2xx24xn2ujwj6"
+     },
+     "compileTimeMs": 678,
+     "executionTimeMs": 2178,
+     "memoryUsageKb": 4760
+    }
+   ],
+   "connections": 1,
+   "t_verdict": 1797509244.4209652,
+   "verdict": "TIME_LIMIT_EXCEEDED",
+   "compileTimeMs": 678,
+   "executionTimeMs": 2178
+  },
+  {
+   "i": 4,
+   "submission_id": "cmxrilecz18i1zv3hk4ytxefs3enhsi5qx",
+   "t_send": 1797509245.4213412,
+   "t_accepted": 1797509245.4410877,
+   "events": [
+    {
+     "t": 1797509245.4465027,
+     "status": "QUEUED",
+     "terminal": false,
+     "connection": 1,
+     "verdict": "Queued",
+     "result": null,
+     "compileTimeMs": 0,
+     "executionTimeMs": 0,
+     "memoryUsageKb": null
+    },
+    {
+     "t": 1797509246.336576,
+     "status": "RUNNING",
+     "terminal": false,
+     "connection": 1,
+     "verdict": "Running",
+     "result": null,
+     "compileTimeMs": 0,
+     "executionTimeMs": 0,
+     "memoryUsageKb": null
+    },
+    {
+     "t": 1797509248.4711702,
+     "status": "TIME_LIMIT_EXCEEDED",
+     "terminal": true,
+     "connection": 1,
+     "verdict": "Time Limit Exceeded",
+     "result": {
+      "message": "Time Limit Exceeded on test cmxrij2dv2bl8u5pekbhbg2xx24xn2ujwj6"
+     },
+     "compileTimeMs": 784,
+     "executionTimeMs": 2213,
+     "memoryUsageKb": 4760
+    }
+   ],
+   "connections": 1,
+   "t_verdict": 1797509248.4711702,
+   "verdict": "TIME_LIMIT_EXCEEDED",
+   "compileTimeMs": 784,
+   "executionTimeMs": 2213
+  }
+ ]
+}

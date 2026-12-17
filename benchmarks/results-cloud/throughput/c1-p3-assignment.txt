@@ -1,2 +1,0 @@
-2026-12-14T11:13:07.080Z  INFO 1 --- [divzero-api] [           main] com.divzero.bench.BenchConfiguration     : [bench] judge listener concurrency set to 1 (group divzero-judge-workers)
-2026-12-14T11:13:08.008Z  INFO 1 --- [divzero-api] [ntainer#2-0-C-1] o.s.k.l.KafkaMessageListenerContainer    : divzero-judge-workers: partitions assigned: [divzero.submission.created-0, divzero.submission.created-1, divzero.submission.created-2]

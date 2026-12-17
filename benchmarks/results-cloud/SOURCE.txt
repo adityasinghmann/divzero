@@ -1,3 +1,1 @@
-Benchmarks run: https://github.com/adityasinghmann/divzero/actions/runs/49272699700
-Benchmarks run: https://github.com/adityasinghmann/divzero/actions/runs/49274646341
-Benchmarks run: https://github.com/adityasinghmann/divzero/actions/runs/49276503936
+https://github.com/adityasinghmann/divzero/actions/runs/50048196230

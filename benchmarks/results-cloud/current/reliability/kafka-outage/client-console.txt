@@ -1,0 +1,2 @@
+SUBMITTED 100: HTTP {202: 100}
+{'submitted': 100, 'accepted_202': 100, 'verdict_received': 100, 'no_verdict': 0, 'more_than_one_terminal_event': 0, 'verdict_counts': {'ACCEPTED': 100}}

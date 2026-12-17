@@ -1,0 +1,21 @@
+0 api {'api': 'ACCEPTED', 'api2': 'ACCEPTED'} skew=68.93253326416016
+1 api2 {'api': 'ACCEPTED', 'api2': 'ACCEPTED'} skew=9.029626846313477
+2 api {'api': 'ACCEPTED', 'api2': 'ACCEPTED'} skew=2.340555191040039
+3 api2 {'api2': 'ACCEPTED', 'api': 'ACCEPTED'} skew=2.774953842163086
+4 api {'api': 'ACCEPTED', 'api2': 'ACCEPTED'} skew=6.658077239990234
+5 api2 {'api': 'ACCEPTED', 'api2': 'ACCEPTED'} skew=8.276224136352539
+6 api {'api': 'ACCEPTED', 'api2': 'ACCEPTED'} skew=9.531974792480469
+7 api2 {'api': 'ACCEPTED', 'api2': 'ACCEPTED'} skew=8.968830108642578
+8 api {'api': 'ACCEPTED', 'api2': 'ACCEPTED'} skew=8.883476257324219
+9 api2 {'api': 'ACCEPTED', 'api2': 'ACCEPTED'} skew=2.7074813842773438
+10 api {'api': 'ACCEPTED', 'api2': 'ACCEPTED'} skew=2.9044151306152344
+11 api2 {'api2': 'ACCEPTED', 'api': 'ACCEPTED'} skew=6.421327590942383
+12 api {'api': 'ACCEPTED', 'api2': 'ACCEPTED'} skew=1.2896060943603516
+13 api2 {'api': 'ACCEPTED', 'api2': 'ACCEPTED'} skew=0.2148151397705078
+14 api {'api': 'ACCEPTED', 'api2': 'ACCEPTED'} skew=4.544496536254883
+15 api2 {'api': 'ACCEPTED', 'api2': 'ACCEPTED'} skew=4.424333572387695
+16 api {'api': 'ACCEPTED', 'api2': 'ACCEPTED'} skew=8.173465728759766
+17 api2 {'api': 'ACCEPTED', 'api2': 'ACCEPTED'} skew=4.827022552490234
+18 api {'api': 'ACCEPTED', 'api2': 'ACCEPTED'} skew=7.0247650146484375
+19 api2 {'api': 'ACCEPTED', 'api2': 'ACCEPTED'} skew=6.908893585205078
+{'submissions': 20, 'delivered': {'api': 20, 'api2': 20}, 'delivered_on_other_instance': 20, 'both_instances_same_verdict': 20, 'delivery_skew_ms': {'n': 20, 'min': 0.2148151397705078, 'p50': 6.421327590942383, 'p95': 9.531974792480469, 'p99': 68.93253326416016, 'max': 68.93253326416016, 'mean': 8.741843700408936}}

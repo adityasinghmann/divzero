@@ -1,0 +1,200 @@
+{
+ "kind": "ac",
+ "problem": {
+  "id": "cmxrintibawa5ipxad4ve38es1gc45ohkx",
+  "title": "Array Sum #01",
+  "family": "array-sum"
+ },
+ "rows": [
+  {
+   "i": 0,
+   "submission_id": "cmxripomx1hq912m6cgekklttennx1xngv",
+   "t_send": 1797509445.3442123,
+   "t_accepted": 1797509445.372473,
+   "events": [
+    {
+     "t": 1797509445.3779354,
+     "status": "QUEUED",
+     "terminal": false,
+     "connection": 1,
+     "verdict": "Queued",
+     "result": null,
+     "compileTimeMs": 0,
+     "executionTimeMs": 0,
+     "memoryUsageKb": null
+    },
+    {
+     "t": 1797509446.0131013,
+     "status": "ACCEPTED",
+     "terminal": true,
+     "connection": 1,
+     "verdict": "Accepted",
+     "result": {
+      "status": "All tests passed!",
+      "message": "Accepted"
+     },
+     "compileTimeMs": 572,
+     "executionTimeMs": 26,
+     "memoryUsageKb": 4244
+    }
+   ],
+   "connections": 1,
+   "t_verdict": 1797509446.0131013,
+   "verdict": "ACCEPTED",
+   "compileTimeMs": 572,
+   "executionTimeMs": 26
+  },
+  {
+   "i": 1,
+   "submission_id": "cmxrippwsl17ms3lr4l1m1p0nspnp1iya2",
+   "t_send": 1797509447.0147536,
+   "t_accepted": 1797509447.0234923,
+   "events": [
+    {
+     "t": 1797509447.0290115,
+     "status": "QUEUED",
+     "terminal": false,
+     "connection": 1,
+     "verdict": "Queued",
+     "result": null,
+     "compileTimeMs": 0,
+     "executionTimeMs": 0,
+     "memoryUsageKb": null
+    },
+    {
+     "t": 1797509447.5328803,
+     "status": "ACCEPTED",
+     "terminal": true,
+     "connection": 1,
+     "verdict": "Accepted",
+     "result": {
+      "status": "All tests passed!",
+      "message": "Accepted"
+     },
+     "compileTimeMs": 445,
+     "executionTimeMs": 30,
+     "memoryUsageKb": 4764
+    }
+   ],
+   "connections": 1,
+   "t_verdict": 1797509447.5328803,
+   "verdict": "ACCEPTED",
+   "compileTimeMs": 445,
+   "executionTimeMs": 30
+  },
+  {
+   "i": 2,
+   "submission_id": "cmxripr2z32defiwzwxyxd22ewdnakkxp9y",
+   "t_send": 1797509448.5344145,
+   "t_accepted": 1797509448.542431,
+   "events": [
+    {
+     "t": 1797509448.5476365,
+     "status": "QUEUED",
+     "terminal": false,
+     "connection": 1,
+     "verdict": "Queued",
+     "result": null,
+     "compileTimeMs": 0,
+     "executionTimeMs": 0,
+     "memoryUsageKb": null
+    },
+    {
+     "t": 1797509449.100498,
+     "status": "ACCEPTED",
+     "terminal": true,
+     "connection": 1,
+     "verdict": "Accepted",
+     "result": {
+      "status": "All tests passed!",
+      "message": "Accepted"
+     },
+     "compileTimeMs": 468,
+     "executionTimeMs": 29,
+     "memoryUsageKb": 4504
+    }
+   ],
+   "connections": 1,
+   "t_verdict": 1797509449.100498,
+   "verdict": "ACCEPTED",
+   "compileTimeMs": 468,
+   "executionTimeMs": 29
+  },
+  {
+   "i": 3,
+   "submission_id": "cmxripsaj34e6uta87d24j3h8zg4pmrb3yf",
+   "t_send": 1797509450.102068,
+   "t_accepted": 1797509450.1105464,
+   "events": [
+    {
+     "t": 1797509450.1157799,
+     "status": "QUEUED",
+     "terminal": false,
+     "connection": 1,
+     "verdict": "Queued",
+     "result": null,
+     "compileTimeMs": 0,
+     "executionTimeMs": 0,
+     "memoryUsageKb": null
+    },
+    {
+     "t": 1797509450.7313197,
+     "status": "ACCEPTED",
+     "terminal": true,
+     "connection": 1,
+     "verdict": "Accepted",
+     "result": {
+      "status": "All tests passed!",
+      "message": "Accepted"
+     },
+     "compileTimeMs": 554,
+     "executionTimeMs": 30,
+     "memoryUsageKb": 4256
+    }
+   ],
+   "connections": 1,
+   "t_verdict": 1797509450.7313197,
+   "verdict": "ACCEPTED",
+   "compileTimeMs": 554,
+   "executionTimeMs": 30
+  },
+  {
+   "i": 4,
+   "submission_id": "cmxriptjv99hkps0q52x82uxlpmpx5qnvl",
+   "t_send": 1797509451.7336383,
+   "t_accepted": 1797509451.742427,
+   "events": [
+    {
+     "t": 1797509451.74761,
+     "status": "QUEUED",
+     "terminal": false,
+     "connection": 1,
+     "verdict": "Queued",
+     "result": null,
+     "compileTimeMs": 0,
+     "executionTimeMs": 0,
+     "memoryUsageKb": null
+    },
+    {
+     "t": 1797509452.2755544,
+     "status": "ACCEPTED",
+     "terminal": true,
+     "connection": 1,
+     "verdict": "Accepted",
+     "result": {
+      "status": "All tests passed!",
+      "message": "Accepted"
+     },
+     "compileTimeMs": 466,
+     "executionTimeMs": 30,
+     "memoryUsageKb": 4428
+    }
+   ],
+   "connections": 1,
+   "t_verdict": 1797509452.2755544,
+   "verdict": "ACCEPTED",
+   "compileTimeMs": 466,
+   "executionTimeMs": 30
+  }
+ ]
+}

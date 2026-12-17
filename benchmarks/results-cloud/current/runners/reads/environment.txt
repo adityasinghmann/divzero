@@ -1,0 +1,78 @@
+# recorded 2026-12-17T12:53:34.400Z
+
+## host (Linux)
+OS: Ubuntu 26.04.1 LTS kernel 7.0.0-1020-azure
+CPU: AMD EPYC 9V45 96-Core Processor - 4 logical CPUs
+RAM: 15.6 GB physical
+Runner: GitHub Actions Linux ubuntu26 20261129.15.1 (run 50048196230)
+
+## Docker
+Client 29.4.2 / Engine 29.4.2 (API 1.54)
+Docker engine: 4 vCPUs, 16759431168 bytes RAM, kernel 7.0.0-1020-azure, cgroup v2 (systemd), storage overlayfs
+Docker Compose version v5.1.3
+
+## JDK / build
+host JDK: openjdk version "17.0.21.1" 2026-11-17
+host Apache Maven 3.9.15 (98b2cdbfdb5f1ac8781f537ea9acccaed7922349)
+container JRE: OpenJDK Runtime Environment Temurin-17.0.21.1+2 (build 17.0.21.1+2)
+judge docker CLI: Docker version 29.1.3, build 29.1.3-0ubuntu3~22.04.2
+
+## code under test
+git branch: bench/judge-pipeline, HEAD 3e00add
+working tree: 0 modified/untracked files under api/
+jar sha256: 83ade7526e1c4da1b86132bbcf86e528f34129f63d8f42c9c89c319a8734e266
+bench image: sha256:57e3192c9d81983c795d091d9e8294d0c1fe8a9653f88d61326b7951e4af3930
+
+## images
+postgres:16-alpine postgres@sha256:32d89e53fae4fdd5b1dfc4d5b3bab30ddc63bc11828467ac89f80e4fcb9ae585
+apache/kafka:3.7.0 apache/kafka@sha256:41c20d65b0a2180b9deca056d47540771752e69fe9225d5748dd65a25a9675d7
+redis:7-alpine redis@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
+frolvlad/alpine-gxx:latest frolvlad/alpine-gxx@sha256:3463a8c9b38ceef975b4107d7300d0c23311651a8c5177e89d5d8883e405135d
+grafana/k6:0.54.0 grafana/k6@sha256:1f40432b1cbe7234e977f96c362c9bc550a2d2b583d014dd8669fe40d3e9e755
+python:3.12-alpine python@sha256:cacea6413405af7efdaae645a67f890109dc8a3b5f138162491a2e56e87306a8
+
+## server versions
+PostgreSQL 16.16 on x86_64-pc-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit
+Redis server v=7.4.12 sha=00000000:0 malloc=jemalloc-5.3.0 bits=64 build=97c9b7ac751c8f00
+kafka 3.7.0
+
+## effective judge / app configuration (judge container env + application.yml defaults)
+BENCH_CACHE_MODE=redis
+BENCH_JUDGE_LISTENER_CONCURRENCY=0
+BENCH_SPRING_CACHE_TYPE=redis
+JAVA_OPTS=-Xms256m -Xmx384m
+JUDGE_COMPILE_TIMEOUT_MS=120000
+JUDGE_CPUS=0.5
+JUDGE_DOCKER_IMAGE=frolvlad/alpine-gxx
+JUDGE_EXECUTION_TIMEOUT_MS=10000
+JUDGE_MEMORY=256m
+JUDGE_WORKER_ENABLED=true
+JUDGE_WORKSPACE_ROOT=/var/lib/divzero-workspaces
+KAFKA_BOOTSTRAP_SERVERS=kafka:9092
+KAFKA_TOPIC_PARTITIONS=3
+RATE_LIMIT_SUBMISSIONS_PER_WINDOW=10
+SPRING_PROFILES_ACTIVE=bench
+application.yml:69:    output-limit-bytes: ${JUDGE_OUTPUT_LIMIT_BYTES:1048576}
+application.yml:71:    pids-limit: ${JUDGE_PIDS_LIMIT:64}
+application.yml:74:    tmpfs-size-bytes: ${JUDGE_TMPFS_SIZE_BYTES:67108864}
+application.yml:77:    max-poll-interval-ms: ${JUDGE_MAX_POLL_INTERVAL_MS:900000}
+application.yml:82:    retry-max-attempts: ${KAFKA_RETRY_MAX_ATTEMPTS:3}
+application.yml:83:    retry-backoff-ms: ${KAFKA_RETRY_BACKOFF_MS:2000}
+application.yml:85:    topic-partitions: ${KAFKA_TOPIC_PARTITIONS:3}
+application.yml:93:    submissions-per-window: ${RATE_LIMIT_SUBMISSIONS_PER_WINDOW:10}
+application.yml:94:    window-seconds: ${RATE_LIMIT_WINDOW_SECONDS:60}
+application.yml:96:    problem-list-ttl-seconds: ${CACHE_PROBLEM_LIST_TTL_SECONDS:300}
+application.yml:97:    problem-details-ttl-seconds: ${CACHE_PROBLEM_DETAILS_TTL_SECONDS:300}
+application.yml:98:    leaderboard-ttl-seconds: ${CACHE_LEADERBOARD_TTL_SECONDS:120}
+application.yml:101:    heartbeat-interval-ms: ${SSE_HEARTBEAT_INTERVAL_MS:15000}
+application.yml:105:    poll-interval-ms: ${OUTBOX_POLL_INTERVAL_MS:1000}
+
+## Kafka topics
+Topic: divzero.submission.completed.DLT	TopicId: cqBoTwNVT1OCgep1BELl9A	PartitionCount: 3	ReplicationFactor: 1	Configs: 
+Topic: divzero.submission.completed	TopicId: tJKy9pA3QMC4qDmm6ReJQA	PartitionCount: 3	ReplicationFactor: 1	Configs: 
+Topic: divzero.submission.created	TopicId: PMDnfyuORvm_PdSXRTo7jQ	PartitionCount: 3	ReplicationFactor: 1	Configs: 
+Topic: divzero.submission.created.DLT	TopicId: Eu7Z9xlLSkCQhhztC_hp1w	PartitionCount: 3	ReplicationFactor: 1	Configs: 
+Topic: __consumer_offsets	TopicId: PrlE0ybiST254dj-_qYy8A	PartitionCount: 50	ReplicationFactor: 1	Configs: compression.t
+
+## judge listener threads (from judge log: consumers of divzero-judge-workers)
+ntainer#2-0 -> [divzero.submission.created-0, divzero.submission.created-1, divzero.submission.created-2]

@@ -1,0 +1,5 @@
+  status  | submissions | max_outbox_attempts | abandoned 
+----------+-------------+---------------------+-----------
+ ACCEPTED |         100 |                   1 |         0
+(1 row)
+

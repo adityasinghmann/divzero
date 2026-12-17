@@ -1,0 +1,1318 @@
+{
+ "summary": {
+  "submitted": 100,
+  "accepted_202": 100,
+  "verdict_received": 100,
+  "no_verdict": 0,
+  "more_than_one_terminal_event": 0,
+  "verdict_counts": {
+   "ACCEPTED": 100
+  }
+ },
+ "rows": [
+  {
+   "submission_id": "cmxrisr6n345d36t8ouaz13utkxpbr2s0zv",
+   "http": 202,
+   "t_accepted": 1797509588.6828892,
+   "verdict": "ACCEPTED",
+   "t_verdict": 1797509677.473895,
+   "terminal_events": 1,
+   "connections": 1,
+   "statuses_seen": [
+    "QUEUED",
+    "ACCEPTED"
+   ]
+  },
+  {
+   "submission_id": "cmxrisr8a29j9doflzu1jb3kcz81otqo0et",
+   "http": 202,
+   "t_accepted": 1797509588.7067595,
+   "verdict": "ACCEPTED",
+   "t_verdict": 1797509697.9401045,
+   "terminal_events": 1,
+   "connections": 1,
+   "statuses_seen": [
+    "QUEUED",
+    "ACCEPTED"
+   ]
+  },
+  {
+   "submission_id": "cmxrisr8x1pa7dhy5tf8sq2fpiy87j5bnmy",
+   "http": 202,
+   "t_accepted": 1797509588.7356882,
+   "verdict": "ACCEPTED",
+   "t_verdict": 1797509678.1479442,
+   "terminal_events": 1,
+   "connections": 1,
+   "statuses_seen": [
+    "QUEUED",
+    "ACCEPTED"
+   ]
+  },
+  {
+   "submission_id": "cmxrisr9n1gqjsqnerw4av2qrbwbuchsgvh",
+   "http": 202,
+   "t_accepted": 1797509588.7567735,
+   "verdict": "ACCEPTED",
+   "t_verdict": 1797509678.9614491,
+   "terminal_events": 1,
+   "connections": 1,
+   "statuses_seen": [
+    "QUEUED",
+    "ACCEPTED"
+   ]
+  },
+  {
+   "submission_id": "cmxrisra47sg0fobpk7ae1ufvdua21fcqd",
+   "http": 202,
+   "t_accepted": 1797509588.7728992,
+   "verdict": "ACCEPTED",
+   "t_verdict": 1797509699.0083003,
+   "terminal_events": 1,
+   "connections": 1,
+   "statuses_seen": [
+    "QUEUED",
+    "ACCEPTED"
+   ]
+  },
+  {
+   "submission_id": "cmxrisraiq1ghskrakgoi2ouoye8cqxibn",
+   "http": 202,
+   "t_accepted": 1797509588.7853107,
+   "verdict": "ACCEPTED",
+   "t_verdict": 1797509679.4963024,
+   "terminal_events": 1,
+   "connections": 1,
+   "statuses_seen": [
+    "QUEUED",
+    "ACCEPTED"
+   ]
+  },
+  {
+   "submission_id": "cmxrisrau2eg7g82tqvcqt2uji544kfuyo2",
+   "http": 202,
+   "t_accepted": 1797509588.8632429,
+   "verdict": "ACCEPTED",
+   "t_verdict": 1797509699.6538725,
+   "terminal_events": 1,
+   "connections": 1,
+   "statuses_seen": [
+    "QUEUED",
+    "ACCEPTED"
+   ]
+  },
+  {
+   "submission_id": "cmxrisrd11zdycigeom2uq27bq64hs3z4mc",
+   "http": 202,
+   "t_accepted": 1797509588.8756363,
+   "verdict": "ACCEPTED",
+   "t_verdict": 1797509700.5997534,
+   "terminal_events": 1,
+   "connections": 1,
+   "statuses_seen": [
+    "QUEUED",
+    "ACCEPTED"
+   ]
+  },
+  {
+   "submission_id": "cmxrisrdc7synjh7u9lh11cqf74aqed2xf",
+   "http": 202,
+   "t_accepted": 1797509588.8844793,
+   "verdict": "ACCEPTED",
+   "t_verdict": 1797509701.262407,
+   "terminal_events": 1,
+   "connections": 1,
+   "statuses_seen": [
+    "QUEUED",
+    "ACCEPTED"
+   ]
+  },
+  {
+   "submission_id": "cmxrisrdl247f3fhdq62aj2k5svmllimaaz",
+   "http": 202,
+   "t_accepted": 1797509588.8925264,
+   "verdict": "ACCEPTED",
+   "t_verdict": 1797509680.0421066,
+   "terminal_events": 1,
+   "connections": 1,
+   "statuses_seen": [
+    "QUEUED",
+    "ACCEPTED"
+   ]
+  },
+  {
+   "submission_id": "cmxrisrdseu9yokxr0ivd35myeeksh9zss",
+   "http": 202,
+   "t_accepted": 1797509588.899175,
+   "verdict": "ACCEPTED",
+   "t_verdict": 1797509718.0923848,
+   "terminal_events": 1,
+   "connections": 1,
+   "statuses_seen": [
+    "QUEUED",
+    "ACCEPTED"
+   ]
+  },
+  {
+   "submission_id": "cmxrisrdz1cazqf6hpxees1ew5lpvky2nih",
+   "http": 202,
+   "t_accepted": 1797509588.9064164,
+   "verdict": "ACCEPTED",
+   "t_verdict": 1797509658.7333932,
+   "terminal_events": 1,
+   "connections": 1,
+   "statuses_seen": [
+    "QUEUED",
+    "ACCEPTED"
+   ]
+  },
+  {
+   "submission_id": "cmxrisre619nx8pm7r96k1ldxgy0i1q4of",
+   "http": 202,
+   "t_accepted": 1797509588.914941,
+   "verdict": "ACCEPTED",
+   "t_verdict": 1797509718.9673555,
+   "terminal_events": 1,
+   "connections": 1,
+   "statuses_seen": [
+    "QUEUED",
+    "ACCEPTED"
+   ]
+  },
+  {
+   "submission_id": "cmxrisreg37ez8xkkzkzhl79ib06z23f32",
+   "http": 202,
+   "t_accepted": 1797509588.923433,
+   "verdict": "ACCEPTED",
+   "t_verdict": 1797509680.613007,
+   "terminal_events": 1,
+   "connections": 1,
+   "statuses_seen": [
+    "QUEUED",
+    "ACCEPTED"
+   ]
+  },
+  {
+   "submission_id": "cmxrisreo3ttojjgoo2d413uitcaf5xjx2p",
+   "http": 202,
+   "t_accepted": 1797509588.93185,
+   "verdict": "ACCEPTED",
+   "t_verdict": 1797509659.320102,
+   "terminal_events": 1,
+   "connections": 1,
+   "statuses_seen": [
+    "QUEUED",
+    "ACCEPTED"
+   ]
+  },
+  {
+   "submission_id": "cmxrisrey1olpz6wwvwamd17oo3gexuamiz",
+   "http": 202,
+   "t_accepted": 1797509588.9450593,
+   "verdict": "ACCEPTED",
+   "t_verdict": 1797509659.935285,
+   "terminal_events": 1,
+   "connections": 1,
+   "statuses_seen": [
+    "QUEUED",
+    "ACCEPTED"
+   ]
+  },
+  {
+   "submission_id": "cmxrisrfa3fe0g6owvbeev2829hu3p7fnpz",
+   "http": 202,
+   "t_accepted": 1797509588.9540026,
+   "verdict": "ACCEPTED",
+   "t_verdict": 1797509660.4933958,
+   "terminal_events": 1,
+   "connections": 1,
+   "statuses_seen": [
+    "QUEUED",
+    "ACCEPTED"
+   ]
+  },
+  {
+   "submission_id": "cmxrisrfijnmbb99h8iwv1ksc5x9akm1my",
+   "http": 202,
+   "t_accepted": 1797509588.9615,
+   "verdict": "ACCEPTED",
+   "t_verdict": 1797509681.2552912,
+   "terminal_events": 1,
+   "connections": 1,
+   "statuses_seen": [
+    "QUEUED",
+    "ACCEPTED"
+   ]
+  },
+  {
+   "submission_id": "cmxrisrfp1f0ewzxyf1eq5kzqgvdfg7b55",
+   "http": 202,
+   "t_accepted": 1797509588.968074,
+   "verdict": "ACCEPTED",
+   "t_verdict": 1797509701.8098593,
+   "terminal_events": 1,
+   "connections": 1,
+   "statuses_seen": [
+    "QUEUED",
+    "ACCEPTED"
+   ]
+  },
+  {
+   "submission_id": "cmxrisrfvogjvysek8qo4w7jvdcgyxtcb",
+   "http": 202,
+   "t_accepted": 1797509588.9745092,
+   "verdict": "ACCEPTED",
+   "t_verdict": 1797509661.3154016,
+   "terminal_events": 1,
+   "connections": 1,
+   "statuses_seen": [
+    "QUEUED",
+    "ACCEPTED"
+   ]
+  },
+  {
+   "submission_id": "cmxrisrg22ttj2alxofrad983p2b9h621u",
+   "http": 202,
+   "t_accepted": 1797509588.9807186,
+   "verdict": "ACCEPTED",
+   "t_verdict": 1797509681.7678177,
+   "terminal_events": 1,
+   "connections": 1,
+   "statuses_seen": [
+    "QUEUED",
+    "ACCEPTED"
+   ]
+  },
+  {
+   "submission_id": "cmxrisrg83juz58nh1qqz72ohb670y8z1di",
+   "http": 202,
+   "t_accepted": 1797509588.9899,
+   "verdict": "ACCEPTED",
+   "t_verdict": 1797509702.3532524,
+   "terminal_events": 1,
+   "connections": 1,
+   "statuses_seen": [
+    "QUEUED",
+    "ACCEPTED"
+   ]
+  },
+  {
+   "submission_id": "cmxrisrgh2eakdwqm4yhrx3b4nxu2ib0xx8",
+   "http": 202,
+   "t_accepted": 1797509588.9965472,
+   "verdict": "ACCEPTED",
+   "t_verdict": 1797509703.086287,
+   "terminal_events": 1,
+   "connections": 1,
+   "statuses_seen": [
+    "QUEUED",
+    "RUNNING",
+    "ACCEPTED"
+   ]
+  },
+  {
+   "submission_id": "cmxrisrgo3mkbr7l4ki3datd0w1c1cdicg",
+   "http": 202,
+   "t_accepted": 1797509589.0035858,
+   "verdict": "ACCEPTED",
+   "t_verdict": 1797509682.2904005,
+   "terminal_events": 1,
+   "connections": 1,
+   "statuses_seen": [
+    "QUEUED",
+    "ACCEPTED"
+   ]
+  },
+  {
+   "submission_id": "cmxrisrgzffvj75ov34s93387vaiq0xs6y",
+   "http": 202,
+   "t_accepted": 1797509589.0148122,
+   "verdict": "ACCEPTED",
+   "t_verdict": 1797509661.964222,
+   "terminal_events": 1,
+   "connections": 1,
+   "statuses_seen": [
+    "QUEUED",
+    "ACCEPTED"
+   ]
+  },
+  {
+   "submission_id": "cmxrisrh66tpt97k6tvgs3eot0yzeonsgm",
+   "http": 202,
+   "t_accepted": 1797509589.0215268,
+   "verdict": "ACCEPTED",
+   "t_verdict": 1797509703.6523986,
+   "terminal_events": 1,
+   "connections": 1,
+   "statuses_seen": [
+    "QUEUED",
+    "ACCEPTED"
+   ]
+  },
+  {
+   "submission_id": "cmxrisrhd3hh1lsyui16mg309dqhk6czwth",
+   "http": 202,
+   "t_accepted": 1797509589.0279224,
+   "verdict": "ACCEPTED",
+   "t_verdict": 1797509662.5020103,
+   "terminal_events": 1,
+   "connections": 1,
+   "statuses_seen": [
+    "QUEUED",
+    "ACCEPTED"
+   ]
+  },
+  {
+   "submission_id": "cmxrisrhjx6o7mc8i90yt1mn8txpueqg3u",
+   "http": 202,
+   "t_accepted": 1797509589.0341434,
+   "verdict": "ACCEPTED",
+   "t_verdict": 1797509682.9971454,
+   "terminal_events": 1,
+   "connections": 1,
+   "statuses_seen": [
+    "QUEUED",
+    "ACCEPTED"
+   ]
+  },
+  {
+   "submission_id": "cmxrisrhpn4ws24gmi1blelyi476s6m7x",
+   "http": 202,
+   "t_accepted": 1797509589.0406623,
+   "verdict": "ACCEPTED",
+   "t_verdict": 1797509704.2823184,
+   "terminal_events": 1,
+   "connections": 1,
+   "statuses_seen": [
+    "QUEUED",
+    "ACCEPTED"
+   ]
+  },
+  {
+   "submission_id": "cmxrisrhv1squ6vuds6c7edp7mkmy61kck",
+   "http": 202,
+   "t_accepted": 1797509589.0475352,
+   "verdict": "ACCEPTED",
+   "t_verdict": 1797509683.5646012,
+   "terminal_events": 1,
+   "connections": 1,
+   "statuses_seen": [
+    "QUEUED",
+    "ACCEPTED"
+   ]
+  },
+  {
+   "submission_id": "cmxrisri37mmafg3rb5zf20mzxtz94uetf",
+   "http": 202,
+   "t_accepted": 1797509589.057853,
+   "verdict": "ACCEPTED",
+   "t_verdict": 1797509684.3364751,
+   "terminal_events": 1,
+   "connections": 1,
+   "statuses_seen": [
+    "QUEUED",
+    "ACCEPTED"
+   ]
+  },
+  {
+   "submission_id": "cmxrisrie3c465e9gzcck41y3cn6pxtznlw",
+   "http": 202,
+   "t_accepted": 1797509589.0654404,
+   "verdict": "ACCEPTED",
+   "t_verdict": 1797509704.7984107,
+   "terminal_events": 1,
+   "connections": 1,
+   "statuses_seen": [
+    "QUEUED",
+    "ACCEPTED"
+   ]
+  },
+  {
+   "submission_id": "cmxrisrim2wl5jsytsrv9dfw1v2bxfptls",
+   "http": 202,
+   "t_accepted": 1797509589.0732555,
+   "verdict": "ACCEPTED",
+   "t_verdict": 1797509685.1024117,
+   "terminal_events": 1,
+   "connections": 1,
+   "statuses_seen": [
+    "QUEUED",
+    "ACCEPTED"
+   ]
+  },
+  {
+   "submission_id": "cmxrisrit3mck648vaz9wf1vreao34cz2dk",
+   "http": 202,
+   "t_accepted": 1797509589.08035,
+   "verdict": "ACCEPTED",
+   "t_verdict": 1797509685.6314352,
+   "terminal_events": 1,
+   "connections": 1,
+   "statuses_seen": [
+    "QUEUED",
+    "ACCEPTED"
+   ]
+  },
+  {
+   "submission_id": "cmxrisrj11rp07noauuv9opxgx1z0x1dvj",
+   "http": 202,
+   "t_accepted": 1797509589.088493,
+   "verdict": "ACCEPTED",
+   "t_verdict": 1797509705.2990487,
+   "terminal_events": 1,
+   "connections": 1,
+   "statuses_seen": [
+    "QUEUED",
+    "ACCEPTED"
+   ]
+  },
+  {
+   "submission_id": "cmxrisrj8y73lug3i39p82btg2btmytw9g",
+   "http": 202,
+   "t_accepted": 1797509589.0961063,
+   "verdict": "ACCEPTED",
+   "t_verdict": 1797509705.9173572,
+   "terminal_events": 1,
+   "connections": 1,
+   "statuses_seen": [
+    "QUEUED",
+    "ACCEPTED"
+   ]
+  },
+  {
+   "submission_id": "cmxrisrjgypapmf58rg4dzqkyub1b5nwd",
+   "http": 202,
+   "t_accepted": 1797509589.1034777,
+   "verdict": "ACCEPTED",
+   "t_verdict": 1797509663.1650765,
+   "terminal_events": 1,
+   "connections": 1,
+   "statuses_seen": [
+    "QUEUED",
+    "ACCEPTED"
+   ]
+  },
+  {
+   "submission_id": "cmxrisrjn3oqruurh39m5512zf5bicltutc",
+   "http": 202,
+   "t_accepted": 1797509589.11197,
+   "verdict": "ACCEPTED",
+   "t_verdict": 1797509686.2721097,
+   "terminal_events": 1,
+   "connections": 1,
+   "statuses_seen": [
+    "QUEUED",
+    "ACCEPTED"
+   ]
+  },
+  {
+   "submission_id": "cmxrisrjvcsow5om5o9m81hxggv90v337o",
+   "http": 202,
+   "t_accepted": 1797509589.1180346,
+   "verdict": "ACCEPTED",
+   "t_verdict": 1797509686.844873,
+   "terminal_events": 1,
+   "connections": 1,
+   "statuses_seen": [
+    "QUEUED",
+    "ACCEPTED"
+   ]
+  },
+  {
+   "submission_id": "cmxrisrk13lum0lyeep2e12sa0gugmeiksv",
+   "http": 202,
+   "t_accepted": 1797509589.1236331,
+   "verdict": "ACCEPTED",
+   "t_verdict": 1797509706.5193913,
+   "terminal_events": 1,
+   "connections": 1,
+   "statuses_seen": [
+    "QUEUED",
+    "ACCEPTED"
+   ]
+  },
+  {
+   "submission_id": "cmxrisrk61f57qdns3vk9m1v75mbb658w1d",
+   "http": 202,
+   "t_accepted": 1797509589.1291804,
+   "verdict": "ACCEPTED",
+   "t_verdict": 1797509663.6804178,
+   "terminal_events": 1,
+   "connections": 1,
+   "statuses_seen": [
+    "QUEUED",
+    "ACCEPTED"
+   ]
+  },
+  {
+   "submission_id": "cmxrisrkck99eg1v4tec516yav9lep1h9n",
+   "http": 202,
+   "t_accepted": 1797509589.1482499,
+   "verdict": "ACCEPTED",
+   "t_verdict": 1797509664.1864982,
+   "terminal_events": 1,
+   "connections": 1,
+   "statuses_seen": [
+    "QUEUED",
+    "ACCEPTED"
+   ]
+  },
+  {
+   "submission_id": "cmxrisrky3jg87n5id2csv121i9po35dtpz",
+   "http": 202,
+   "t_accepted": 1797509589.1583848,
+   "verdict": "ACCEPTED",
+   "t_verdict": 1797509665.0039322,
+   "terminal_events": 1,
+   "connections": 1,
+   "statuses_seen": [
+    "QUEUED",
+    "ACCEPTED"
+   ]
+  },
+  {
+   "submission_id": "cmxrisrl73jr2d7l3xyvh1bhbablnvo44b",
+   "http": 202,
+   "t_accepted": 1797509589.1670072,
+   "verdict": "ACCEPTED",
+   "t_verdict": 1797509687.3733377,
+   "terminal_events": 1,
+   "connections": 1,
+   "statuses_seen": [
+    "QUEUED",
+    "ACCEPTED"
+   ]
+  },
+  {
+   "submission_id": "cmxrisrlf22y255yx43mhl2o15b86yjhtnj",
+   "http": 202,
+   "t_accepted": 1797509589.1747754,
+   "verdict": "ACCEPTED",
+   "t_verdict": 1797509707.2545447,
+   "terminal_events": 1,
+   "connections": 1,
+   "statuses_seen": [
+    "QUEUED",
+    "ACCEPTED"
+   ]
+  },
+  {
+   "submission_id": "cmxrisrlnq73gs1v7uw3l3hcrn4svf7f0l",
+   "http": 202,
+   "t_accepted": 1797509589.1827712,
+   "verdict": "ACCEPTED",
+   "t_verdict": 1797509687.9589922,
+   "terminal_events": 1,
+   "connections": 1,
+   "statuses_seen": [
+    "QUEUED",
+    "RUNNING",
+    "ACCEPTED"
+   ]
+  },
+  {
+   "submission_id": "cmxrisrlv1h105rqzcsd9s13l7j1j09apei",
+   "http": 202,
+   "t_accepted": 1797509589.1905448,
+   "verdict": "ACCEPTED",
+   "t_verdict": 1797509665.7181096,
+   "terminal_events": 1,
+   "connections": 1,
+   "statuses_seen": [
+    "QUEUED",
+    "ACCEPTED"
+   ]
+  },
+  {
+   "submission_id": "cmxrisrm3obuny58feb8u1xfmufiuv8wiq",
+   "http": 202,
+   "t_accepted": 1797509589.1981266,
+   "verdict": "ACCEPTED",
+   "t_verdict": 1797509666.4176722,
+   "terminal_events": 1,
+   "connections": 1,
+   "statuses_seen": [
+    "QUEUED",
+    "ACCEPTED"
+   ]
+  },
+  {
+   "submission_id": "cmxrisrma2cm4g8m9nra4034d0046vdmozx",
+   "http": 202,
+   "t_accepted": 1797509589.2050178,
+   "verdict": "ACCEPTED",
+   "t_verdict": 1797509707.998358,
+   "terminal_events": 1,
+   "connections": 1,
+   "statuses_seen": [
+    "QUEUED",
+    "ACCEPTED"
+   ]
+  },
+  {
+   "submission_id": "cmxrisrmh3s5cy63idgm9327y8c3kn1ndac",
+   "http": 202,
+   "t_accepted": 1797509589.212925,
+   "verdict": "ACCEPTED",
+   "t_verdict": 1797509666.9638186,
+   "terminal_events": 1,
+   "connections": 1,
+   "statuses_seen": [
+    "QUEUED",
+    "ACCEPTED"
+   ]
+  },
+  {
+   "submission_id": "cmxrisrmp205zywderb5d31vtwuog4o1n9t",
+   "http": 202,
+   "t_accepted": 1797509589.2210648,
+   "verdict": "ACCEPTED",
+   "t_verdict": 1797509688.4920495,
+   "terminal_events": 1,
+   "connections": 1,
+   "statuses_seen": [
+    "QUEUED",
+    "ACCEPTED"
+   ]
+  },
+  {
+   "submission_id": "cmxrisrmx2adq4hiqrqtpz32m6fkgq8imge",
+   "http": 202,
+   "t_accepted": 1797509589.230362,
+   "verdict": "ACCEPTED",
+   "t_verdict": 1797509708.5007734,
+   "terminal_events": 1,
+   "connections": 1,
+   "statuses_seen": [
+    "QUEUED",
+    "ACCEPTED"
+   ]
+  },
+  {
+   "submission_id": "cmxrisrn62g3nzpredoftp36op5t7u56eul",
+   "http": 202,
+   "t_accepted": 1797509589.2396915,
+   "verdict": "ACCEPTED",
+   "t_verdict": 1797509689.171515,
+   "terminal_events": 1,
+   "connections": 1,
+   "statuses_seen": [
+    "QUEUED",
+    "ACCEPTED"
+   ]
+  },
+  {
+   "submission_id": "cmxrisrng19i8m6bskunei1d6pyjmxkpupx",
+   "http": 202,
+   "t_accepted": 1797509589.2479186,
+   "verdict": "ACCEPTED",
+   "t_verdict": 1797509689.8545153,
+   "terminal_events": 1,
+   "connections": 1,
+   "statuses_seen": [
+    "QUEUED",
+    "ACCEPTED"
+   ]
+  },
+  {
+   "submission_id": "cmxrisrnocn0txqh4015fc35pet8nou9",
+   "http": 202,
+   "t_accepted": 1797509589.2553248,
+   "verdict": "ACCEPTED",
+   "t_verdict": 1797509709.0562305,
+   "terminal_events": 1,
+   "connections": 1,
+   "statuses_seen": [
+    "QUEUED",
+    "ACCEPTED"
+   ]
+  },
+  {
+   "submission_id": "cmxrisrnw3smmn8m0twvmr1yt1w2aub5tu5",
+   "http": 202,
+   "t_accepted": 1797509589.2678015,
+   "verdict": "ACCEPTED",
+   "t_verdict": 1797509709.6432831,
+   "terminal_events": 1,
+   "connections": 1,
+   "statuses_seen": [
+    "QUEUED",
+    "ACCEPTED"
+   ]
+  },
+  {
+   "submission_id": "cmxrisro8553goymuh19f3g1bwgtydc1v3",
+   "http": 202,
+   "t_accepted": 1797509589.2747371,
+   "verdict": "ACCEPTED",
+   "t_verdict": 1797509710.2796843,
+   "terminal_events": 1,
+   "connections": 1,
+   "statuses_seen": [
+    "QUEUED",
+    "ACCEPTED"
+   ]
+  },
+  {
+   "submission_id": "cmxrisroe1q1yintq603331xpoqd6m7vwls",
+   "http": 202,
+   "t_accepted": 1797509589.280739,
+   "verdict": "ACCEPTED",
+   "t_verdict": 1797509710.9521458,
+   "terminal_events": 1,
+   "connections": 1,
+   "statuses_seen": [
+    "QUEUED",
+    "ACCEPTED"
+   ]
+  },
+  {
+   "submission_id": "cmxrisrok36yhkabcf48vi2sc0kdhlp4sz",
+   "http": 202,
+   "t_accepted": 1797509589.2865305,
+   "verdict": "ACCEPTED",
+   "t_verdict": 1797509690.4274645,
+   "terminal_events": 1,
+   "connections": 1,
+   "statuses_seen": [
+    "QUEUED",
+    "ACCEPTED"
+   ]
+  },
+  {
+   "submission_id": "cmxrisroq3q3doay0j3k5d1jtqczznpaiax",
+   "http": 202,
+   "t_accepted": 1797509589.2925127,
+   "verdict": "ACCEPTED",
+   "t_verdict": 1797509667.5585787,
+   "terminal_events": 1,
+   "connections": 1,
+   "statuses_seen": [
+    "QUEUED",
+    "ACCEPTED"
+   ]
+  },
+  {
+   "submission_id": "cmxrisrow3rr8lirjzaaogp9t9t8v0mlb",
+   "http": 202,
+   "t_accepted": 1797509589.298301,
+   "verdict": "ACCEPTED",
+   "t_verdict": 1797509711.4843302,
+   "terminal_events": 1,
+   "connections": 1,
+   "statuses_seen": [
+    "QUEUED",
+    "ACCEPTED"
+   ]
+  },
+  {
+   "submission_id": "cmxrisrp111fz85lx98bcq3n7kcxru06124",
+   "http": 202,
+   "t_accepted": 1797509589.3041348,
+   "verdict": "ACCEPTED",
+   "t_verdict": 1797509711.991028,
+   "terminal_events": 1,
+   "connections": 1,
+   "statuses_seen": [
+    "QUEUED",
+    "ACCEPTED"
+   ]
+  },
+  {
+   "submission_id": "cmxrisrp8rtfganpkarxvv564aor719rg",
+   "http": 202,
+   "t_accepted": 1797509589.3106346,
+   "verdict": "ACCEPTED",
+   "t_verdict": 1797509668.252737,
+   "terminal_events": 1,
+   "connections": 1,
+   "statuses_seen": [
+    "QUEUED",
+    "ACCEPTED"
+   ]
+  },
+  {
+   "submission_id": "cmxrisrpd2zcagft9i5890daitgkzvu0te",
+   "http": 202,
+   "t_accepted": 1797509589.3161232,
+   "verdict": "ACCEPTED",
+   "t_verdict": 1797509668.8050916,
+   "terminal_events": 1,
+   "connections": 1,
+   "statuses_seen": [
+    "QUEUED",
+    "ACCEPTED"
+   ]
+  },
+  {
+   "submission_id": "cmxrisrpj1xmf73hnbm1qk1b6z4wyqehzf1",
+   "http": 202,
+   "t_accepted": 1797509589.3216784,
+   "verdict": "ACCEPTED",
+   "t_verdict": 1797509691.0735185,
+   "terminal_events": 1,
+   "connections": 1,
+   "statuses_seen": [
+    "QUEUED",
+    "ACCEPTED"
+   ]
+  },
+  {
+   "submission_id": "cmxrisrpo1rz64lihrmekl3fym7j1nw9795",
+   "http": 202,
+   "t_accepted": 1797509589.328835,
+   "verdict": "ACCEPTED",
+   "t_verdict": 1797509712.5173519,
+   "terminal_events": 1,
+   "connections": 1,
+   "statuses_seen": [
+    "QUEUED",
+    "ACCEPTED"
+   ]
+  },
+  {
+   "submission_id": "cmxrisrpw1o78gl12nm7a1gxrugahlof1x",
+   "http": 202,
+   "t_accepted": 1797509589.3345418,
+   "verdict": "ACCEPTED",
+   "t_verdict": 1797509691.6361547,
+   "terminal_events": 1,
+   "connections": 1,
+   "statuses_seen": [
+    "QUEUED",
+    "ACCEPTED"
+   ]
+  },
+  {
+   "submission_id": "cmxrisrq11xw5y8pjmigk81taucm58b76xq",
+   "http": 202,
+   "t_accepted": 1797509589.3397772,
+   "verdict": "ACCEPTED",
+   "t_verdict": 1797509692.3004274,
+   "terminal_events": 1,
+   "connections": 1,
+   "statuses_seen": [
+    "QUEUED",
+    "ACCEPTED"
+   ]
+  },
+  {
+   "submission_id": "cmxrisrq67zlydx5kvx382dct7ggmkdmjd",
+   "http": 202,
+   "t_accepted": 1797509589.344515,
+   "verdict": "ACCEPTED",
+   "t_verdict": 1797509669.4899037,
+   "terminal_events": 1,
+   "connections": 1,
+   "statuses_seen": [
+    "QUEUED",
+    "ACCEPTED"
+   ]
+  },
+  {
+   "submission_id": "cmxrisrqb1pt2vc72b2y6m3h91w3qpw2k2t",
+   "http": 202,
+   "t_accepted": 1797509589.3495617,
+   "verdict": "ACCEPTED",
+   "t_verdict": 1797509692.8028154,
+   "terminal_events": 1,
+   "connections": 1,
+   "statuses_seen": [
+    "QUEUED",
+    "ACCEPTED"
+   ]
+  },
+  {
+   "submission_id": "cmxrisrqg11a1cjns6effhkco47xoqmjry",
+   "http": 202,
+   "t_accepted": 1797509589.355285,
+   "verdict": "ACCEPTED",
+   "t_verdict": 1797509693.335651,
+   "terminal_events": 1,
+   "connections": 1,
+   "statuses_seen": [
+    "QUEUED",
+    "ACCEPTED"
+   ]
+  },
+  {
+   "submission_id": "cmxrisrqp2ixh9fzce1g6r2goh9qd3cnfq5",
+   "http": 202,
+   "t_accepted": 1797509589.3637128,
+   "verdict": "ACCEPTED",
+   "t_verdict": 1797509670.043687,
+   "terminal_events": 1,
+   "connections": 1,
+   "statuses_seen": [
+    "QUEUED",
+    "ACCEPTED"
+   ]
+  },
+  {
+   "submission_id": "cmxrisrqv3nb2z7fo8rvgc2vacai7w6pqe0",
+   "http": 202,
+   "t_accepted": 1797509589.3699203,
+   "verdict": "ACCEPTED",
+   "t_verdict": 1797509670.8152952,
+   "terminal_events": 1,
+   "connections": 1,
+   "statuses_seen": [
+    "QUEUED",
+    "ACCEPTED"
+   ]
+  },
+  {
+   "submission_id": "cmxrisrr1oo8f34cetf7w1b4qgvt2byz1v",
+   "http": 202,
+   "t_accepted": 1797509589.3766787,
+   "verdict": "ACCEPTED",
+   "t_verdict": 1797509713.0290034,
+   "terminal_events": 1,
+   "connections": 1,
+   "statuses_seen": [
+    "QUEUED",
+    "ACCEPTED"
+   ]
+  },
+  {
+   "submission_id": "cmxrisrr8m57s9k3kp4do3a5iw9dbhmyi3",
+   "http": 202,
+   "t_accepted": 1797509589.3828025,
+   "verdict": "ACCEPTED",
+   "t_verdict": 1797509713.5284202,
+   "terminal_events": 1,
+   "connections": 1,
+   "statuses_seen": [
+    "QUEUED",
+    "ACCEPTED"
+   ]
+  },
+  {
+   "submission_id": "cmxrisrrf2440xqa0adz6s2hpt4izdah75d",
+   "http": 202,
+   "t_accepted": 1797509589.389675,
+   "verdict": "ACCEPTED",
+   "t_verdict": 1797509698.4634116,
+   "terminal_events": 1,
+   "connections": 1,
+   "statuses_seen": [
+    "QUEUED",
+    "ACCEPTED"
+   ]
+  },
+  {
+   "submission_id": "cmxrisrrl21euwcuujbwsg1zpl5exu8h3ji",
+   "http": 202,
+   "t_accepted": 1797509589.397163,
+   "verdict": "ACCEPTED",
+   "t_verdict": 1797509671.4414494,
+   "terminal_events": 1,
+   "connections": 1,
+   "statuses_seen": [
+    "QUEUED",
+    "ACCEPTED"
+   ]
+  },
+  {
+   "submission_id": "cmxrisrrt2mh3hd77p6aw731zjnfrvzw9f4",
+   "http": 202,
+   "t_accepted": 1797509589.4085245,
+   "verdict": "ACCEPTED",
+   "t_verdict": 1797509672.1384315,
+   "terminal_events": 1,
+   "connections": 1,
+   "statuses_seen": [
+    "QUEUED",
+    "ACCEPTED"
+   ]
+  },
+  {
+   "submission_id": "cmxrisrsa34o1k7d65gjdr3nid3fxm7py9n",
+   "http": 202,
+   "t_accepted": 1797509589.4224615,
+   "verdict": "ACCEPTED",
+   "t_verdict": 1797509693.9541485,
+   "terminal_events": 1,
+   "connections": 1,
+   "statuses_seen": [
+    "QUEUED",
+    "ACCEPTED"
+   ]
+  },
+  {
+   "submission_id": "cmxrisrsm38xit469k88rk12gh8cx2tqxj1",
+   "http": 202,
+   "t_accepted": 1797509589.435807,
+   "verdict": "ACCEPTED",
+   "t_verdict": 1797509672.8855968,
+   "terminal_events": 1,
+   "connections": 1,
+   "statuses_seen": [
+    "QUEUED",
+    "RUNNING",
+    "ACCEPTED"
+   ]
+  },
+  {
+   "submission_id": "cmxrisrsz3p398guuz6pqc134uyg6lr2bsf",
+   "http": 202,
+   "t_accepted": 1797509589.4465444,
+   "verdict": "ACCEPTED",
+   "t_verdict": 1797509673.4917328,
+   "terminal_events": 1,
+   "connections": 1,
+   "statuses_seen": [
+    "QUEUED",
+    "ACCEPTED"
+   ]
+  },
+  {
+   "submission_id": "cmxrisrtc3g72zyc33omat2buag7smjwl9v",
+   "http": 202,
+   "t_accepted": 1797509589.460028,
+   "verdict": "ACCEPTED",
+   "t_verdict": 1797509714.033805,
+   "terminal_events": 1,
+   "connections": 1,
+   "statuses_seen": [
+    "QUEUED",
+    "ACCEPTED"
+   ]
+  },
+  {
+   "submission_id": "cmxrisrts2lldb9i0iu1j617bbeszvclv7n",
+   "http": 202,
+   "t_accepted": 1797509589.476525,
+   "verdict": "ACCEPTED",
+   "t_verdict": 1797509714.672245,
+   "terminal_events": 1,
+   "connections": 1,
+   "statuses_seen": [
+    "QUEUED",
+    "ACCEPTED"
+   ]
+  },
+  {
+   "submission_id": "cmxrisru710gayjs7mhap41efpn2yzu9bm6",
+   "http": 202,
+   "t_accepted": 1797509589.4911187,
+   "verdict": "ACCEPTED",
+   "t_verdict": 1797509715.2758305,
+   "terminal_events": 1,
+   "connections": 1,
+   "statuses_seen": [
+    "QUEUED",
+    "ACCEPTED"
+   ]
+  },
+  {
+   "submission_id": "cmxrisruq199ph3k6od3tr1k4h9hahls4k1",
+   "http": 202,
+   "t_accepted": 1797509589.5152738,
+   "verdict": "ACCEPTED",
+   "t_verdict": 1797509674.0059733,
+   "terminal_events": 1,
+   "connections": 1,
+   "statuses_seen": [
+    "QUEUED",
+    "ACCEPTED"
+   ]
+  },
+  {
+   "submission_id": "cmxrisrv61qp5ce1bsl1qo2oavs6av8kobq",
+   "http": 202,
+   "t_accepted": 1797509589.5253541,
+   "verdict": "ACCEPTED",
+   "t_verdict": 1797509694.487616,
+   "terminal_events": 1,
+   "connections": 1,
+   "statuses_seen": [
+    "QUEUED",
+    "ACCEPTED"
+   ]
+  },
+  {
+   "submission_id": "cmxrisrvh2ag9ihg19vowp2ub2nzkjq3xbh",
+   "http": 202,
+   "t_accepted": 1797509589.5380251,
+   "verdict": "ACCEPTED",
+   "t_verdict": 1797509674.650608,
+   "terminal_events": 1,
+   "connections": 1,
+   "statuses_seen": [
+    "QUEUED",
+    "ACCEPTED"
+   ]
+  },
+  {
+   "submission_id": "cmxrisrvs2c4ysszg1t0od3jhjica7yfk39",
+   "http": 202,
+   "t_accepted": 1797509589.548115,
+   "verdict": "ACCEPTED",
+   "t_verdict": 1797509675.2937539,
+   "terminal_events": 1,
+   "connections": 1,
+   "statuses_seen": [
+    "QUEUED",
+    "ACCEPTED"
+   ]
+  },
+  {
+   "submission_id": "cmxrisrw71077knwamohc01x81ct4xrz8qp",
+   "http": 202,
+   "t_accepted": 1797509589.5741663,
+   "verdict": "ACCEPTED",
+   "t_verdict": 1797509695.0551877,
+   "terminal_events": 1,
+   "connections": 1,
+   "statuses_seen": [
+    "QUEUED",
+    "ACCEPTED"
+   ]
+  },
+  {
+   "submission_id": "cmxrisrwr3swsyirig888r3grt734cdkl1g",
+   "http": 202,
+   "t_accepted": 1797509589.5824451,
+   "verdict": "ACCEPTED",
+   "t_verdict": 1797509715.7782505,
+   "terminal_events": 1,
+   "connections": 1,
+   "statuses_seen": [
+    "QUEUED",
+    "ACCEPTED"
+   ]
+  },
+  {
+   "submission_id": "cmxrisrwxft3v48wt5hj11cby8hlabc4i4",
+   "http": 202,
+   "t_accepted": 1797509589.5877628,
+   "verdict": "ACCEPTED",
+   "t_verdict": 1797509675.8018715,
+   "terminal_events": 1,
+   "connections": 1,
+   "statuses_seen": [
+    "QUEUED",
+    "ACCEPTED"
+   ]
+  },
+  {
+   "submission_id": "cmxrisrx21zpmod72gowdqujjr1nofppoi",
+   "http": 202,
+   "t_accepted": 1797509589.593224,
+   "verdict": "ACCEPTED",
+   "t_verdict": 1797509716.339029,
+   "terminal_events": 1,
+   "connections": 1,
+   "statuses_seen": [
+    "QUEUED",
+    "ACCEPTED"
+   ]
+  },
+  {
+   "submission_id": "cmxrisrxbznxytwgkq95w2j6e52utxtgta",
+   "http": 202,
+   "t_accepted": 1797509589.6020732,
+   "verdict": "ACCEPTED",
+   "t_verdict": 1797509716.977272,
+   "terminal_events": 1,
+   "connections": 1,
+   "statuses_seen": [
+    "QUEUED",
+    "ACCEPTED"
+   ]
+  },
+  {
+   "submission_id": "cmxrisrxi128jw3uyu390v2l01h7edv0ftx",
+   "http": 202,
+   "t_accepted": 1797509589.6096563,
+   "verdict": "ACCEPTED",
+   "t_verdict": 1797509695.769623,
+   "terminal_events": 1,
+   "connections": 1,
+   "statuses_seen": [
+    "QUEUED",
+    "ACCEPTED"
+   ]
+  },
+  {
+   "submission_id": "cmxrisrxpi337okb7ouw521wqgm6fy5sun",
+   "http": 202,
+   "t_accepted": 1797509589.6160967,
+   "verdict": "ACCEPTED",
+   "t_verdict": 1797509676.305594,
+   "terminal_events": 1,
+   "connections": 1,
+   "statuses_seen": [
+    "QUEUED",
+    "ACCEPTED"
+   ]
+  },
+  {
+   "submission_id": "cmxrisrxv3g6n97fpgqur917pk25q8erxwh",
+   "http": 202,
+   "t_accepted": 1797509589.6218967,
+   "verdict": "ACCEPTED",
+   "t_verdict": 1797509696.3841245,
+   "terminal_events": 1,
+   "connections": 1,
+   "statuses_seen": [
+    "QUEUED",
+    "ACCEPTED"
+   ]
+  },
+  {
+   "submission_id": "cmxrisry1wetkq75o8t487aagaw7ikl5i",
+   "http": 202,
+   "t_accepted": 1797509589.6313324,
+   "verdict": "ACCEPTED",
+   "t_verdict": 1797509717.4908917,
+   "terminal_events": 1,
+   "connections": 1,
+   "statuses_seen": [
+    "QUEUED",
+    "RUNNING",
+    "ACCEPTED"
+   ]
+  },
+  {
+   "submission_id": "cmxrisrya1nukvhygksx3j38essu59b4ry4",
+   "http": 202,
+   "t_accepted": 1797509589.6368887,
+   "verdict": "ACCEPTED",
+   "t_verdict": 1797509676.9366713,
+   "terminal_events": 1,
+   "connections": 1,
+   "statuses_seen": [
+    "QUEUED",
+    "ACCEPTED"
+   ]
+  },
+  {
+   "submission_id": "cmxrisryf3g1r26eks8gbx3v2bow66pnd0d",
+   "http": 202,
+   "t_accepted": 1797509589.6416116,
+   "verdict": "ACCEPTED",
+   "t_verdict": 1797509696.9024096,
+   "terminal_events": 1,
+   "connections": 1,
+   "statuses_seen": [
+    "QUEUED",
+    "ACCEPTED"
+   ]
+  },
+  {
+   "submission_id": "cmxrisryl34zewlgi1t3x43mgdyh9hjd7zj",
+   "http": 202,
+   "t_accepted": 1797509589.647641,
+   "verdict": "ACCEPTED",
+   "t_verdict": 1797509697.4368107,
+   "terminal_events": 1,
+   "connections": 1,
+   "statuses_seen": [
+    "QUEUED",
+    "ACCEPTED"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,157 @@
+[12:05:45] === step e2e
+[12:05:46] warmup (discarded): 2 AC + 1 TLE
+[12:06:02] e2e run 1: 5 AC then 5 TLE
+ac #0: ACCEPTED total=2587ms accept=46.8ms events=['QUEUED', 'ACCEPTED']
+ac #1: ACCEPTED total=2816ms accept=16.3ms events=['QUEUED', 'ACCEPTED']
+ac #2: ACCEPTED total=2764ms accept=14.5ms events=['QUEUED', 'RUNNING', 'ACCEPTED']
+ac #3: ACCEPTED total=2576ms accept=9.4ms events=['QUEUED', 'ACCEPTED']
+ac #4: ACCEPTED total=2602ms accept=10.1ms events=['QUEUED', 'ACCEPTED']
+tle #0: TIME_LIMIT_EXCEEDED total=2917ms accept=29.7ms events=['QUEUED', 'TIME_LIMIT_EXCEEDED']
+tle #1: TIME_LIMIT_EXCEEDED total=2918ms accept=9.3ms events=['QUEUED', 'RUNNING', 'TIME_LIMIT_EXCEEDED']
+tle #2: TIME_LIMIT_EXCEEDED total=2979ms accept=11.4ms events=['QUEUED', 'TIME_LIMIT_EXCEEDED']
+tle #3: TIME_LIMIT_EXCEEDED total=2874ms accept=11.4ms events=['QUEUED', 'TIME_LIMIT_EXCEEDED']
+tle #4: TIME_LIMIT_EXCEEDED total=2963ms accept=11.6ms events=['RUNNING', 'TIME_LIMIT_EXCEEDED']
+
+ac (n=5, verdicts=['ACCEPTED'])
+phase                              p50       p95       max
+total                             2602      2816      2816
+accept                              14        47        47
+queue_wait                           7        10        10
+queue_outbox_publish                 5         7         7
+judge_setup                         49       113       113
+container_ovh                     1545      1769      1769
+ovh_daemon_create_to_start         917       981       981
+ovh_die_to_destroy                  96       119       119
+compile                            592       630       630
+run                                354       392       392
+verdict_delivery                    38        40        40
+verdict_persist                     24        26        26
+verdict_publish                     14        15        15
+per_test_container_wall_ms         227       246       246
+app_compile_durationMs             775       790       790
+app_run_durationMs_sum            1846      1957      1957
+sum_of_phases                     2602      2816      2816
+
+tle (n=5, verdicts=['TIME_LIMIT_EXCEEDED'])
+phase                              p50       p95       max
+total                             2918      2979      2979
+accept                              11        30        30
+queue_wait                           5         5         5
+queue_outbox_publish                 3         3         3
+judge_setup                         52        83        83
+container_ovh                      242       259       259
+ovh_daemon_create_to_start         172       198       198
+ovh_die_to_destroy                  16        28        28
+compile                            535       578       578
+run                               2043      2056      2056
+verdict_delivery                    33        50        50
+verdict_persist                     22        31        31
+verdict_publish                     13        18        18
+per_test_container_wall_ms        1403      1424      1424
+app_compile_durationMs             674       768       768
+app_run_durationMs_sum            2175      2201      2201
+sum_of_phases                     2918      2979      2979
+[12:06:46] e2e run 2: 5 AC then 5 TLE
+ac #0: ACCEPTED total=3609ms accept=29.7ms events=['QUEUED', 'ACCEPTED']
+ac #1: ACCEPTED total=2619ms accept=10.7ms events=['QUEUED', 'ACCEPTED']
+ac #2: ACCEPTED total=3488ms accept=11.3ms events=['QUEUED', 'RUNNING', 'ACCEPTED']
+ac #3: ACCEPTED total=3261ms accept=11.4ms events=['QUEUED', 'ACCEPTED']
+ac #4: ACCEPTED total=3344ms accept=9.6ms events=['QUEUED', 'ACCEPTED']
+tle #0: TIME_LIMIT_EXCEEDED total=2915ms accept=44.1ms events=['QUEUED', 'RUNNING', 'TIME_LIMIT_EXCEEDED']
+tle #1: TIME_LIMIT_EXCEEDED total=2986ms accept=12.0ms events=['QUEUED', 'TIME_LIMIT_EXCEEDED']
+tle #2: TIME_LIMIT_EXCEEDED total=3162ms accept=9.6ms events=['QUEUED', 'TIME_LIMIT_EXCEEDED']
+tle #3: TIME_LIMIT_EXCEEDED total=2908ms accept=9.7ms events=['QUEUED', 'TIME_LIMIT_EXCEEDED']
+tle #4: TIME_LIMIT_EXCEEDED total=3050ms accept=19.7ms events=['QUEUED', 'RUNNING', 'TIME_LIMIT_EXCEEDED']
+
+ac (n=5, verdicts=['ACCEPTED'])
+phase                              p50       p95       max
+total                             3344      3609      3609
+accept                              11        30        30
+queue_wait                           4         7         7
+queue_outbox_publish                 2         5         5
+judge_setup                         47       310       310
+container_ovh                     2114      2442      2442
+ovh_daemon_create_to_start        1205      1386      1386
+ovh_die_to_destroy                 116       434       434
+compile                            578       599       599
+run                                476       571       571
+verdict_delivery                    38        42        42
+verdict_persist                     24        26        26
+verdict_publish                     14        16        16
+per_test_container_wall_ms         293       302       302
+app_compile_durationMs             776      1097      1097
+app_run_durationMs_sum            2495      2654      2654
+sum_of_phases                     3344      3609      3609
+
+tle (n=5, verdicts=['TIME_LIMIT_EXCEEDED'])
+phase                              p50       p95       max
+total                             2986      3162      3162
+accept                              12        44        44
+queue_wait                           5         6         6
+queue_outbox_publish                 3         4         4
+judge_setup                         66       162       162
+container_ovh                      217       242       242
+ovh_daemon_create_to_start         150       182       182
+ovh_die_to_destroy                  16        20        20
+compile                            537       820       820
+run                               2038      2076      2076
+verdict_delivery                    32        49        49
+verdict_persist                     21        29        29
+verdict_publish                     11        20        20
+per_test_container_wall_ms        1414      1537      1537
+app_compile_durationMs             784       949       949
+app_run_durationMs_sum            2173      2213      2213
+sum_of_phases                     2986      3162      3162
+[12:07:35] e2e run 3: 5 AC then 5 TLE
+ac #0: ACCEPTED total=2966ms accept=43.3ms events=['QUEUED', 'ACCEPTED']
+ac #1: ACCEPTED total=2696ms accept=9.5ms events=['QUEUED', 'RUNNING', 'ACCEPTED']
+ac #2: ACCEPTED total=5371ms accept=21.9ms events=['QUEUED', 'ACCEPTED']
+ac #3: ACCEPTED total=2497ms accept=17.5ms events=['QUEUED', 'ACCEPTED']
+ac #4: ACCEPTED total=2320ms accept=9.1ms events=['QUEUED', 'ACCEPTED']
+tle #0: TIME_LIMIT_EXCEEDED total=2950ms accept=29.3ms events=['QUEUED', 'TIME_LIMIT_EXCEEDED']
+tle #1: TIME_LIMIT_EXCEEDED total=2860ms accept=8.8ms events=['QUEUED', 'TIME_LIMIT_EXCEEDED']
+tle #2: TIME_LIMIT_EXCEEDED total=2945ms accept=11.4ms events=['QUEUED', 'TIME_LIMIT_EXCEEDED']
+tle #3: TIME_LIMIT_EXCEEDED total=3088ms accept=12.1ms events=['QUEUED', 'RUNNING', 'TIME_LIMIT_EXCEEDED']
+tle #4: TIME_LIMIT_EXCEEDED total=2949ms accept=10.0ms events=['QUEUED', 'TIME_LIMIT_EXCEEDED']
+
+ac (n=5, verdicts=['ACCEPTED'])
+phase                              p50       p95       max
+total                             2696      5371      5371
+accept                              18        43        43
+queue_wait                           5         7         7
+queue_outbox_publish                 4         6         6
+judge_setup                        104       239       239
+container_ovh                     1587      3576      3576
+ovh_daemon_create_to_start         929      1749      1749
+ovh_die_to_destroy                 100       514       514
+compile                            584       611       611
+run                                371       897       897
+verdict_delivery                    34       131       131
+verdict_persist                     23        25        25
+verdict_publish                     10       109       109
+per_test_container_wall_ms         231       458       458
+app_compile_durationMs             790       975       975
+app_run_durationMs_sum            1852      4226      4226
+sum_of_phases                     2696      5371      5371
+
+tle (n=5, verdicts=['TIME_LIMIT_EXCEEDED'])
+phase                              p50       p95       max
+total                             2949      3088      3088
+accept                              11        29        29
+queue_wait                           3         6         6
+queue_outbox_publish                 2         5         5
+judge_setup                         50        58        58
+container_ovh                      231       262       262
+ovh_daemon_create_to_start         151       185       185
+ovh_die_to_destroy                  17        29        29
+compile                            557       698       698
+run                               2060      2075      2075
+verdict_delivery                    31        36        36
+verdict_persist                     21        22        22
+verdict_publish                     10        14        14
+per_test_container_wall_ms        1421      1495      1495
+app_compile_durationMs             702       849       849
+app_run_durationMs_sum            2195      2222      2222
+sum_of_phases                     2949      3088      3088
+[12:08:20] e2e runs complete
+[12:08:20] === all steps finished

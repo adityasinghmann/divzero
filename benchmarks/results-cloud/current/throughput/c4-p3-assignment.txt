@@ -1,0 +1,11 @@
+2026-12-17T13:33:19.561Z  INFO 1 --- [divzero-api] [           main] com.divzero.bench.BenchConfiguration     : [bench] judge listener concurrency set to 4 (group divzero-judge-workers)
+2026-12-17T13:33:20.608Z  INFO 1 --- [divzero-api] [ntainer#2-0-C-1] o.s.k.l.KafkaMessageListenerContainer    : divzero-judge-workers: partitions assigned: [divzero.submission.created-0]
+2026-12-17T13:33:20.610Z  INFO 1 --- [divzero-api] [ntainer#2-1-C-1] o.s.k.l.KafkaMessageListenerContainer    : divzero-judge-workers: partitions assigned: [divzero.submission.created-1]
+2026-12-17T13:33:20.612Z  INFO 1 --- [divzero-api] [ntainer#2-2-C-1] o.s.k.l.KafkaMessageListenerContainer    : divzero-judge-workers: partitions assigned: [divzero.submission.created-2]
+2026-12-17T13:33:23.576Z  INFO 1 --- [divzero-api] [ntainer#2-2-C-1] o.s.k.l.KafkaMessageListenerContainer    : divzero-judge-workers: partitions revoked: [divzero.submission.created-2]
+2026-12-17T13:33:23.578Z  INFO 1 --- [divzero-api] [ntainer#2-0-C-1] o.s.k.l.KafkaMessageListenerContainer    : divzero-judge-workers: partitions revoked: [divzero.submission.created-0]
+2026-12-17T13:33:23.580Z  INFO 1 --- [divzero-api] [ntainer#2-1-C-1] o.s.k.l.KafkaMessageListenerContainer    : divzero-judge-workers: partitions revoked: [divzero.submission.created-1]
+2026-12-17T13:33:23.590Z  INFO 1 --- [divzero-api] [ntainer#2-3-C-1] o.s.k.l.KafkaMessageListenerContainer    : divzero-judge-workers: partitions assigned: []
+2026-12-17T13:33:23.590Z  INFO 1 --- [divzero-api] [ntainer#2-2-C-1] o.s.k.l.KafkaMessageListenerContainer    : divzero-judge-workers: partitions assigned: [divzero.submission.created-2]
+2026-12-17T13:33:23.590Z  INFO 1 --- [divzero-api] [ntainer#2-0-C-1] o.s.k.l.KafkaMessageListenerContainer    : divzero-judge-workers: partitions assigned: [divzero.submission.created-0]
+2026-12-17T13:33:23.590Z  INFO 1 --- [divzero-api] [ntainer#2-1-C-1] o.s.k.l.KafkaMessageListenerContainer    : divzero-judge-workers: partitions assigned: [divzero.submission.created-1]

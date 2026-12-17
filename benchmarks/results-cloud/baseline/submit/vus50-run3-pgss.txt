@@ -1,0 +1,12 @@
+ calls  | total_ms | mean_ms |                                                                              query                                                                               
+--------+----------+---------+------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ 134056 |   6215.9 |   0.046 | select ue1_0."id",ue1_0."name",ue1_0."password",ue1_0."role",ue1_0."username" from "User" ue1_0 where ue1_0."id"=$1
+  67028 |   4197.9 |   0.063 | SELECT 1 FROM ONLY "public"."Submission" x WHERE "id" OPERATOR(pg_catalog.=) $1 FOR KEY SHARE OF x
+  67028 |  18406.9 |   0.275 | insert into "Submission" ("compileTimeMs","executionTimeMs","judgeLogs","language","memoryUsageKb","problemId","resultDetails","status","time","userId","verdict
+  67028 |  11187.3 |   0.167 | insert into "SubmissionOutbox" ("abandonedAt","attempts","createdAt","lastError","nextAttemptAt","payload","publishedAt","submissionId") values ($1,$2,$3,$4,$5,
+  67028 |   2614.8 |   0.039 | select tce1_0."id" from "Test" tce1_0 where tce1_0."problemId"=$1 fetch first $2 rows only
+  67028 |   3338.3 |   0.050 | select count(*) from "Problem" pe1_0 where pe1_0."id"=$1
+  67028 |   2252.5 |   0.034 | SELECT 1 FROM ONLY "public"."Problem" x WHERE "id" OPERATOR(pg_catalog.=) $1 FOR KEY SHARE OF x
+  67028 |   4828.0 |   0.072 | SELECT 1 FROM ONLY "public"."User" x WHERE "id" OPERATOR(pg_catalog.=) $1 FOR KEY SHARE OF x
+(8 rows)
+

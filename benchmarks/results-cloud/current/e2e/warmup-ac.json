@@ -1,0 +1,86 @@
+{
+ "kind": "ac",
+ "problem": {
+  "id": "cmxrintibawa5ipxad4ve38es1gc45ohkx",
+  "title": "Array Sum #01",
+  "family": "array-sum"
+ },
+ "rows": [
+  {
+   "i": 0,
+   "submission_id": "cmxrio1rr201d1fxinnzjb3cefgy0no8ws4",
+   "t_send": 1797509369.0052886,
+   "t_accepted": 1797509369.1140225,
+   "events": [
+    {
+     "t": 1797509369.1341991,
+     "status": "QUEUED",
+     "terminal": false,
+     "connection": 1,
+     "verdict": "Queued",
+     "result": null,
+     "compileTimeMs": 0,
+     "executionTimeMs": 0,
+     "memoryUsageKb": null
+    },
+    {
+     "t": 1797509370.1541128,
+     "status": "ACCEPTED",
+     "terminal": true,
+     "connection": 1,
+     "verdict": "Accepted",
+     "result": {
+      "status": "All tests passed!",
+      "message": "Accepted"
+     },
+     "compileTimeMs": 536,
+     "executionTimeMs": 31,
+     "memoryUsageKb": 4556
+    }
+   ],
+   "connections": 1,
+   "t_verdict": 1797509370.1541128,
+   "verdict": "ACCEPTED",
+   "compileTimeMs": 536,
+   "executionTimeMs": 31
+  },
+  {
+   "i": 1,
+   "submission_id": "cmxrio3dx21lau261zm46o2i5moc4f8sco9",
+   "t_send": 1797509371.1667988,
+   "t_accepted": 1797509371.180651,
+   "events": [
+    {
+     "t": 1797509371.1960783,
+     "status": "QUEUED",
+     "terminal": false,
+     "connection": 1,
+     "verdict": "Queued",
+     "result": null,
+     "compileTimeMs": 0,
+     "executionTimeMs": 0,
+     "memoryUsageKb": null
+    },
+    {
+     "t": 1797509372.0059001,
+     "status": "ACCEPTED",
+     "terminal": true,
+     "connection": 1,
+     "verdict": "Accepted",
+     "result": {
+      "status": "All tests passed!",
+      "message": "Accepted"
+     },
+     "compileTimeMs": 458,
+     "executionTimeMs": 30,
+     "memoryUsageKb": 4756
+    }
+   ],
+   "connections": 1,
+   "t_verdict": 1797509372.0059001,
+   "verdict": "ACCEPTED",
+   "compileTimeMs": 458,
+   "executionTimeMs": 30
+  }
+ ]
+}

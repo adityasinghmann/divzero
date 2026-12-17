@@ -1,4 +1,0 @@
-Starting judge submissionId=: 100 submissions x 1
-Consumed SubmissionCreated event submissionId=: 94 submissions x 1
-Consumed SubmissionCreated event submissionId=: 6 submissions x 2
-Submission completed submissionId=: 100 submissions x 1

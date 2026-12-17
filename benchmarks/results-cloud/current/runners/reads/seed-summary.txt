@@ -1,0 +1,5 @@
+ users | problems | tests | sample_tests | submissions | db_size 
+-------+----------+-------+--------------+-------------+---------
+   200 |       50 |   500 |          150 |        5000 | 18 MB
+(1 row)
+

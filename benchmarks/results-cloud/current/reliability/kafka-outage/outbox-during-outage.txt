@@ -1,0 +1,5 @@
+ outbox_pending | max_attempts | total_failed_attempts | abandoned 
+----------------+--------------+-----------------------+-----------
+            100 |            1 |                    10 |         0
+(1 row)
+

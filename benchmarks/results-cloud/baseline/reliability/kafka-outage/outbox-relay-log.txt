@@ -1,0 +1,2 @@
+2026-12-17T12:06:09.399Z  WARN 1 --- [divzero-api] [   outbox-relay] c.divzero.outbox.SubmissionOutboxRelay   : Outbox publish failed submissionId=cmxriihbj1j5att9hki27q3vxo7a6sfr1xz attempt=1/10 retryInMs=1000 error=KafkaPublishException: Failed to publish Ka
+2026-12-17T12:06:10.184Z  WARN 1 --- [divzero-api] [   outbox-relay] c.divzero.outbox.SubmissionOutboxRelay   : Outbox publish failed submissionId=cmxriihck16ecxsrt6v1e91kxuz13qm2hoz attempt=1/10 retryInMs=1000 error=KafkaPublishException: Failed to publish Ka

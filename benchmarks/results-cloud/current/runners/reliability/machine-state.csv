@@ -1,0 +1,3 @@
+utc,label,host_avail_mb,host_mem_used_pct,host_swap_pages_per_sec,battery_pct,on_ac,vm_mem_total_mb,vm_mem_avail_mb,vm_load1
+2026-12-17T12:07:01.430Z,multi-instance,12988,18.7,0,,n/a,15983,12988,1.49
+2026-12-17T12:07:16.387Z,ratelimit,13370,16.3,0,,n/a,15983,13370,1.79

@@ -1,0 +1,1 @@
+{"mode":"redis","endpoint":"leaderboard","run":2,"data_statements":13,"all_statements":13,"redis_hits":234342,"redis_misses":13}
