@@ -1,118 +1,109 @@
-# DivZero benchmark results: GitHub Actions run (2026-12-14)
+# DivZero benchmark results: before and after the judge redesign (2026-12-17)
 
-The same harness, scenarios and configuration as [RESULTS.md](RESULTS.md), run on GitHub-hosted
-runners instead of the laptop. The laptop run was made under severe memory pressure (Windows
-commit charge 94–99%, heavy paging, one Docker engine crash), so this run checks which of its
-findings come from the code and which come from the machine.
+Old and new `api/` code, measured with the same harness on GitHub-hosted runners.
 
-Code under test: the same source as the laptop run (no file under `api/src` changed between the
-two), committed as `cceecab` on `new_features`. Raw outputs: [`results-cloud/`](results-cloud/),
-tables: [`results-cloud/TABLES.md`](results-cloud/TABLES.md), run links:
-[`results-cloud/SOURCE.txt`](results-cloud/SOURCE.txt). Every number below was measured; nothing
-is estimated.
+- **Before:** commit `1653ead`. One container per test, 500-record Kafka polls, an outbox relay that
+  waited for each acknowledgement in turn.
+- **After:** commit `3e00add`. One sandbox per submission, one record per poll, a batched relay.
+- **Run:** [GitHub Actions 50048196230](https://github.com/adityasinghmann/divzero/actions/runs/50048196230).
+  Raw outputs: [`results-cloud/`](results-cloud/). Generated tables:
+  [comparison](results-cloud/COMPARISON.md), [before](results-cloud/baseline/TABLES.md),
+  [after](results-cloud/current/TABLES.md).
 
-## Environment and method
+Every number was measured. The laptop run that first found these problems is in [RESULTS.md](RESULTS.md).
 
-| | Laptop (RESULTS.md) | Cloud (this file) |
-|---|---|---|
-| Machine | Ryzen 5 7530U, 6 cores / 12 threads, 7.3 GB RAM, Windows 11 | AMD EPYC 9V45, 4 vCPUs, 15.6 GB RAM, Ubuntu 26.04 (`ubuntu-latest` runner) |
-| Docker | Docker Desktop, WSL2 VM with 12 vCPUs and 3.7 GB RAM, mostly paged out | Docker Engine 29.4.2 on the host, no VM, no swapping |
-| JVM heaps, container limits, Kafka partitions, rate limit, cache TTLs | as in RESULTS.md §0 | **identical** (same `docker-compose.bench.yml`) |
-| Data | 200 users, 50 problems × 10 tests, 5,000 past submissions | identical seed |
+## Method
 
-Each scenario group ran on its own fresh runner (`.github/workflows/benchmarks.yml`): reads
-(cache, recheck, rate limit), submit, e2e, reliability (DLT, multi-instance, Kafka outage),
-throughput, tests. Same warm-ups, 3 measured runs, medians as in RESULTS.md.
+Hosted runners have 4 vCPUs and about 16 GB of RAM, but the CPU model varies from job to job. Each
+scenario therefore measured both versions **on the same runner**, one after the other (before first),
+each on a freshly seeded stack. Compare the two columns of a row, not one row with another.
 
-## Laptop vs cloud
+| Scenario | CPU (both versions) |
+|---|---|
+| Submit to verdict, Kafka outage | AMD EPYC 9V74 |
+| Judge throughput | AMD EPYC 7763 |
+| Submit path and outbox relay | Intel Xeon Platinum 8573C |
+| Read endpoints | AMD EPYC 9V45 |
 
-| # | Scenario | Laptop | Cloud |
-|---|---|---|---|
-| 1 | Leaderboard, cache off → on (50 VUs) | p95 162.8 → 29.1 ms (**5.6×**), 568 → 2,918 req/s (**5.1×**) | p95 216.0 → 28.6 ms (**7.5×**), 441 → 3,058 req/s (**6.9×**) |
-| 1 | `view-problem`, interleaved recheck | p95 110.5 → 79.7 ms (1.4×), 902 → 1,293 req/s (1.4×) | p95 89.7 → 59.1 ms (1.5×), 1,141 → 1,887 req/s (**1.7×**) |
-| 1 | `view-problems`, interleaved recheck | p95 67.8 → 54.6 ms (1.2×), 1,532 → 1,873 req/s (1.2×) | p95 53.9 → 45.8 ms (1.2×), 1,877 → 2,209 req/s (1.2×) |
-| 1 | SQL statements per request, cache on | leaderboard 0, problem 1, problems 1 | identical |
-| 2 | `POST /submit-code`, 20 / 50 VUs | 785 / 882 req/s, p95 42.6 / 107.7 ms | 716 / 852 req/s, p95 54.7 / 105.9 ms |
-| 2 | Outbox relay publish rate | 517 events/s, lag p50 117 s, max 160 s | 619 events/s, lag p50 65 s, max 126 s |
-| 3 | Submit → SSE verdict, Accepted (n = 15) | p50 **7,116 ms**, p95 13,936 ms | p50 **2,421 ms**, p95 2,723 ms |
-| 3 | …of which container start/stop | 4,527 ms (64%) | 1,426 ms (59%) |
-| 3 | Container wall time per test, p50 | 604 ms | 211 ms |
-| 3 | Time Limit Exceeded program (n = 15) | p50 4,340 ms | p50 2,866 ms |
-| 3 | False TLE on a correct solution | 1 of 15 | 0 of 15 |
-| 4 | Correct verdicts/min, 1 judge thread | 7.96 | **19.10** (2.4×) |
-| 4 | Correct verdicts/min, 2 threads | 10.98 | 28.54 |
-| 4 | Correct verdicts/min, 4 threads (3 working) | 16.49 | **37.36** |
-| 4 | Scaling 1 → 3 working threads | 2.07× | 1.96× |
-| 4 | Judged twice, 2 / 4 threads | 160 / 117 of 600 | 132 / 10 of 600 |
-| 4 | Correct solutions recorded as Compilation Error, 2 / 4 threads | 44 / 31 of 600 | 92 / 7 of 600 |
-| 4 | Consumer evictions per 200-submission run | 2–8 | 2 (0 in one 4-thread run), **also at 1 thread** |
-| 4 | Lost verdicts / duplicate SSE verdicts | 0 / 0 | 0 / 0 |
-| 5a | Kafka down, 100 submissions | 76 s outage; 100/100 accepted and delivered; 0 lost, 0 duplicated; last verdict 12.5 min after Kafka returned | 63 s outage; 100/100 accepted and delivered; **0 lost, 0 duplicated**; last verdict **3.8 min** after Kafka returned |
-| 5b | Forced listener failure | 3 attempts, then 1 record on `.DLT` | 3 attempts 2.0 s apart, then 1 record on `.DLT` with the original topic, group and cause headers |
-| 5c | Two API instances, 20 submissions | 20/20 on both, skew p95 76.9 ms | 20/20 on both, skew p95 **13.4 ms** |
-| 7 | Rate limiter | 11th → 429; 30 concurrent → exactly 10 accepted | identical; `Retry-After: 60` |
-| 8 | Test suite with JaCoCo | 146/146, 215 s (first attempt crashed out of memory) | **146/146, 108 s** |
-| 8 | Coverage | lines 69.6%, branches 57.8% | lines **69.2%** (987 / 1,427), branches **58.0%** (254 / 438) |
+Heaps, seed data, rate limit, cache TTLs and the 3 Kafka partitions are identical for both. Values are
+the median of 3 runs unless stated otherwise.
 
-## What changed and what did not
+## Results
 
-- **Everything that starts containers got 2.4–3× faster.** Verdict latency (7.1 → 2.4 s), per-test
-  container time (604 → 211 ms) and single-thread judge throughput (7.96 → 19.10 verdicts/min)
-  all moved together. On the laptop, container start-up was waiting on a Docker VM that Windows
-  had mostly paged out.
-- **CPU-bound HTTP paths did not.** The submit path (716–852 req/s vs 785–882) and the read
-  endpoints stayed within about ±25% of the laptop, on 4 vCPUs instead of 12, some up and some
-  down. These numbers were not badly distorted by the laptop's memory pressure.
-- **The conclusions of RESULTS.md hold on clean hardware.** Container lifecycle is still the
-  largest share of verdict latency (59%). The 3-partition cap still limits useful judge threads to
-  3. The Redis cache still removes the leaderboard's database query entirely; its relative gain is
-  larger here (7.5× on p95) because the uncached leaderboard ran slower on 4 vCPUs (441 vs 568
-  req/s) while the cached path stayed about the same (3,058 vs 2,918).
-- **The double-judging race is a code bug, not a laptop artefact.** It reproduced: 132 of 600
-  submissions judged twice at 2 threads, and 92 correct solutions recorded as Compilation Error
-  (every one a Docker exit 125 from a container-name collision). The consumer was evicted twice
-  per run **even with one thread**, because a 500-record poll of ~3 s judgements still runs past
-  `max.poll.interval.ms` (300 s). The fix in RESULTS.md (`max.poll.records`, single-owner
-  judgements, per-attempt container names) is still needed.
-- **The false TLE did not reproduce** (0 of 15, and 0 host-side timeouts in 1,800 throughput
-  submissions). It needs a container start slow enough to push the `docker run` call past
-  time limit + 3 s, which happened on the laptop under paging and not on this machine. The design flaw
-  (start-up counted against the time limit) is unchanged.
-- **The cache's first pass and recheck agree here.** On the laptop the first, non-interleaved
-  pass pointed the wrong way for the problem endpoints because of JIT warm-up. In the cloud both
-  passes show the cache winning (problem 1.7×, problems 1.2×).
+| | Before | After | Gain |
+|---|---:|---:|---:|
+| **Submit to live verdict**, 10 tests, p50 (n = 15) | 2,764 ms | **610 ms** | **4.5×** |
+| of which container overhead, p50 | 1,636 ms | 111 ms | 14.7× |
+| **Correct verdicts/min**, 1 judge thread | 20.1 | **82.3** | **4.1×** |
+| Correct verdicts/min, 2 threads | 26.9 | 107.1 | 4.0× |
+| Correct verdicts/min, 4 threads (3 working) | 40.5 | **136.9** | 3.4× |
+| **Judged twice**, 2 threads | 134 of 600 | **0 of 600** | |
+| **Correct solutions recorded as Compilation Error**, 2 threads | 14 of 600 | **0 of 600** | |
+| **Outbox relay lag** under load, p50 / max | 53.5 s / 113.5 s | **0.53 s / 4.5 s** | 101× / 25× |
+| `POST /submit-code`, 50 VUs | 1,113 req/s, p95 80.7 ms | 1,353 req/s, p95 70.7 ms | 1.2× |
+| SQL statements per submission | 9 | 7 | |
+| `GET view-problem`, cached, 50 VUs | 2,038 req/s, p95 54.7 ms | **4,314 req/s, p95 24.9 ms** | 2.1× |
+| `GET view-problems`, cached, 50 VUs | 2,788 req/s | 2,932 req/s | 1.1× |
+| `GET leaderboard`, cached, 50 VUs | 3,972 req/s | 3,993 req/s | none |
+| Kafka down 63 s, 100 submissions: last verdict after it returned | 283 s | 68 s | 4.2× |
+| of which lost / duplicated | 0 / 0 | 0 / 0 | |
 
-## Harness fixes made for this run
+Checks on the new code only:
 
-The harness had only ever run under Git Bash on Windows. Four problems showed up on Linux and were
-fixed:
+| | |
+|---|---|
+| Redis cache on the leaderboard, off → on | p95 173.0 → 23.2 ms (**7.5×**), 560 → 3,993 req/s (**7.1×**), 1 → 0 SQL statements |
+| Redis cache on `view-problem`, off → on (interleaved) | p95 66.3 → 24.9 ms (2.7×), 1,506 → 4,314 req/s (2.9×) |
+| API tests | **168 of 168 passed**, none skipped, 128 s |
+| Coverage | lines **84.5%** (1,383 / 1,637), branches 69.1% (358 / 518) |
+| Two API instances, 20 submissions | verdict delivered on both, 20 / 20; skew p50 6.4 ms, max 68.9 ms |
+| Forced listener failure | 3 attempts about 2 s apart, then 1 record on the dead-letter topic |
+| Rate limiter | 11th submission → 429; 30 at once → exactly 10 accepted |
 
-1. Three scripts (`run-dlt.sh`, `run-kafka-outage.sh`, `run-submit.sh`) and `aggregate.py` had CRLF
-   line endings, which bash on Linux cannot run. Converted, and `.gitattributes` now forces LF for
-   `*.sh` and `*.py`.
-2. `wait_log` piped `docker logs` into `grep -q`. Once a log is large, `grep -q` exits at the first
-   match, `docker logs` dies of SIGPIPE, and under `pipefail` the wait times out although the line
-   is there. It now reads the whole stream.
-3. `run-dlt.sh` aborted under `set -e` on a freshly seeded stack, where the submission topic is
-   still empty.
-4. k6 runs as uid 12345, so on Linux it could not write `--summary-export` files into the runner's
-   checkout. For this run the summaries were rebuilt from k6's text summary
-   (`scripts/k6_text_to_summary.py`; each rebuilt file says `rebuilt_from`). `k6run` now runs as
-   the calling user on Linux. Machine-state and environment probes also gained Linux versions.
+## What changed, and why it helped
 
-The submit and reliability groups were re-run after fixes 1–3. Only the clean runs are counted.
+- **One sandbox per submission.** Ten tests used to cost eleven container lifecycles. Now there are two
+  containers, and the execution sandbox starts while g++ is running. The compiler also gets 1 CPU
+  instead of 0.5 (compile p50 580 → 326 ms), which is part of the gain.
+- **One record per poll.** A backlog polled 500 at a time outlasted `max.poll.interval.ms`; the
+  consumer was evicted mid-judgement and another thread repeated the work. Evictions went from 2 in
+  most runs to 0 in every run.
+- **Container names per attempt.** Overlapping attempts shared a name, Docker refused the second, and
+  the refusal was reported to the user as a Compilation Error.
+- **Batched acknowledgements in the relay.** The old relay published 826 events/s while submissions
+  arrived faster, so its backlog grew to nearly two minutes. The new one stays within seconds: in two of
+  the three 50-user runs a small backlog (490 and 2,167 rows) was left when the load stopped.
+- **A separate cache entry without the hidden tests** for `view-problem`. The old entry carried all ten
+  tests to every reader and then dropped seven.
 
-## Line-count note on coverage
+## Limits of these numbers
 
-The two runs report the same coverage (69.2% vs 69.6% of lines) but different totals (1,427 vs
-1,512 lines) for the same source. The cloud build compiles from scratch with `javac`. On the
-laptop, `api/target/classes` is probably also written by VS Code's Java extension, whose compiler
-emits different line tables. Quote the cloud figures.
+- **The host is now the bottleneck.** At 3 working threads the CPU is 91% busy. Doubling the partitions
+  did not help: 126.2 verdicts/min at 4 threads and 138.8 at 6, with 6 partitions.
+- The submit-to-verdict figures are one submission at a time on an idle judge. With n = 15 the p95 is
+  simply the slowest sample (5,371 → 879 ms), so quote the p50.
+- The double judging and wrong verdicts appeared only with 2 judge threads. The old code's default was 1
+  thread, where neither version produced any.
+- A Time Limit Exceeded verdict gained little (2,949 → 2,534 ms), because 2,000 ms of it is the limit
+  itself.
+- The per-test time is measured differently: before it was the container's run time, now it is the
+  judge's clock around the program. The end-to-end times are not affected.
+- The "before" version always ran first, so any effect of order would not cancel out. Every scenario
+  restarts and warms up its stack.
+- These are 4-vCPU cloud machines with load generator, database, broker and judge on one host. They
+  are not a capacity estimate for a production deployment.
 
-## Resume lines (cloud figures)
+## Correction to the 2026-12-14 write-up
 
-- Cut leaderboard p95 latency **7.5× (216 → 29 ms)** and raised throughput **6.9× (441 → 3,058 req/s)** with a Redis cache, removing its database query entirely (k6, 50 concurrent users, median of 3 runs).
-- Built a submission pipeline on a transactional outbox and Kafka that **lost 0 and duplicated 0 of 100 verdicts** through a 63 s Kafka outage; failed events retried 3× and then dead-lettered.
-- Profiled the Docker-sandboxed judge end to end (**2.4 s p50** submit → live verdict over SSE) and traced **59% of it to per-test container lifecycle**; scaling Kafka consumers raised throughput **19 → 37 verdicts/min**.
-- Load-tested the judge and found a race in which **22% of submissions were judged twice** with 2 consumer threads; root-caused to Kafka poll-interval evictions and shared container names, reproduced on two machines.
-- Real-time verdicts across 2 API instances (**20/20 on both**, 13 ms p95 skew); **146 backend tests** (unit + Testcontainers) and 34 frontend tests in CI, 69% line coverage.
+The previous version of this file said all its scenarios ran on an AMD EPYC 9V45. The recorded
+environments show three CPU models (9V45, 9V74 and 7763). Its before/after ratios within one scenario
+were unaffected, but that is why both versions now share a runner. It remains in git history
+(`1653ead`).
+
+## Resume lines
+
+- Cut submit-to-verdict latency **4.5× (2.8 s → 0.6 s p50)** and raised judge throughput **4× (20 → 82 verdicts/min per worker thread)** by redesigning the Docker sandbox from one container per test to one per submission.
+- Found by load testing, and fixed, a Kafka consumer race that, with two worker threads, **judged 22% of submissions twice** and mislabelled correct solutions; **0 of 600** after the fix, with a regression test.
+- Built a transactional outbox with batched Kafka publishing: **0 of 100 submissions lost or duplicated** through a 63 s broker outage, and median relay lag under load cut from **54 s to 0.5 s**.
+- Cut leaderboard p95 latency **7.5× (173 → 23 ms)** and raised throughput **7× (560 → 3,993 req/s)** with a Redis cache (k6, 50 concurrent users).
+- Hardened the C++ sandbox (no network, unprivileged, read-only, CPU/memory/PID limits) and tested it with real hostile programs; **168 backend tests, 84% line coverage**, run in GitHub Actions with Testcontainers.

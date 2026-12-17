@@ -86,7 +86,7 @@ No response body ever contains a raw exception string.
 
 ## Environment variables
 
-All 45 variables read by `src/main/resources/application.yml`, with their defaults.
+All 56 variables read by `src/main/resources/application.yml`, with their defaults.
 
 ### Server, datastores
 
@@ -119,10 +119,13 @@ All 45 variables read by `src/main/resources/application.yml`, with their defaul
 | `JUDGE_DOCKER_IMAGE` | `frolvlad/alpine-gxx` |
 | `JUDGE_WORKSPACE_ROOT` | *(empty - uses the system temp directory)* |
 | `JUDGE_MEMORY` | `256m` - compile-time budget, and the fallback execution limit |
-| `JUDGE_CPUS` | `0.5` |
+| `JUDGE_CPUS` | `0.5` - CPU quota of the submitted program |
+| `JUDGE_COMPILE_CPUS` | `1.0` - CPU quota of the compiler (compile time is not scored) |
+| `JUDGE_CONCURRENCY` | `1` - submissions judged in parallel; more than `KAFKA_TOPIC_PARTITIONS` has no effect |
+| `JUDGE_MAX_POLL_INTERVAL_MS` | `900000` - longest a single judgement may take before Kafka gives it to another worker; must exceed the compile timeout plus every test's limit |
 | `JUDGE_EXECUTION_TIMEOUT_MS` | `10000` - fallback only; the problem's `timeLimitMs` wins |
 | `JUDGE_COMPILE_TIMEOUT_MS` | `120000` |
-| `JUDGE_OUTPUT_LIMIT_BYTES` | `1048576` |
+| `JUDGE_OUTPUT_LIMIT_BYTES` | `1048576` - a program that prints more is stopped with a Runtime Error |
 | `JUDGE_VOLUME_LABEL` | *(empty)* - appended to the `/code` bind mount, e.g. `z` for SELinux |
 | `JUDGE_PIDS_LIMIT` | `64` |
 | `JUDGE_READ_ONLY_ROOTFS` | `true` |
@@ -160,7 +163,7 @@ All 45 variables read by `src/main/resources/application.yml`, with their defaul
 | --- | --- |
 | `OUTBOX_RELAY_ENABLED` | `true` - whether this process publishes the outbox; any number may, at least one must |
 | `OUTBOX_POLL_INTERVAL_MS` | `1000` - pause between passes (a commit wakes the relay sooner) |
-| `OUTBOX_BATCH_SIZE` | `50` - rows claimed per pass |
+| `OUTBOX_BATCH_SIZE` | `200` - rows claimed and sent per pass |
 | `OUTBOX_MAX_ATTEMPTS` | `10` - failed attempts before the submission is made `INTERNAL_ERROR` |
 | `OUTBOX_INITIAL_BACKOFF_MS` / `OUTBOX_MAX_BACKOFF_MS` | `1000` / `60000` - retry backoff, doubling per failure |
 | `OUTBOX_RETENTION_MS` | `86400000` - how long published and abandoned rows (which hold source code) are kept |
@@ -188,6 +191,8 @@ versioned file rather than editing one.
 | `V4__problem_limits.sql` | Per-problem `timeLimitMs`, `memoryLimitMb`, `difficulty` |
 | `V5__test_sample_flag.sql` | `Test.isSample`; only sample tests are shown to non-admins |
 | `V6__submission_result_details.sql` | `Submission.resultDetails` (JSONB): the sanitised client result, so a client that connects after the verdict still gets its details |
+| `V7__submission_outbox.sql` | `SubmissionOutbox`: events written with their submission and published by the relay |
+| `V8__test_problem_index.sql` | Index on `Test.problemId`, used by every submit, judgement and problem page |
 
 Column names are quoted camelCase (`"userId"`, `"problemId"`, `"executionTimeMs"`) and must be
 matched exactly in `@Column(name = "\`...\`")`, or `ddl-auto: validate` fails at startup.
@@ -204,15 +209,18 @@ mvn test
 | `JwtServiceTest` | Plain JUnit | Token round-trip, foreign secret, expiry, tampering, every `extractToken` header shape |
 | `SubmissionRepositoryTest` | `@DataJpaTest` + Postgres Testcontainer | The distinct-problem scoring rule and the best-run-per-problem tiebreaker |
 | `SubmissionPipelineIntegrationTest` | `@SpringBootTest` + Postgres and Kafka Testcontainers | Submit through the outbox relay to a verdict with `JudgeService` mocked; a send reported failed that was delivered (retried, duplicate skipped, judged once); an abandoned row whose event arrives late (never judged); duplicate and contradictory completions; a lost completion notification (verdict still persisted, delivered by SSE reconciliation) |
+| `JudgeSandboxIntegrationTest` | Plain JUnit against real Docker and g++ | Every verdict; hostile programs (fork bomb, output flood, background daemons, symlink planting, network, killing or impersonating the supervisor); concurrent attempts at one submission; Docker failures are never a verdict |
+| `JudgeBacklogIntegrationTest` | `@SpringBootTest` + Postgres and Kafka Testcontainers | A backlog longer than `max.poll.interval.ms` is judged exactly once per submission with two threads; a Docker failure is retried, then dead-lettered |
 | `SubmissionStatusRaceIntegrationTest` | `@SpringBootTest` + Postgres Testcontainer | Each interleaving of a failure verdict against the judge's `markRunning` and of concurrent completions, under real row locks; SSE notification only after commit (never for a rollback); NUL in program output |
 | `SecurityRulesTest` | `@SpringBootTest` + MockMvc | 401 unauthenticated, 403 for a USER token on admin routes, public routes, owner-only submission status and events, the SSE async dispatch |
 | `SubmissionServiceImplTest` | Plain JUnit + Mockito | 202 without waiting or Kafka, row and outbox event in one transaction, 401/404/409/429 paths, state transitions, first verdict wins, non-terminal completions ignored, NUL sanitising, owner-only status without judge logs |
 | `SubmissionStatusStreamServiceTest` | Plain JUnit + Mockito | Owner-only subscribe, snapshot, the connect race, forward-only ordering under concurrency, multi-tab fan-out, cleanup on completion/timeout/error/disconnect, heartbeat reconciliation, per-user cap |
 | `CompletionGroupIdEnvironmentPostProcessorTest` | Plain JUnit | Distinct completion consumer groups per instance, which SSE fan-out across instances relies on |
 | `SubmissionOutboxIntegrationTest` | `@SpringBootTest` + Postgres Testcontainer, publisher mocked | Atomic row + outbox write, recovery after a crash before publishing, retry with backoff, abandonment, four concurrent relays sending each row exactly once (`SKIP LOCKED`), a crashed relay releasing its claim, retention purge |
-| `SubmissionOutboxRelayTest`, `SubmissionOutboxTest` | Plain JUnit + Mockito | Relay ordering, stop-on-first-failure, backoff cap, abandonment, bounded error text; payload round trip |
+| `AuthServiceImplTest` | Plain JUnit + Mockito | The user resolved by the JWT filter is reused only for the very same token |
+| `SubmissionOutboxRelayTest`, `SubmissionOutboxTest` | Plain JUnit + Mockito | Relay ordering, partial failure within a batch, single-row probing during an outage, backoff cap, abandonment, bounded error text; payload round trip |
 | `MultiInstanceSseIntegrationTest` | Three full API instances (real HTTP) + Postgres and Kafka Testcontainers | The instance holding a client's SSE stream delivers a verdict produced elsewhere, both consumer groups receive the event, idempotent application across instances, an instance that missed the event reconciles, reconnecting to another instance after the verdict |
-| `FlywayMigrationIntegrationTest` | Flyway + JDBC on Postgres | V6 and V7 applied on top of existing rows; old submissions keep `resultDetails` NULL; re-running is a no-op |
+| `FlywayMigrationIntegrationTest` | Flyway + JDBC on Postgres | V6 to V8 applied on top of existing rows; old submissions keep `resultDetails` NULL; re-running is a no-op |
 | `SubmissionStatusTest` | Plain JUnit | The full transition table |
 
 Postgres uses `@ServiceConnection`. Kafka does not: Spring Boot 3.3 only ships connection-details

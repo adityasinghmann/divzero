@@ -49,18 +49,18 @@ This only removes the `divzero-bench` containers and volumes, never the dev stac
 
 ## Running on GitHub Actions
 
-`.github/workflows/benchmarks.yml` runs the same scenarios on GitHub-hosted runners, one runner per
-group (reads, submit, e2e, reliability, throughput, tests), and uploads `results/` from each as an
-artifact. `.github/workflows/benchmarks-collect.yml` then merges the artifacts of one or more runs,
-rebuilds the tables, and commits them to `results-cloud/` (raw docker-event captures excluded).
+`.github/workflows/benchmarks.yml` runs everything on GitHub-hosted runners, one per scenario. Push a
+branch named `bench/<anything>`, or start it from the Actions tab.
 
-```bash
-gh workflow run benchmarks.yml                                   # all groups
-gh workflow run benchmarks.yml -f groups='["e2e","throughput"]'  # a subset
-gh workflow run benchmarks-collect.yml -f run_ids=<id>[,<id>...]
-```
+- **compare** jobs run `scripts/run-compare.sh`: the baseline's `api/` (a git ref, `1653ead` by default)
+  and the branch's, one after the other on the same runner. Runners differ in CPU model, so numbers
+  from two separate jobs are not comparable.
+- **checks** jobs run the pass/fail scenarios and the test suite on the branch only.
+- **collect** builds the tables (`scripts/aggregate.py`, `scripts/compare.py`) and commits them to
+  `results-cloud/` on the same branch. Raw logs and docker-event captures stay in the run's artifacts
+  for 30 days.
 
-Results of the 2026-12-14 cloud run and a comparison with the laptop run: [RESULTS-CLOUD.md](RESULTS-CLOUD.md).
+Latest results: [RESULTS-CLOUD.md](RESULTS-CLOUD.md).
 
 ## Bench-only switches
 
@@ -68,6 +68,6 @@ Results of the 2026-12-14 cloud run and a comparison with the laptop run: [RESUL
 |---|---|---|
 | `BENCH_CACHE_MODE=none` | Replaces the app's `RedisCacheManager` with `NoOpCacheManager` | `redis` |
 | `BENCH_SPRING_CACHE_TYPE=none` | Sets `spring.cache.type=none`. Has **no effect** on its own: `CacheConfig` declares its own `CacheManager`, so Boot never reads the property (see `results/cache/spring-cache-type-none-check.txt`) | `redis` |
-| `BENCH_JUDGE_LISTENER_CONCURRENCY=N` | Consumer threads for the judge listener. `KafkaConfig` never sets one, so production always runs 1 | unset (1) |
+| `BENCH_JUDGE_LISTENER_CONCURRENCY=N` | Consumer threads for the judge listener. Overrides `JUDGE_CONCURRENCY`, and also works on versions that predate it | unset (`JUDGE_CONCURRENCY`, default 1) |
 | `RATE_LIMIT_SUBMISSIONS_PER_WINDOW` | Raised only during the submit-path test | 10 |
 | `KAFKA_TOPIC_PARTITIONS` | Topic partitions (caps useful listener concurrency) | 3 |

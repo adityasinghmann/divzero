@@ -1,8 +1,7 @@
 # DivZero benchmark results
 
-> **Re-run on clean hardware:** the same benchmarks were repeated on GitHub Actions runners on
-> 2026-12-14. See [RESULTS-CLOUD.md](RESULTS-CLOUD.md) for the side-by-side comparison; quote those
-> numbers where they differ.
+> **Historical.** This laptop run found the problems that have since been fixed. For current numbers,
+> measured before and after the fixes on cloud runners, see [RESULTS-CLOUD.md](RESULTS-CLOUD.md).
 
 Measured on 2026-10-19 against the working tree of branch `new_features` (HEAD `03cf110` plus 48
 uncommitted files under `api/`, benchmarked as-is). Every number below was measured. Nothing is

@@ -176,7 +176,7 @@ the verdict from PostgreSQL.
 | Cache | Key | TTL | Invalidated by |
 | --- | --- | --- | --- |
 | `problemList` | `'all'` | 300 s | Creating a problem |
-| `problemDetails` | problem ID | 300 s | Adding a test case to that problem |
+| `problemDetails` | problem ID (all tests, admins), problem ID + `:samples` (everyone else) | 300 s | Adding a test case to that problem |
 | `leaderboard` | `'global'` | 120 s | A user's **first** accepted submission for a problem |
 
 Leaderboard eviction is deliberately narrow. A non-accepted verdict cannot change the
@@ -185,6 +185,10 @@ the 120 s TTL would never survive any real submission load. The "already solved?
 *before* the new terminal status is written, because Hibernate flushes pending changes ahead of
 a query against the same table and the row being written would otherwise match the probe
 itself.
+
+A cache hit is served without opening a transaction or taking a database connection. Non-admins
+read a separate entry that never contained the hidden tests, so those are neither transferred nor
+filtered on every page view.
 
 Cache errors are logged and swallowed (`LoggingCacheErrorHandler`), so Redis being down
 degrades reads rather than failing them.
@@ -205,12 +209,22 @@ compiles and runs it, persists the verdict, then publishes `SubmissionCompleted`
 instance. The client follows it over server-sent events; see
 [Submission lifecycle and live updates](#submission-lifecycle-and-live-updates).
 
-The worker writes the source to a per-submission workspace, compiles with `g++` in Docker, then
-runs the binary once per test case. Each container is started with:
+The worker writes the source to a per-submission workspace and starts two containers: one compiles
+with `g++`, the other is the execution sandbox, which comes up while the compiler is running. Every
+test of the submission then runs in that one sandbox, driven by a small supervisor script
+(`api/src/main/resources/judge/supervisor.sh`) over the container's stdin and stdout. Between tests
+the supervisor kills every process the program left behind and empties `/tmp`, so tests cannot
+influence each other. The clock starts when the sandbox is up and waiting, so container start-up is
+never counted against a time limit. The sandbox is removed after the verdict has been returned.
+
+Each container is started with:
 
 `--rm --init --network none --memory <limit> --cpus <limit> --pids-limit 64
 --security-opt no-new-privileges --user 65534:65534 --read-only
---tmpfs /tmp:rw,noexec,nosuid,size=<bytes>` and the workspace bind-mounted at `/code`.
+--tmpfs /tmp:rw,noexec,nosuid,size=<bytes>` and the workspace bind-mounted at `/code`, read-only
+for the submitted program. (Were it writable, a program could plant a symlink where the judge later
+writes the next test's input.) Container names are unique per attempt, so two attempts at the same
+submission cannot collide.
 
 `--init` is load-bearing, not decoration: without an init process the shell execs `timeout` into
 PID 1, where the SIGTERM it sends to the submitted program has no effect and the in-container
@@ -222,8 +236,8 @@ when a problem row has no value. Compilation always uses the global `JUDGE_MEMOR
 than the problem's execution limit, because `g++` needs far more headroom than a submitted
 program and a low per-problem limit would otherwise turn every submission into a compile failure.
 
-Peak memory is measured by reading the container's cgroup `memory.peak` from inside the sandbox
-immediately before it exits, and is `null` when it cannot be read - never a sentinel value.
+Peak memory is the sandbox's cgroup `memory.peak`, read from inside it after each test; it is the
+highest value over the tests run so far, and is `null` when it cannot be read - never a sentinel value.
 
 Output comparison normalises line endings, strips trailing whitespace from each line and drops
 trailing blank lines. Leading whitespace is **not** stripped, since indentation can be part of a
@@ -242,7 +256,20 @@ creating it). Non-admins only ever receive sample tests, and a Wrong Answer or R
 hidden test reports only the verdict and the test id: no input, expected output, program output or
 stderr, since a submission could echo the input back through any of them.
 
-Docker must be installed and reachable by the API process for submissions to work.
+A program's output is limited to `JUDGE_OUTPUT_LIMIT_BYTES` (1 MB); past it the program is stopped
+with a Runtime Error.
+
+**A Docker failure is not a verdict.** If a container cannot be started or is lost, nothing is known
+about the submitted code, so the worker throws: Kafka's error handler retries the submission, and
+only after `KAFKA_RETRY_MAX_ATTEMPTS` does it reach the dead-letter topic and become
+`INTERNAL_ERROR`. It is never reported as a Compilation Error.
+
+**Parallelism.** `JUDGE_CONCURRENCY` sets how many submissions one worker judges at once (up to the
+number of topic partitions). Each consumer thread polls one record at a time: with Kafka's default
+of 500, a backlog outlasted `max.poll.interval.ms`, the consumer was evicted mid-judgement, and
+another thread judged the same submissions again.
+
+Docker must be installed and reachable by the judge process for submissions to work.
 
 ---
 
@@ -271,11 +298,11 @@ browser                API instance(s)                Kafka                 judg
    fails, nothing was stored and the caller gets an error.
 2. **The outbox relay** (`SubmissionOutboxRelay`, on every API instance) is woken by the commit and
    also polls every `OUTBOX_POLL_INTERVAL_MS`. It claims due rows with
-   `FOR UPDATE SKIP LOCKED` (so instances never send the same row concurrently), publishes the
-   unchanged event, and marks the row published only after the broker acknowledged it. A failure
-   is retried with exponential backoff (`OUTBOX_INITIAL_BACKOFF_MS` doubling to
-   `OUTBOX_MAX_BACKOFF_MS`); a pass stops at its first failure, so an outage costs one send per
-   pass rather than one per pending row. After `OUTBOX_MAX_ATTEMPTS` failures the row is abandoned
+   `FOR UPDATE SKIP LOCKED` (so instances never send the same row concurrently), hands the batch to
+   the producer, waits for all acknowledgements together, and marks only acknowledged rows
+   published. A failure is retried with exponential backoff (`OUTBOX_INITIAL_BACKOFF_MS` doubling to
+   `OUTBOX_MAX_BACKOFF_MS`). After a failed pass the relay probes with a single row until one gets
+   through, so an outage costs one send per pass rather than one per pending row. After `OUTBOX_MAX_ATTEMPTS` failures the row is abandoned
    and, in the same transaction, the submission becomes `INTERNAL_ERROR`. Rows live in
    PostgreSQL, so a crash or restart loses nothing; finished rows are purged after
    `OUTBOX_RETENTION_MS`.
