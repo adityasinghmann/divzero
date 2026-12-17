@@ -28,10 +28,20 @@ public class JudgeWorker {
      * Delivery is at least once (the outbox may re-send, Kafka may redeliver after a crash or
      * rebalance), so this must tolerate duplicates: markRunning refuses a terminal submission,
      * so a duplicate of a judged submission never runs the code again.
+     *
+     * <p>One record per poll. A judgement takes seconds, and with Kafka's default of 500 a backlog
+     * ran past max.poll.interval.ms: the consumer was evicted from its group while still judging,
+     * and the thread that took over its partitions judged the same submissions a second time.
+     * With one record the interval only has to cover a single judgement.
      */
     @KafkaListener(
         topics = "${app.kafka.topics.submission-created}",
-        groupId = "${app.kafka.judge-group-id}"
+        groupId = "${app.kafka.judge-group-id}",
+        concurrency = "${app.judge.concurrency}",
+        properties = {
+            "max.poll.records=1",
+            "max.poll.interval.ms=${app.judge.max-poll-interval-ms}"
+        }
     )
     public void handleSubmissionCreated(@Payload SubmissionCreatedEvent event) {
         log.info(

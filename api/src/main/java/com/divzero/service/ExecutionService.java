@@ -1,21 +1,16 @@
 package com.divzero.service;
 
-import com.divzero.dto.ExecutionResult;
 import com.divzero.dto.JudgeWorkspace;
-import com.divzero.entity.TestCaseEntity;
 import java.io.IOException;
 
 public interface ExecutionService {
 
     /**
-     * @param timeLimitMs wall-clock budget for a single test, resolved per problem by the caller
-     * @param memoryLimit Docker-format memory limit for a single test, also resolved per problem
+     * Starts the sandbox that will run every test of one submission, without waiting for it to
+     * come up. It may be opened before the program has been compiled: the binary is only looked
+     * up when the first test runs, so container start-up overlaps with compilation.
+     *
+     * @param memoryLimit Docker-format memory limit, resolved per problem by the caller
      */
-    ExecutionResult execute(
-        JudgeWorkspace workspace,
-        TestCaseEntity testCase,
-        int testIndex,
-        long timeLimitMs,
-        String memoryLimit
-    ) throws IOException, InterruptedException;
+    ExecutionSandbox open(JudgeWorkspace workspace, String memoryLimit) throws IOException;
 }

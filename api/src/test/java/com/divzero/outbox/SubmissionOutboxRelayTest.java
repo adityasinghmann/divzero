@@ -28,6 +28,9 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -59,7 +62,10 @@ class SubmissionOutboxRelayTest {
     /** The rows the relay sees as due, in claim order. */
     private final List<SubmissionOutboxEntity> due = new ArrayList<>();
     private final List<String> sent = new ArrayList<>();
+    /** Nothing can be sent: the send itself fails. */
     private final Set<String> failing = new HashSet<>();
+    /** Sent, but the broker never acknowledges it. */
+    private final Set<String> unacknowledged = new HashSet<>();
 
     private SubmissionOutboxRelay relay;
 
@@ -90,8 +96,20 @@ class SubmissionOutboxRelayTest {
                 throw new KafkaPublishException("Failed to publish", new TimeoutException("broker unreachable"));
             }
             sent.add(id);
-            return null;
+            return unacknowledged.contains(id)
+                ? failsLater(new KafkaPublishException("Failed to publish", new TimeoutException("no ack")))
+                : CompletableFuture.completedFuture(null);
         }).when(publisher).publishSubmissionCreated(any());
+    }
+
+    /** Still undecided when the send returns; the failure only shows up when it is waited for. */
+    private static CompletableFuture<Void> failsLater(RuntimeException error) {
+        return new CompletableFuture<>() {
+            @Override
+            public Void get(long timeout, TimeUnit unit) throws ExecutionException {
+                throw new ExecutionException(error);
+            }
+        };
     }
 
     private SubmissionOutboxEntity pending(String submissionId) {
@@ -147,6 +165,57 @@ class SubmissionOutboxRelayTest {
         assertThat(relay.publishPending()).isEqualTo(1);
         assertThat(sent).containsExactly("b");
         assertThat(meters.counter("divzero.outbox.publish.failures").count()).isEqualTo(1.0);
+    }
+
+    @Test
+    @DisplayName("a batch shares its wait: rows acknowledged around a failed one are published, and only one failure is counted")
+    void partialFailureWithinABatch() {
+        SubmissionOutboxEntity a = pending("a");
+        SubmissionOutboxEntity b = pending("b");
+        SubmissionOutboxEntity c = pending("c");
+        SubmissionOutboxEntity d = pending("d");
+        unacknowledged.add("b");
+        unacknowledged.add("d");
+
+        assertThat(relay.publishPending()).isEqualTo(2);
+
+        assertThat(sent).as("all handed to the producer before waiting").containsExactly("a", "b", "c", "d");
+        assertThat(a.getPublishedAt()).isNotNull();
+        assertThat(c.getPublishedAt()).isNotNull();
+        assertThat(b.getPublishedAt()).isNull();
+        assertThat(b.getAttempts()).isEqualTo(1);
+        // Same outage, same pass: d loses no attempt and stays due.
+        assertThat(d.getPublishedAt()).isNull();
+        assertThat(d.getAttempts()).isZero();
+        assertThat(d.getNextAttemptAt()).isEqualTo(T0);
+    }
+
+    @Test
+    @DisplayName("after a failure the relay probes with one row per pass, and resumes full batches once one gets through")
+    void outageIsProbedOneRowAtATime() {
+        for (String id : List.of("a", "b", "c", "d", "e")) {
+            pending(id);
+        }
+        unacknowledged.addAll(List.of("a", "b", "c", "d", "e"));
+
+        relay.publishPending();
+        assertThat(sent).containsExactly("a", "b", "c", "d", "e");
+
+        // Broker still down: one send per pass, not one per pending row.
+        sent.clear();
+        relay.publishPending();
+        assertThat(sent).containsExactly("b");
+        relay.publishPending();
+        assertThat(sent).containsExactly("b", "c");
+
+        // Broker back: the probe succeeds, and the next pass takes everything that is due.
+        unacknowledged.clear();
+        sent.clear();
+        assertThat(relay.publishPending()).isEqualTo(1);
+        assertThat(sent).containsExactly("d");
+        clock.advance(Duration.ofSeconds(1));
+        assertThat(relay.publishPending()).isEqualTo(4);
+        assertThat(sent).containsExactly("d", "a", "b", "c", "e");
     }
 
     @Test
@@ -221,12 +290,14 @@ class SubmissionOutboxRelayTest {
     void malformedPayload() {
         SubmissionOutboxEntity broken = pending("broken");
         broken.setPayload(Map.of("createdAt", "not-a-date"));
+        SubmissionOutboxEntity healthy = pending("healthy");
 
-        assertThat(relay.publishPending()).isZero();
+        assertThat(relay.publishPending()).isEqualTo(1);
 
         assertThat(broken.getAttempts()).isEqualTo(1);
         assertThat(broken.getLastError()).isNotBlank();
-        verify(publisher, never()).publishSubmissionCreated(any());
+        assertThat(healthy.getPublishedAt()).isNotNull();
+        assertThat(sent).containsExactly("healthy");
     }
 
     @Test

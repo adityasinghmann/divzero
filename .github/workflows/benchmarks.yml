@@ -1,46 +1,59 @@
 name: Benchmarks
 
 # Runs the benchmark harness in benchmarks/ on GitHub-hosted runners instead of a laptop.
-# Each group runs on its own fresh runner (4 vCPU / 16 GB for public repos), starts its own stack
-# with setup.sh --fresh, and uploads benchmarks/results/ as an artifact named bench-<group>.
-# JVM heaps and container limits are the same as in the laptop run (docker-compose.bench.yml),
-# so the only thing that changes is the machine.
+#
+#   compare   old and new api/ code on the SAME runner, one after the other. Hosted runners come with
+#             different CPU models, so numbers from two separate jobs are not comparable.
+#   checks    scenarios with a pass/fail outcome, on the current code only.
+#   collect   builds the tables and commits everything but the bulky raw captures to
+#             benchmarks/results-cloud/ on the branch that was benchmarked.
+#
+# Start it by pushing a bench/** branch, or by hand (Actions > Benchmarks > Run workflow).
 on:
+  push:
+    branches: ["bench/**"]
   workflow_dispatch:
     inputs:
-      groups:
-        description: "Groups to run (JSON list): reads, submit, e2e, reliability, throughput, tests"
-        default: '["reads","submit","e2e","reliability","throughput","tests"]'
+      baseline:
+        description: "Git ref whose api/ is the 'before' side"
+        default: "1653ead"
+
+concurrency:
+  group: benchmarks-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  # The last version with one container per test and a one-at-a-time outbox relay.
+  BASELINE: ${{ inputs.baseline || '1653ead' }}
 
 jobs:
   bench:
-    name: bench (${{ matrix.group }})
+    name: ${{ matrix.kind }} (${{ matrix.name }})
     runs-on: ubuntu-latest
     timeout-minutes: 340
     strategy:
       fail-fast: false
       matrix:
-        group: ${{ fromJSON(inputs.groups) }}
+        include:
+          - { kind: compare, name: e2e, steps: "e2e" }
+          - { kind: compare, name: throughput, steps: "throughput" }
+          - { kind: compare, name: submit, steps: "submit" }
+          - { kind: compare, name: reads, steps: "cache recheck" }
+          - { kind: compare, name: outage, steps: "outage" }
+          - { kind: checks, name: reliability, steps: "dlt multi ratelimit" }
+          - { kind: checks, name: tests, steps: "tests" }
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "17"
           cache: maven
-
-      - name: Map group to scenarios
-        id: steps
-        run: |
-          case "${{ matrix.group }}" in
-            reads)       echo "list=cache recheck ratelimit" >> "$GITHUB_OUTPUT" ;;
-            submit)      echo "list=submit" >> "$GITHUB_OUTPUT" ;;
-            e2e)         echo "list=e2e" >> "$GITHUB_OUTPUT" ;;
-            reliability) echo "list=dlt multi outage" >> "$GITHUB_OUTPUT" ;;
-            throughput)  echo "list=throughput" >> "$GITHUB_OUTPUT" ;;
-            tests)       echo "list=tests" >> "$GITHUB_OUTPUT" ;;
-            *) echo "unknown group"; exit 1 ;;
-          esac
 
       - name: Prepare host
         run: |
@@ -54,29 +67,77 @@ jobs:
           done
           wait
 
-      - name: Build the API jar (downloads dependencies for the offline build in setup.sh)
+      - name: Build the API jar (downloads dependencies for the offline builds in setup.sh)
         working-directory: api
         run: mvn -B -ntp -DskipTests package
 
-      - name: Start and seed the stack
-        run: bash benchmarks/scripts/setup.sh --fresh
-
-      - name: Record environment
-        run: bash benchmarks/scripts/record-env.sh
-
-      - name: Run scenarios (${{ steps.steps.outputs.list }})
-        run: bash benchmarks/scripts/run-all.sh ${{ steps.steps.outputs.list }} 2>&1 | tee benchmarks/results/run-all.console.txt
-
-      - name: Collect stack logs
-        if: always()
+      - name: Compare with ${{ env.BASELINE }} (${{ matrix.steps }})
+        if: matrix.kind == 'compare'
         run: |
-          docker compose -p divzero-bench -f docker-compose.yml -f benchmarks/docker-compose.bench.yml --profile multi \
-            logs --no-color --timestamps > benchmarks/results/stack-logs.txt 2>&1 || true
-          free -m > benchmarks/results/runner-free.txt; nproc >> benchmarks/results/runner-free.txt
+          bash benchmarks/scripts/run-compare.sh ${{ matrix.steps }}
+          python3 benchmarks/scripts/compare.py benchmarks/results-compare/baseline benchmarks/results-compare/current \
+            | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Run (${{ matrix.steps }})
+        if: matrix.kind == 'checks'
+        run: |
+          bash benchmarks/scripts/setup.sh --fresh
+          bash benchmarks/scripts/record-env.sh
+          bash benchmarks/scripts/run-all.sh ${{ matrix.steps }} 2>&1 | tee benchmarks/results/run-all.console.txt
+          mkdir -p benchmarks/results-compare && mv benchmarks/results benchmarks/results-compare/current
 
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: bench-${{ matrix.group }}
-          path: benchmarks/results/
+          name: bench-${{ matrix.name }}
+          path: benchmarks/results-compare/
           retention-days: 30
+
+  collect:
+    needs: bench
+    # A failed scenario must not hide the others.
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: bench-*
+          path: /tmp/artifacts
+      - name: Merge and aggregate
+        run: |
+          out=benchmarks/results-cloud
+          rm -rf "$out" && mkdir -p "$out"
+          for d in /tmp/artifacts/bench-*/*/; do
+            version=$(basename "$d")
+            scenario=$(basename "$(dirname "$d")"); scenario=${scenario#bench-}
+            mkdir -p "$out/$version/runners/$scenario"
+            # Loose files describe the runner; folders are the scenarios.
+            find "$d" -maxdepth 1 -type f -not -name stack-logs.txt -exec cp {} "$out/$version/runners/$scenario/" \;
+            find "$d" -mindepth 1 -maxdepth 1 -type d -exec cp -r {} "$out/$version/" \;
+          done
+          for version in baseline current; do
+            [ -d "$out/$version" ] || continue
+            for section in cache recheck submit e2e throughput; do
+              BENCH_RESULTS="$PWD/$out/$version" python benchmarks/scripts/aggregate.py "$section" || echo "(no data for $section)"
+            done > "$out/$version/TABLES.md" 2> "$out/$version/aggregate-errors.txt"
+          done
+          python benchmarks/scripts/compare.py "$out/baseline" "$out/current" | tee "$out/COMPARISON.md" >> "$GITHUB_STEP_SUMMARY"
+          # Raw captures stay in the run's artifacts (30 days); the tables above are built from them.
+          find "$out" -type f \( -name '*-events.jsonl' -o -name '*logs.txt' -o -name '*-cpu.txt' -o -name '*-stats.txt' \
+            -o -name '*-topic-dump.txt' -o -name 'jacoco.exec' \) -delete
+          rm -rf "$out"/*/tests/jacoco/com.* "$out"/*/tests/jacoco/jacoco-resources
+          echo "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" > "$out/SOURCE.txt"
+          du -sh "$out"
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add benchmarks/results-cloud
+          git commit -m "Benchmark results from GitHub Actions run ${{ github.run_id }}" || exit 0
+          git push origin "HEAD:${{ github.ref_name }}"

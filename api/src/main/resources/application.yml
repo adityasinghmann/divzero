@@ -46,7 +46,10 @@ spring:
     properties:
       hibernate:
         format_sql: false
+        order_updates: true
         jdbc:
+          # The outbox relay marks a whole batch published; send those updates together.
+          batch_size: 50
           time_zone: UTC
 
 app:
@@ -60,6 +63,7 @@ app:
     workspace-root: ${JUDGE_WORKSPACE_ROOT:}
     memory: ${JUDGE_MEMORY:256m}
     cpus: ${JUDGE_CPUS:0.5}
+    compile-cpus: ${JUDGE_COMPILE_CPUS:1.0}
     execution-timeout-ms: ${JUDGE_EXECUTION_TIMEOUT_MS:10000}
     compile-timeout-ms: ${JUDGE_COMPILE_TIMEOUT_MS:120000}
     output-limit-bytes: ${JUDGE_OUTPUT_LIMIT_BYTES:1048576}
@@ -69,6 +73,8 @@ app:
     run-as-user: ${JUDGE_RUN_AS_USER:65534:65534}
     tmpfs-size-bytes: ${JUDGE_TMPFS_SIZE_BYTES:67108864}
     worker-enabled: ${JUDGE_WORKER_ENABLED:true}
+    concurrency: ${JUDGE_CONCURRENCY:1}
+    max-poll-interval-ms: ${JUDGE_MAX_POLL_INTERVAL_MS:900000}
   kafka:
     judge-group-id: ${KAFKA_JUDGE_GROUP_ID:divzero-judge-workers}
     completion-group-id: ${KAFKA_COMPLETION_GROUP_ID:divzero-submission-completion}
@@ -97,7 +103,7 @@ app:
   outbox:
     relay-enabled: ${OUTBOX_RELAY_ENABLED:true}
     poll-interval-ms: ${OUTBOX_POLL_INTERVAL_MS:1000}
-    batch-size: ${OUTBOX_BATCH_SIZE:50}
+    batch-size: ${OUTBOX_BATCH_SIZE:200}
     max-attempts: ${OUTBOX_MAX_ATTEMPTS:10}
     initial-backoff-ms: ${OUTBOX_INITIAL_BACKOFF_MS:1000}
     max-backoff-ms: ${OUTBOX_MAX_BACKOFF_MS:60000}

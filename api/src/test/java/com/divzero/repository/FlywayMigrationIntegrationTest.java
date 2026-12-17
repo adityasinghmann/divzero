@@ -43,7 +43,7 @@ class FlywayMigrationIntegrationTest {
     }
 
     @Test
-    @DisplayName("V6 and V7 apply on top of existing data, leaving old submissions intact with no result details")
+    @DisplayName("V6 to V8 apply on top of existing data, leaving old submissions intact with no result details")
     void upgradesAPopulatedDatabase() throws SQLException {
         flyway("5").migrate();
         try (Connection connection = connect(); Statement sql = connection.createStatement()) {
@@ -60,7 +60,7 @@ class FlywayMigrationIntegrationTest {
 
         List<MigrationInfo> applied = Arrays.asList(flyway("latest").info().applied());
         assertThat(applied).extracting(info -> info.getVersion().getVersion())
-            .containsExactly("1", "2", "3", "4", "5", "6", "7");
+            .containsExactly("1", "2", "3", "4", "5", "6", "7", "8");
         assertThat(applied).allSatisfy(info -> assertThat(info.getState()).isEqualTo(MigrationState.SUCCESS));
 
         try (Connection connection = connect(); Statement sql = connection.createStatement()) {

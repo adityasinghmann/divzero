@@ -40,7 +40,10 @@ public class CacheInvalidationServiceImpl implements CacheInvalidationService {
         if (problemId == null || problemId.isBlank()) {
             return;
         }
-        afterCommit(CacheNames.PROBLEM_DETAILS, "key=" + problemId, cache -> cache.evict(problemId));
+        afterCommit(CacheNames.PROBLEM_DETAILS, "key=" + problemId, cache -> {
+            cache.evict(problemId);
+            cache.evict(problemId + CacheNames.SAMPLES_ONLY);
+        });
     }
 
     @Override

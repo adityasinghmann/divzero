@@ -69,6 +69,8 @@ class CacheInvalidationServiceTest {
     void evictionIsDeferredUntilCommit() {
         ConcurrentMapCache cache = new ConcurrentMapCache(CacheNames.PROBLEM_DETAILS);
         cache.put("p1", "stale");
+        cache.put("p1" + CacheNames.SAMPLES_ONLY, "stale");
+        cache.put("p2", "unrelated");
         CacheInvalidationService service = new CacheInvalidationServiceImpl(managerOf(cache));
 
         TransactionSynchronizationManager.initSynchronization();
@@ -77,6 +79,8 @@ class CacheInvalidationServiceTest {
 
         commit();
         assertThat(cache.get("p1")).isNull();
+        assertThat(cache.get("p1" + CacheNames.SAMPLES_ONLY)).as("the public copy is stale too").isNull();
+        assertThat(cache.get("p2")).isNotNull();
     }
 
     @Test

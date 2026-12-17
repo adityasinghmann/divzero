@@ -41,6 +41,7 @@ import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
@@ -77,7 +78,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
  *
  * <p>Kafka is replaced by a mocked publisher, because what is under test is what the relay does
  * with the outcome of a send, and the claiming and locking, which are pure PostgreSQL. The real
- * Kafka round trip is covered by SubmissionPipelineIntegrationTest and KafkaOutageIntegrationTest.
+ * Kafka round trip is covered by SubmissionPipelineIntegrationTest.
  * The relay bean is not started (relay-enabled=false); each test drives passes itself, and a
  * "restarted process" is simply a new relay instance over the same database.
  */
@@ -143,6 +144,8 @@ class SubmissionOutboxIntegrationTest {
     @Autowired
     private TransactionTemplate transactionTemplate;
 
+    private static final CompletableFuture<Void> ACKNOWLEDGED = CompletableFuture.completedFuture(null);
+
     private String userId;
     private String token;
     private String problemId;
@@ -152,6 +155,7 @@ class SubmissionOutboxIntegrationTest {
         // Each test starts with an empty outbox, so "pending" means "this test's rows".
         outboxRepository.deleteAll();
         reset(publisher);
+        given(publisher.publishSubmissionCreated(any())).willReturn(ACKNOWLEDGED);
         given(rateLimiter.checkSubmission(any())).willReturn(RateLimitDecision.allow());
         UserEntity user = userRepository.save(UserEntity.builder()
             .name("Ada").username("ada-" + System.nanoTime()).password("hashed").role(Role.USER).build());
@@ -204,7 +208,10 @@ class SubmissionOutboxIntegrationTest {
         verify(publisher, never()).publishSubmissionCreated(any());
 
         List<SubmissionCreatedEvent> sent = new ArrayList<>();
-        doAnswer(invocation -> sent.add(invocation.getArgument(0))).when(publisher).publishSubmissionCreated(any());
+        doAnswer(invocation -> {
+            sent.add(invocation.getArgument(0));
+            return ACKNOWLEDGED;
+        }).when(publisher).publishSubmissionCreated(any());
 
         assertThat(newRelay().publishPending()).isEqualTo(1);
 
@@ -256,7 +263,7 @@ class SubmissionOutboxIntegrationTest {
             if (calls.incrementAndGet() <= 2) {
                 throw new KafkaPublishException("Failed to publish", new TimeoutException("no broker"));
             }
-            return null;
+            return ACKNOWLEDGED;
         }).when(publisher).publishSubmissionCreated(any());
         SubmissionOutboxRelay relay = newRelay();
 
@@ -353,7 +360,7 @@ class SubmissionOutboxIntegrationTest {
             SubmissionCreatedEvent event = invocation.getArgument(0);
             sends.computeIfAbsent(event.submissionId(), id -> new AtomicInteger()).incrementAndGet();
             Thread.sleep(3); // a broker round trip, so passes genuinely overlap
-            return null;
+            return ACKNOWLEDGED;
         }).when(publisher).publishSubmissionCreated(any());
         appProperties.getOutbox().setBatchSize(7);
 

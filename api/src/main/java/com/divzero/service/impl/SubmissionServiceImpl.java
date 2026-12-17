@@ -73,11 +73,13 @@ public class SubmissionServiceImpl implements SubmissionService {
 
         // Checked up front: an unknown problem used to surface as an opaque foreign-key 400, and a
         // problem with no tests would be judged Accepted for any code that compiles.
-        if (!problemRepository.existsById(request.getProblemId())) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                .body(Map.of("message", "Problem not found"));
-        }
+        // A test row implies its problem (foreign key), so a valid submission costs one query and
+        // only a rejected one needs the second to tell the two cases apart.
         if (!testCaseRepository.existsByProblemId(request.getProblemId())) {
+            if (!problemRepository.existsById(request.getProblemId())) {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(Map.of("message", "Problem not found"));
+            }
             return ResponseEntity.status(HttpStatus.CONFLICT)
                 .body(Map.of("message", "This problem has no test cases yet"));
         }

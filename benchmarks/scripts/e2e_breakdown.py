@@ -16,6 +16,11 @@ Phases (ms), all on the Docker VM clock and additive (they sum to `total`):
   verdict_delivery last container `destroy` -> client receives the terminal SSE event (persist verdict,
                 publish SubmissionCompleted, API consumes it, pushes over SSE). Split further into
                 persist (destroy -> "Submission completed" log) and publish (that log -> client).
+
+The judge used to start one container per test (divzero_run_<id>_<testIndex>). It now starts one
+per submission (divzero_run_<id>_<attempt>), next to the compiler's, and removes it after the verdict. For
+that layout `run` is the sum of the durations the judge logged per test, and the containers' part
+ends at the last test's log line, because teardown is no longer on the path to the verdict.
 """
 import json
 import re
@@ -87,7 +92,9 @@ for path in inputs:
         if not r.get("t_verdict"):
             continue
         sid = r["submission_id"]
-        compile_c = containers.get(f"divzero_compile_{sid}", {})
+        legacy = f"divzero_compile_{sid}" in containers  # one container per test
+        compile_c = containers[f"divzero_compile_{sid}"] if legacy else next(
+            (v for k, v in containers.items() if k.startswith(f"divzero_compile_{sid}_")), {})
         runs = sorted((v for k, v in containers.items() if k.startswith(f"divzero_run_{sid}_")),
                       key=lambda c: c.get("create", 0))
         if not compile_c or "create" not in compile_c:
@@ -95,13 +102,20 @@ for path in inputs:
         all_c = [compile_c] + runs
         consumed = mark("consumed", sid, "judge")
         completed = mark("completed", sid, "judge")
-        first_create = compile_c["create"]
-        last_destroy = max(c.get("destroy", c.get("die", 0)) for c in all_c)
+        test_ms = app_durations.get(sid, {}).get("tests", [])
         compile_ms = (compile_c["die"] - compile_c["start"]) * 1000
-        run_ms = sum((c["die"] - c["start"]) * 1000 for c in runs)
+        if legacy:
+            first_create = compile_c["create"]
+            last_destroy = max(c.get("destroy", c.get("die", 0)) for c in all_c)
+            run_ms = sum((c["die"] - c["start"]) * 1000 for c in runs)
+        else:
+            first_create = min(c["create"] for c in all_c if "create" in c)
+            last_destroy = mark("executed", sid, "judge", -1)
+            run_ms = sum(test_ms)
         span_ms = (last_destroy - first_create) * 1000
         row = {
-            "kind": data["kind"], "submission_id": sid, "verdict": r["verdict"], "tests_run": len(runs),
+            "kind": data["kind"], "submission_id": sid, "verdict": r["verdict"], "tests_run": len(test_ms),
+            "containers": len(all_c),
             "total": (r["t_verdict"] - r["t_send"]) * 1000,
             "accept": (r["t_accepted"] - r["t_send"]) * 1000,
             "queue_wait": (consumed - r["t_accepted"]) * 1000,
@@ -114,9 +128,9 @@ for path in inputs:
             "verdict_persist": (completed - last_destroy) * 1000 if completed else None,
             "verdict_publish": (r["t_verdict"] - completed) * 1000 if completed else None,
             # docker-event detail for the container overhead
-            "ovh_daemon_create_to_start": sum((c["start"] - c["create"]) * 1000 for c in all_c),
-            "ovh_die_to_destroy": sum((c.get("destroy", c["die"]) - c["die"]) * 1000 for c in all_c),
-            "per_test_container_wall_ms": span_ms / len(all_c),
+            "ovh_daemon_create_to_start": sum((c["start"] - c["create"]) * 1000 for c in all_c if "start" in c),
+            "ovh_die_to_destroy": sum((c.get("destroy", c["die"]) - c["die"]) * 1000 for c in all_c if "die" in c),
+            "per_test_container_wall_ms": span_ms / len(all_c) if legacy else run_ms / max(1, len(test_ms)),
             # The judge's own wall-clock measurements (include docker CLI + container lifecycle).
             "app_compile_durationMs": app_durations.get(sid, {}).get("compile"),
             "app_run_durationMs_sum": sum(app_durations.get(sid, {}).get("tests", [])) or None,

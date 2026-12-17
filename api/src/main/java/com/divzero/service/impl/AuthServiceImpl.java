@@ -8,6 +8,7 @@ import com.divzero.entity.UserEntity;
 import com.divzero.exception.ApiException;
 import com.divzero.repository.UserRepository;
 import com.divzero.security.AuthenticatedUser;
+import com.divzero.security.VerifiedToken;
 import com.divzero.service.AuthService;
 import com.divzero.service.JwtService;
 import java.util.Map;
@@ -17,6 +18,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -84,10 +87,16 @@ public class AuthServiceImpl implements AuthService {
         );
     }
 
+    /** Not transactional: normally answered from the request's security context, without a query. */
     @Override
-    @Transactional(readOnly = true)
     public Optional<AuthenticatedUser> authenticate(String authorizationHeader) {
         String token = jwtService.extractToken(authorizationHeader);
+        Authentication current = SecurityContextHolder.getContext().getAuthentication();
+        if (current != null
+            && current.getDetails() instanceof VerifiedToken verified
+            && verified.token().equals(token)) {
+            return Optional.of(verified.user());
+        }
         return jwtService.verify(token)
             .map(this::userIdFromToken)
             .flatMap(userRepository::findById)

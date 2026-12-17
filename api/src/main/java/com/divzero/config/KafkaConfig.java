@@ -42,6 +42,13 @@ public class KafkaConfig {
         properties.put(ProducerConfig.KEY_SERIALIZER_CLASS_CONFIG, StringSerializer.class);
         properties.put(ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG, JsonSerializer.class);
         properties.put(JsonSerializer.ADD_TYPE_INFO_HEADERS, true);
+        // The producer must give up no later than its callers do. With Kafka's defaults (120 s) a
+        // send that the outbox had already recorded as failed stayed buffered, and was delivered
+        // next to its own retry once the broker came back.
+        int publishTimeoutMs = Math.toIntExact(appProperties.getKafka().getPublishTimeoutMs());
+        properties.put(ProducerConfig.MAX_BLOCK_MS_CONFIG, publishTimeoutMs);
+        properties.put(ProducerConfig.REQUEST_TIMEOUT_MS_CONFIG, Math.max(1, publishTimeoutMs / 2));
+        properties.put(ProducerConfig.DELIVERY_TIMEOUT_MS_CONFIG, publishTimeoutMs);
         return new DefaultKafkaProducerFactory<>(properties);
     }
 

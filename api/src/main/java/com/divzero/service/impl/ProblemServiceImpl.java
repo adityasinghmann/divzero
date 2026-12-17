@@ -50,8 +50,9 @@ public class ProblemServiceImpl implements ProblemService {
         }
     }
 
+    // The two reads are not transactional here: ProblemReadService opens a transaction when it has
+    // to query, and a cache hit should not hold a database connection.
     @Override
-    @Transactional(readOnly = true)
     public ResponseEntity<Object> getProblems() {
         try {
             return ResponseEntity.ok(problemReadService.getProblemList());
@@ -63,7 +64,6 @@ public class ProblemServiceImpl implements ProblemService {
     }
 
     @Override
-    @Transactional(readOnly = true)
     public ResponseEntity<Object> getProblemDetails(String problemId, boolean includeHidden) {
         if (problemId == null || problemId.isBlank()) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
@@ -71,13 +71,14 @@ public class ProblemServiceImpl implements ProblemService {
         }
 
         try {
-            ProblemDetailsResponse problem = problemReadService.getProblemDetails(problemId);
+            ProblemDetailsResponse problem = includeHidden
+                ? problemReadService.getProblemDetails(problemId)
+                : problemReadService.getPublicProblemDetails(problemId);
             if (problem == null) {
                 return ResponseEntity.status(HttpStatus.NOT_FOUND)
                     .body(Map.of("message", "Problem not found"));
             }
-            // The cache holds every test; hidden ones are filtered here, per caller.
-            return ResponseEntity.ok(includeHidden ? problem : problem.samplesOnly());
+            return ResponseEntity.ok(problem);
         } catch (Exception error) {
             log.warn("Error while finding problem details", error);
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)

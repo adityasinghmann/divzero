@@ -66,6 +66,10 @@ public class AppProperties {
         @NotBlank
         private String cpus = "0.5";
 
+        /** CPU quota of the compiler's container. Compile time is not scored, so it may be higher. */
+        @NotBlank
+        private String compileCpus = "1.0";
+
         @Min(1)
         private long executionTimeoutMs = 10000L;
 
@@ -97,6 +101,20 @@ public class AppProperties {
          * public API so only a separate, non-internet-facing judge process needs the Docker socket.
          */
         private boolean workerEnabled = true;
+
+        /**
+         * Submissions this process judges at the same time (Kafka consumer threads). Threads beyond
+         * the number of topic partitions stay idle.
+         */
+        @Min(1)
+        private int concurrency = 1;
+
+        /**
+         * How long one judgement may take before Kafka considers this consumer dead and hands its
+         * submission to another. Must exceed the compile timeout plus every test's time limit.
+         */
+        @Min(1000)
+        private int maxPollIntervalMs = 900000;
     }
 
     @Data

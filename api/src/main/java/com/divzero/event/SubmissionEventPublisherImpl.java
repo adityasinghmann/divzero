@@ -1,6 +1,7 @@
 package com.divzero.event;
 
 import com.divzero.config.AppProperties;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -16,8 +17,24 @@ public class SubmissionEventPublisherImpl implements SubmissionEventPublisher {
     private final KafkaTemplate<String, Object> kafkaTemplate;
 
     @Override
-    public void publishSubmissionCreated(SubmissionCreatedEvent event) {
-        publish(appProperties.getKafka().getTopics().getSubmissionCreated(), event.submissionId(), event);
+    public CompletableFuture<Void> publishSubmissionCreated(SubmissionCreatedEvent event) {
+        String topic = appProperties.getKafka().getTopics().getSubmissionCreated();
+        String key = event.submissionId();
+        CompletableFuture<Void> acknowledged = new CompletableFuture<>();
+        try {
+            kafkaTemplate.send(topic, key, event).whenComplete((sent, error) -> {
+                if (error == null) {
+                    log.info("Published Kafka event topic={} key={}", topic, key);
+                    acknowledged.complete(null);
+                } else {
+                    acknowledged.completeExceptionally(failure(topic, error));
+                }
+            });
+        } catch (RuntimeException error) {
+            // Thrown before anything was sent, typically because no broker is known yet.
+            acknowledged.completeExceptionally(failure(topic, error));
+        }
+        return acknowledged;
     }
 
     @Override
@@ -34,7 +51,11 @@ public class SubmissionEventPublisherImpl implements SubmissionEventPublisher {
             if (error instanceof InterruptedException) {
                 Thread.currentThread().interrupt();
             }
-            throw new KafkaPublishException("Failed to publish Kafka event to " + topic, error);
+            throw failure(topic, error);
         }
+    }
+
+    private static KafkaPublishException failure(String topic, Throwable cause) {
+        return new KafkaPublishException("Failed to publish Kafka event to " + topic, cause);
     }
 }

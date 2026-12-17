@@ -115,7 +115,6 @@ class SubmissionServiceImplTest {
     private void judgeableProblem() {
         when(authService.authenticate(TOKEN)).thenReturn(Optional.of(OWNER));
         when(submissionRateLimiter.checkSubmission(OWNER.id())).thenReturn(RateLimitDecision.allow());
-        when(problemRepository.existsById("p1")).thenReturn(true);
         when(testCaseRepository.existsByProblemId("p1")).thenReturn(true);
     }
 
@@ -242,11 +241,11 @@ class SubmissionServiceImplTest {
         when(authService.authenticate(TOKEN)).thenReturn(Optional.of(OWNER));
         when(submissionRateLimiter.checkSubmission(OWNER.id())).thenReturn(RateLimitDecision.allow());
 
+        when(testCaseRepository.existsByProblemId("p1")).thenReturn(false);
         when(problemRepository.existsById("p1")).thenReturn(false);
         assertThat(service.submitCode(TOKEN, request()).getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
 
         when(problemRepository.existsById("p1")).thenReturn(true);
-        when(testCaseRepository.existsByProblemId("p1")).thenReturn(false);
         assertThat(service.submitCode(TOKEN, request()).getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
 
         verify(submissionRepository, never()).saveAndFlush(any());

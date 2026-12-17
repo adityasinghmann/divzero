@@ -332,11 +332,11 @@ class SubmissionPipelineIntegrationTest {
         // The record really is sent; only the acknowledgement is "lost", which is the case that
         // used to fail the request with a 500 and an INTERNAL_ERROR verdict.
         doAnswer(invocation -> {
-            invocation.callRealMethod();
+            Object acknowledged = invocation.callRealMethod();
             if (firstSend.getAndSet(false)) {
                 throw new KafkaPublishException("ack lost", new TimeoutException());
             }
-            return null;
+            return acknowledged;
         }).when(eventPublisher).publishSubmissionCreated(any());
 
         String submissionId = submitThroughTheApi();

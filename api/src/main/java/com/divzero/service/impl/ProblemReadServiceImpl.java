@@ -41,6 +41,22 @@ public class ProblemReadServiceImpl implements ProblemReadService {
     @Transactional(readOnly = true)
     @Cacheable(cacheNames = CacheNames.PROBLEM_DETAILS, key = "#problemId", unless = "#result == null")
     public ProblemDetailsResponse getProblemDetails(String problemId) {
+        return load(problemId);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    @Cacheable(
+        cacheNames = CacheNames.PROBLEM_DETAILS,
+        key = "#problemId + T(com.divzero.config.CacheNames).SAMPLES_ONLY",
+        unless = "#result == null"
+    )
+    public ProblemDetailsResponse getPublicProblemDetails(String problemId) {
+        ProblemDetailsResponse problem = load(problemId);
+        return problem == null ? null : problem.samplesOnly();
+    }
+
+    private ProblemDetailsResponse load(String problemId) {
         log.info("Loading problem details from database problemId={}", problemId);
         ProblemEntity problem = problemRepository.findById(problemId).orElse(null);
         if (problem == null) {

@@ -11,7 +11,7 @@ import os
 import statistics
 import sys
 
-R = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "results")
+R = os.environ.get("BENCH_RESULTS") or os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "results")
 
 
 def k6(path):
@@ -163,7 +163,7 @@ def throughput():
         for r in rows:
             print(f"| {r['name']} | {r['vpm']:.2f} | {r['correct_vpm']:.2f} | {fmt(r['vpm_ss'])} | {r['last_s']:.0f} | {r['wrong']} {r['mix']} | "
                   f"{r['judged_twice']} | {r['evictions']} | {r['name_conflicts']} | {r['host_timeouts']} | {r['alive']:.2f} | "
-                  f"{r['useful']:.0%} | {r['c2s_p50']:.0f} / {r['c2s_p95']:.0f} | {r['cpu']:.0%} |")
+                  f"{'n/a' if r['useful'] is None else format(r['useful'], '.0%')} | {r['c2s_p50']:.0f} / {r['c2s_p95']:.0f} | {r['cpu']:.0%} |")
     print()
     print("| config | runs | verdicts/min (median) | correct verdicts/min (median) | per run | wrong verdicts (total) | judged twice (total) | lost | duplicate SSE verdicts |")
     print("|---|---:|---:|---:|---|---:|---:|---:|---:|")

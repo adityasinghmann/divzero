@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main, new_features]
+    branches: [main, new_features, "bench/**"]
   pull_request:
 
 jobs:
@@ -22,6 +22,9 @@ jobs:
       - name: Pre-pull judge image
         run: docker pull frolvlad/alpine-gxx
       - run: mvn -B -ntp verify
+      - name: Show failed tests on the run page
+        if: failure()
+        run: python3 ../.github/scripts/annotate_test_failures.py target/surefire-reports
 
   client:
     name: Client (lint, test, build)

@@ -12,6 +12,7 @@ import java.util.Map;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.DynamicUpdate;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 import org.springframework.data.domain.Persistable;
@@ -27,6 +28,8 @@ import org.springframework.data.domain.Persistable;
 @Setter
 @NoArgsConstructor
 @Entity
+// Marking a row published must not rewrite its payload, which holds the whole source code.
+@DynamicUpdate
 @Table(name = "`SubmissionOutbox`")
 public class SubmissionOutboxEntity implements Persistable<String> {
 

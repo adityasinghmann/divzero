@@ -52,6 +52,9 @@ for t, d in edges:
     alive += d
     peak = max(peak, alive)
     last_t = t
+# With one container per test every container is busy from start to die. A container that serves a
+# whole submission also waits for the compiler, so the same ratio would not mean "useful" there.
+legacy = any(n.startswith("divzero_compile_") and n.count("_") == 2 for n in containers)
 in_container = sum(c["die"] - c["start"] for c in full)
 lifecycle = sum(c.get("destroy", c["die"]) - c["create"] for c in full)
 
@@ -78,7 +81,7 @@ print(json.dumps({
     "containers": len(full),
     "mean_sandbox_containers_alive": round(area / (t_end - t0), 2),
     "peak_sandbox_containers_alive": peak,
-    "share_of_container_lifetime_running_user_code_or_gxx": round(in_container / lifecycle, 3) if lifecycle else None,
+    "share_of_container_lifetime_running_user_code_or_gxx": round(in_container / lifecycle, 3) if lifecycle and legacy else None,
     "create_to_start_ms": ms([c["start"] - c["create"] for c in full]),
     "die_to_destroy_ms": ms([c["destroy"] - c["die"] for c in full if "destroy" in c]),
     "compile_in_container_ms": ms([c["die"] - c["start"] for c in compile_c]),

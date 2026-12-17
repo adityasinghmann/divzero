@@ -10,6 +10,7 @@ import org.springframework.cache.interceptor.CacheErrorHandler;
 import org.springframework.cache.interceptor.LoggingCacheErrorHandler;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.Ordered;
 import org.springframework.data.redis.cache.RedisCacheConfiguration;
 import org.springframework.data.redis.cache.RedisCacheManager;
 import org.springframework.data.redis.connection.RedisConnectionFactory;
@@ -17,7 +18,9 @@ import org.springframework.data.redis.serializer.GenericJackson2JsonRedisSeriali
 import org.springframework.data.redis.serializer.RedisSerializationContext;
 
 @Configuration
-@EnableCaching
+// Outside the transaction interceptor (which runs at LOWEST_PRECEDENCE), so a cache hit neither
+// opens a transaction nor takes a connection from the pool.
+@EnableCaching(order = Ordered.LOWEST_PRECEDENCE - 1)
 @RequiredArgsConstructor
 public class CacheConfig implements CachingConfigurer {
 

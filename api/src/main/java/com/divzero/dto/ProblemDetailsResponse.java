@@ -1,7 +1,9 @@
 package com.divzero.dto;
 
 import com.divzero.entity.Difficulty;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 public record ProblemDetailsResponse(
     String id,
@@ -22,7 +24,8 @@ public record ProblemDetailsResponse(
             timeLimitMs,
             memoryLimitMb,
             difficulty,
-            tests.stream().filter(TestResponse::sample).toList()
+            // An ArrayList, like every other cached list: the cache serializer records the type.
+            tests.stream().filter(TestResponse::sample).collect(Collectors.toCollection(ArrayList::new))
         );
     }
 }

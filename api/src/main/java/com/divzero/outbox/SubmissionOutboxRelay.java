@@ -3,7 +3,9 @@ package com.divzero.outbox;
 import com.divzero.config.AppProperties;
 import com.divzero.dto.JudgeResult;
 import com.divzero.entity.SubmissionOutboxEntity;
+import com.divzero.event.KafkaPublishException;
 import com.divzero.event.SubmissionCompletedEvent;
+import com.divzero.event.SubmissionCreatedEvent;
 import com.divzero.event.SubmissionEventPublisher;
 import com.divzero.event.SubmissionQueuedEvent;
 import com.divzero.repository.SubmissionOutboxRepository;
@@ -15,11 +17,15 @@ import io.micrometer.core.instrument.MeterRegistry;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Executors;
 import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 import java.util.concurrent.atomic.AtomicBoolean;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.SmartLifecycle;
@@ -51,10 +57,14 @@ import org.springframework.transaction.support.TransactionTemplate;
  * them until it commits, so relays on several instances never send the same row concurrently.
  * Within an instance, passes run on one thread.
  *
+ * <p><b>Batching.</b> A pass hands its whole batch to the producer and then waits for all the
+ * acknowledgements together, so throughput is not bounded by one broker round trip per row.
+ *
  * <p><b>Backoff.</b> A failed row waits {@code initialBackoffMs}, doubling per failure up to
- * {@code maxBackoffMs}. A pass stops at its first failure: that usually means the broker is
- * unreachable, and every further send would only wait out its own timeout. So an outage costs one
- * send attempt per pass, not one per pending row.
+ * {@code maxBackoffMs}. A failed send usually means the broker is unreachable, so a pass counts
+ * only its first failure (the other unacknowledged rows simply stay due), and passes then probe
+ * with a single row until one is acknowledged. An outage therefore costs one send attempt per
+ * pass, not one per pending row.
  */
 @Slf4j
 @Component
@@ -63,6 +73,8 @@ public class SubmissionOutboxRelay implements SmartLifecycle {
     private static final long PURGE_INTERVAL_MS = 60_000L;
     private static final int PURGE_BATCH_SIZE = 500;
     private static final int MAX_ERROR_LENGTH = 2000;
+    /** Lets the producer's own delivery timeout, which explains the failure, fire first. */
+    private static final long ACK_GRACE_MS = 1_000L;
 
     private final AppProperties appProperties;
     private final SubmissionOutboxRepository outboxRepository;
@@ -81,8 +93,16 @@ public class SubmissionOutboxRelay implements SmartLifecycle {
     private final AtomicBoolean wakeUpQueued = new AtomicBoolean();
     private volatile ScheduledExecutorService executor;
     private volatile Instant lastPurge = Instant.EPOCH;
-    /** Only touched on the relay thread. */
+    /** Only touched on the relay thread, like the two below. */
     private int consecutivePassFailures;
+    /** The last pass had a failed send: claim one row at a time until one gets through. */
+    private boolean probing;
+    /** The last pass published everything it was allowed to claim, so more rows are probably due. */
+    private boolean moreLikely;
+
+    /** A row and the outcome of its send, in claim order. */
+    private record Send(SubmissionOutboxEntity row, CompletableFuture<Void> acknowledged) {
+    }
 
     public SubmissionOutboxRelay(
         AppProperties appProperties,
@@ -145,7 +165,7 @@ public class SubmissionOutboxRelay implements SmartLifecycle {
         }
         stopping.shutdown();
         try {
-            if (!stopping.awaitTermination(appProperties.getKafka().getPublishTimeoutMs() + 5_000L, TimeUnit.MILLISECONDS)) {
+            if (!stopping.awaitTermination(2 * appProperties.getKafka().getPublishTimeoutMs() + 5_000L, TimeUnit.MILLISECONDS)) {
                 stopping.shutdownNow();
             }
         } catch (InterruptedException interrupted) {
@@ -184,10 +204,9 @@ public class SubmissionOutboxRelay implements SmartLifecycle {
     /** Passes until a pass comes back short, so a backlog drains without a poll interval per batch. */
     private void drain() {
         try {
-            int batchSize = appProperties.getOutbox().getBatchSize();
-            while (executor != null && publishPending() >= batchSize) {
-                // keep draining
-            }
+            do {
+                publishPending();
+            } while (executor != null && moreLikely);
             if (consecutivePassFailures > 0) {
                 log.info("Outbox relay recovered after {} failed passes", consecutivePassFailures);
                 consecutivePassFailures = 0;
@@ -206,7 +225,7 @@ public class SubmissionOutboxRelay implements SmartLifecycle {
     // ── one pass ─────────────────────────────────────────────────────────────
 
     /**
-     * Claims the due rows, sends them in order and records each outcome, all in one transaction.
+     * Claims the due rows, sends them in order and records the outcomes, all in one transaction.
      * Returns how many rows were published. Public so tests can drive passes deterministically.
      */
     public int publishPending() {
@@ -216,24 +235,72 @@ public class SubmissionOutboxRelay implements SmartLifecycle {
     }
 
     private int publishBatch() {
-        List<SubmissionOutboxEntity> batch =
-            outboxRepository.claimDue(clock.instant(), appProperties.getOutbox().getBatchSize());
-        int published = 0;
+        int limit = probing ? 1 : appProperties.getOutbox().getBatchSize();
+        List<SubmissionOutboxEntity> batch = outboxRepository.claimDue(clock.instant(), limit);
+
+        List<Send> sends = new ArrayList<>(batch.size());
         for (SubmissionOutboxEntity row : batch) {
+            SubmissionCreatedEvent event;
             try {
-                // Synchronous: returns once the broker acknowledged the record, or throws after
-                // KAFKA_PUBLISH_TIMEOUT_MS. Only then is the row marked.
-                eventPublisher.publishSubmissionCreated(outbox.eventOf(row));
-            } catch (RuntimeException error) {
-                recordFailure(row, error);
-                // The rest of the batch stays due and is retried by the next pass.
+                event = outbox.eventOf(row);
+            } catch (RuntimeException unreadable) {
+                // This row's own problem, not the broker's: the rest of the batch still goes out.
+                recordFailure(row, unreadable);
+                continue;
+            }
+            CompletableFuture<Void> acknowledged = send(event);
+            sends.add(new Send(row, acknowledged));
+            if (acknowledged.isCompletedExceptionally()) {
+                // Failed on the spot. Each further send could block for the full timeout as well.
                 break;
             }
-            row.setPublishedAt(clock.instant());
-            published++;
-            publishedCounter.increment();
         }
+
+        // Only a row whose record the broker acknowledged is marked. One deadline for all of them:
+        // they were sent together.
+        long deadline = System.nanoTime()
+            + TimeUnit.MILLISECONDS.toNanos(appProperties.getKafka().getPublishTimeoutMs() + ACK_GRACE_MS);
+        int published = 0;
+        boolean failed = false;
+        for (Send send : sends) {
+            RuntimeException error = awaitAcknowledgement(send.acknowledged(), deadline);
+            if (error == null) {
+                send.row().setPublishedAt(clock.instant());
+                published++;
+                publishedCounter.increment();
+            } else if (!failed) {
+                failed = true;
+                recordFailure(send.row(), error);
+            }
+        }
+        probing = failed || (probing && published == 0);
+        moreLikely = !failed && published > 0 && batch.size() == limit;
         return published;
+    }
+
+    private CompletableFuture<Void> send(SubmissionCreatedEvent event) {
+        try {
+            return eventPublisher.publishSubmissionCreated(event);
+        } catch (RuntimeException error) {
+            return CompletableFuture.failedFuture(error);
+        }
+    }
+
+    /** Null once acknowledged; otherwise why it was not. */
+    private RuntimeException awaitAcknowledgement(CompletableFuture<Void> acknowledged, long deadlineNanos) {
+        try {
+            acknowledged.get(Math.max(0L, deadlineNanos - System.nanoTime()), TimeUnit.NANOSECONDS);
+            return null;
+        } catch (ExecutionException failure) {
+            return failure.getCause() instanceof RuntimeException cause
+                ? cause
+                : new KafkaPublishException("Publishing failed", failure.getCause());
+        } catch (TimeoutException timeout) {
+            return new KafkaPublishException("The broker did not acknowledge the record in time", timeout);
+        } catch (InterruptedException interrupted) {
+            Thread.currentThread().interrupt();
+            return new KafkaPublishException("Interrupted while waiting for the broker", interrupted);
+        }
     }
 
     private void recordFailure(SubmissionOutboxEntity row, RuntimeException error) {

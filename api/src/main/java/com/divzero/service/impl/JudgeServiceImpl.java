@@ -10,10 +10,13 @@ import com.divzero.entity.TestCaseEntity;
 import com.divzero.event.SubmissionCreatedEvent;
 import com.divzero.repository.ProblemRepository;
 import com.divzero.repository.TestCaseRepository;
+import com.divzero.exception.JudgeInfrastructureException;
 import com.divzero.service.CompilerService;
+import com.divzero.service.ExecutionSandbox;
 import com.divzero.service.ExecutionService;
 import com.divzero.service.JudgeService;
 import com.divzero.service.VerdictService;
+import jakarta.annotation.PreDestroy;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -25,6 +28,10 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -41,9 +48,23 @@ public class JudgeServiceImpl implements JudgeService {
     private final ExecutionService executionService;
     private final VerdictService verdictService;
 
+    /** Sandbox teardown says nothing about the verdict, so the verdict does not wait for it. */
+    private final ExecutorService cleanup = Executors.newCachedThreadPool(
+        runnable -> new Thread(runnable, "judge-cleanup")
+    );
+
+    @PreDestroy
+    void finishCleanup() throws InterruptedException {
+        cleanup.shutdown();
+        if (!cleanup.awaitTermination(15, TimeUnit.SECONDS)) {
+            log.warn("Judge cleanup did not finish before shutdown");
+        }
+    }
+
     @Override
     public JudgeResult judge(SubmissionCreatedEvent event) {
         JudgeWorkspace workspace = null;
+        ExecutionSandbox sandbox = null;
         CompileResult compileResult = null;
         List<ExecutionResult> executions = new ArrayList<>();
 
@@ -75,20 +96,15 @@ public class JudgeServiceImpl implements JudgeService {
                 memoryLimit
             );
 
+            // Started first so that its container comes up while g++ is running.
+            sandbox = executionService.open(workspace, memoryLimit);
             compileResult = compilerService.compile(workspace);
             if (!compileResult.successful()) {
                 return verdictService.compilationError(compileResult);
             }
 
             for (int i = 0; i < tests.size(); i++) {
-                ExecutionResult execution = executionService.execute(
-                    workspace,
-                    tests.get(i),
-                    i,
-                    timeLimitMs,
-                    memoryLimit
-                );
-                executions.add(execution);
+                executions.add(sandbox.execute(tests.get(i), i, timeLimitMs));
 
                 Optional<JudgeResult> verdict = verdictService.evaluateExecution(compileResult, executions);
                 if (verdict.isPresent()) {
@@ -97,14 +113,29 @@ public class JudgeServiceImpl implements JudgeService {
             }
 
             return verdictService.accepted(compileResult, executions);
+        } catch (JudgeInfrastructureException error) {
+            // Not a verdict: the Kafka listener retries the submission, then dead-letters it.
+            throw error;
         } catch (Exception error) {
             if (error instanceof InterruptedException) {
                 Thread.currentThread().interrupt();
             }
             return verdictService.internalError(compileResult, executions, error);
         } finally {
-            cleanupWorkspace(workspace == null ? null : workspace.directory());
+            cleanUpInBackground(sandbox, workspace);
         }
+    }
+
+    private void cleanUpInBackground(ExecutionSandbox sandbox, JudgeWorkspace workspace) {
+        cleanup.execute(() -> {
+            // In this order: the workspace is mounted in the sandbox.
+            if (sandbox != null) {
+                sandbox.close();
+            }
+            if (workspace != null) {
+                cleanupWorkspace(workspace.directory());
+            }
+        });
     }
 
     private long resolveTimeLimitMs(ProblemEntity problem) {
@@ -133,13 +164,14 @@ public class JudgeServiceImpl implements JudgeService {
             directory = Files.createTempDirectory(root, "divzero_" + submissionId + "_");
         }
         makeWorkspaceWritableBySandboxUser(directory);
-        return new JudgeWorkspace(submissionId, directory);
+        return new JudgeWorkspace(submissionId, UUID.randomUUID().toString().substring(0, 8), directory);
     }
 
     /**
      * The sandbox runs as an unprivileged uid (app.judge.run-as-user), which will not match the
      * uid that owns this freshly created directory, so the compiler could not write its binary
-     * into the bind mount. Widening the directory to rwxrwxrwx is safe because it lives under a
+     * into the bind mount. (Only the compiler's mount is writable; the submitted program sees the
+     * same directory read-only.) Widening the directory to rwxrwxrwx is safe because it lives under a
      * private per-submission temp directory that is deleted after judging.
      * Skipped on filesystems without POSIX attribute support (Windows), where the Docker Desktop
      * bind-mount layer already presents the mount as world-writable.
