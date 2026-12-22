@@ -6,6 +6,8 @@ import { useAuth } from '../context/auth';
 interface Problem {
   id: string;
   title: string;
+  topic?: string | null;
+  pattern?: string | null;
 }
 
 const DIFFICULTIES = ['EASY', 'MEDIUM', 'HARD'] as const;
@@ -44,6 +46,7 @@ export default function Admin() {
         {/* ── Form 1: Create Problem ── */}
         <CreateProblemForm
           token={token}
+          problems={problems}
           onCreated={(p) => setProblems((prev) => [...prev, p])}
         />
 
@@ -61,9 +64,11 @@ export default function Admin() {
 
 function CreateProblemForm({
   token,
+  problems,
   onCreated,
 }: {
   token: string | null;
+  problems: Problem[];
   onCreated: (p: Problem) => void;
 }) {
   const [title, setTitle] = useState('');
@@ -71,6 +76,12 @@ function CreateProblemForm({
   const [timeLimitMs, setTimeLimitMs] = useState('2000');
   const [memoryLimitMb, setMemoryLimitMb] = useState('256');
   const [difficulty, setDifficulty] = useState<Difficulty>('MEDIUM');
+  const [topic, setTopic] = useState('');
+  const [pattern, setPattern] = useState('');
+
+  // Existing names are offered as suggestions, so a new problem joins its group.
+  const topics = [...new Set(problems.flatMap((p) => p.topic ?? []))];
+  const patterns = [...new Set(problems.filter((p) => p.topic === topic.trim()).flatMap((p) => p.pattern ?? []))];
   const [status, setStatus] = useState<FormStatus>({ type: 'idle' });
 
   const handleSubmit = async (e: FormEvent) => {
@@ -85,6 +96,8 @@ function CreateProblemForm({
         timeLimitMs: Number(timeLimitMs),
         memoryLimitMb: Number(memoryLimitMb),
         difficulty,
+        topic,
+        pattern,
       },
       token,
     );
@@ -100,6 +113,8 @@ function CreateProblemForm({
     setTimeLimitMs('2000');
     setMemoryLimitMb('256');
     setDifficulty('MEDIUM');
+    setTopic('');
+    setPattern('');
     setStatus({ type: 'success', message: `Problem "${res.data.response.title}" created.` });
   };
 
@@ -131,6 +146,18 @@ function CreateProblemForm({
             required
             rows={6}
             className="bg-black border border-white/20 focus:border-white/60 outline-none px-3 py-2 text-sm font-mono text-white resize-y transition-colors"
+          />
+        </div>
+
+        {/* Where the problem is listed */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+          <Field label="TOPIC (OPTIONAL)" id="prob-topic" value={topic} onChange={setTopic} suggestions={topics} />
+          <Field
+            label="PATTERN (OPTIONAL)"
+            id="prob-pattern"
+            value={pattern}
+            onChange={setPattern}
+            suggestions={patterns}
           />
         </div>
 
@@ -347,12 +374,14 @@ function Field({
   value,
   onChange,
   required,
+  suggestions,
 }: {
   label: string;
   id: string;
   value: string;
   onChange: (v: string) => void;
   required?: boolean;
+  suggestions?: string[];
 }) {
   return (
     <div className="flex flex-col gap-1.5">
@@ -365,8 +394,16 @@ function Field({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         required={required}
+        list={suggestions && `${id}-suggestions`}
         className="bg-black border border-white/20 focus:border-white/60 outline-none px-3 py-2 text-sm font-mono text-white transition-colors"
       />
+      {suggestions && (
+        <datalist id={`${id}-suggestions`}>
+          {suggestions.map((s) => (
+            <option key={s} value={s} />
+          ))}
+        </datalist>
+      )}
     </div>
   );
 }

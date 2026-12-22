@@ -119,7 +119,8 @@ on 2 Arm cores). The script finishes when `https://<DOMAIN>/api/health` answers.
 
 1. Open `https://<DOMAIN>`, sign up with your own account.
 2. Promote it: `bash deploy/make-admin.sh <your-username>`, then sign out and in again.
-3. Use `/admin` to create problems and test cases (mark at least one test as a sample).
+3. The built-in problems are already there. Use `/admin` to add your own problems and test cases
+   (mark at least one test as a sample).
 4. Submit a solution and watch it go `QUEUED → RUNNING → Accepted` live.
 
 ## 6. Backups

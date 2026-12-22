@@ -37,6 +37,8 @@ public class ProblemServiceImpl implements ProblemService {
                 .timeLimitMs(request.getTimeLimitMs())
                 .memoryLimitMb(request.getMemoryLimitMb())
                 .difficulty(request.getDifficulty())
+                .topic(blankToNull(request.getTopic()))
+                .pattern(blankToNull(request.getPattern()))
                 .build();
             ProblemResponse response = ProblemResponse.fromEntity(problemRepository.save(problem));
             cacheInvalidationService.evictProblemList();
@@ -48,6 +50,10 @@ public class ProblemServiceImpl implements ProblemService {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                 .body(Map.of("message", "Error while creating the problem"));
         }
+    }
+
+    private static String blankToNull(String value) {
+        return value == null || value.isBlank() ? null : value.trim();
     }
 
     // The two reads are not transactional here: ProblemReadService opens a transaction when it has

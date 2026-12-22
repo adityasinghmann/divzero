@@ -43,7 +43,7 @@ class FlywayMigrationIntegrationTest {
     }
 
     @Test
-    @DisplayName("V6 to V8 apply on top of existing data, leaving old submissions intact with no result details")
+    @DisplayName("V6 to V9 apply on top of existing data, leaving old submissions intact with no result details")
     void upgradesAPopulatedDatabase() throws SQLException {
         flyway("5").migrate();
         try (Connection connection = connect(); Statement sql = connection.createStatement()) {
@@ -60,7 +60,7 @@ class FlywayMigrationIntegrationTest {
 
         List<MigrationInfo> applied = Arrays.asList(flyway("latest").info().applied());
         assertThat(applied).extracting(info -> info.getVersion().getVersion())
-            .containsExactly("1", "2", "3", "4", "5", "6", "7", "8");
+            .containsExactly("1", "2", "3", "4", "5", "6", "7", "8", "9");
         assertThat(applied).allSatisfy(info -> assertThat(info.getState()).isEqualTo(MigrationState.SUCCESS));
 
         try (Connection connection = connect(); Statement sql = connection.createStatement()) {
@@ -87,6 +87,53 @@ class FlywayMigrationIntegrationTest {
                 """)) {
                 type.next();
                 assertThat(type.getString(1)).isEqualTo("jsonb");
+            }
+        }
+    }
+
+    @Test
+    @DisplayName("the problem bank loads, every problem is grouped and has samples and hidden tests, and it reloads")
+    void loadsTheProblemBank() throws SQLException {
+        Flyway withBank = Flyway.configure()
+            .dataSource(POSTGRES.getJdbcUrl(), POSTGRES.getUsername(), POSTGRES.getPassword())
+            .locations("classpath:db/migration", "classpath:db/problems")
+            .defaultSchema("bank")
+            .load();
+        withBank.migrate();
+
+        try (Connection connection = connect(); Statement sql = connection.createStatement()) {
+            sql.execute("SET search_path TO bank");
+            try (ResultSet row = sql.executeQuery("""
+                SELECT count(*),
+                       count(*) FILTER (WHERE "topic" IS NULL OR "pattern" IS NULL OR "position" IS NULL),
+                       count(*) FILTER (WHERE NOT EXISTS (
+                           SELECT 1 FROM "Test" t WHERE t."problemId" = p."id" AND t."isSample")),
+                       count(*) FILTER (WHERE NOT EXISTS (
+                           SELECT 1 FROM "Test" t WHERE t."problemId" = p."id" AND NOT t."isSample"))
+                FROM "Problem" p
+                """)) {
+                row.next();
+                assertThat(row.getInt(1)).isGreaterThanOrEqualTo(180);
+                assertThat(row.getInt(2)).isZero();
+                assertThat(row.getInt(3)).isZero();
+                assertThat(row.getInt(4)).isZero();
+            }
+
+            // A changed bank is loaded again over a problem that already has submissions.
+            sql.executeUpdate("INSERT INTO \"User\" (\"id\", \"name\", \"username\", \"password\") VALUES ('u1', 'A', 'a', 'x')");
+            sql.executeUpdate("""
+                INSERT INTO "Submission" ("id", "userId", "problemId", "verdict", "status")
+                VALUES ('s1', 'u1', 'dsa-two-sum', 'Accepted', 'ACCEPTED')
+                """);
+            sql.executeUpdate("UPDATE \"Problem\" SET \"title\" = 'Old title' WHERE \"id\" = 'dsa-two-sum'");
+            sql.executeUpdate("UPDATE \"flyway_schema_history\" SET \"checksum\" = 1 WHERE \"version\" IS NULL AND \"type\" = 'SQL'");
+            assertThat(withBank.migrate().migrationsExecuted).isEqualTo(1);
+            try (ResultSet row = sql.executeQuery("""
+                SELECT p."title", count(*) FROM "Problem" p JOIN "Submission" s ON s."problemId" = p."id" GROUP BY 1
+                """)) {
+                row.next();
+                assertThat(row.getString(1)).isEqualTo("Two Sum");
+                assertThat(row.getLong(2)).isEqualTo(1);
             }
         }
     }

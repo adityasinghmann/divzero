@@ -9,7 +9,9 @@ public record ProblemResponse(
     String description,
     long timeLimitMs,
     int memoryLimitMb,
-    Difficulty difficulty
+    Difficulty difficulty,
+    String topic,
+    String pattern
 ) {
 
     public static ProblemResponse fromEntity(ProblemEntity problem) {
@@ -23,7 +25,9 @@ public record ProblemResponse(
             problem.getMemoryLimitMb() == null
                 ? ProblemEntity.DEFAULT_MEMORY_LIMIT_MB
                 : problem.getMemoryLimitMb(),
-            problem.getDifficulty() == null ? Difficulty.MEDIUM : problem.getDifficulty()
+            problem.getDifficulty() == null ? Difficulty.MEDIUM : problem.getDifficulty(),
+            problem.getTopic(),
+            problem.getPattern()
         );
     }
 }

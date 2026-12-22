@@ -426,6 +426,25 @@ Admins get the `/admin` dashboard for creating problems and test cases.
 
 ---
 
+## Problem bank
+
+The app starts with 192 DSA problems in 21 topics and 108 patterns, each with sample and hidden
+tests. The Problems page groups them by topic, then by pattern.
+
+They are defined in `problem-bank/bank_*.py`: statement, input format, constraints, reference
+solution, samples and test generator. After changing or adding one, run
+
+```bash
+python3 problem-bank/build.py
+```
+
+It checks every sample against the reference solution, compares 80 of the problems with a
+brute-force solution on small inputs, and writes the SQL that Flyway loads at the next start. Keep a
+problem's title when editing it: its id is derived from the title.
+
+
+---
+
 ## Tests
 
 ```bash

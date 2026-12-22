@@ -19,6 +19,8 @@ x-bench-env: &bench-env
   BENCH_CACHE_MODE: ${BENCH_CACHE_MODE:-redis}
   BENCH_SPRING_CACHE_TYPE: ${BENCH_SPRING_CACHE_TYPE:-redis}
   KAFKA_TOPIC_PARTITIONS: ${KAFKA_TOPIC_PARTITIONS:-3}
+  # Without the built-in problem bank: seed.py creates the 50 benchmark problems itself.
+  FLYWAY_LOCATIONS: classpath:db/migration
 
 services:
   postgres:

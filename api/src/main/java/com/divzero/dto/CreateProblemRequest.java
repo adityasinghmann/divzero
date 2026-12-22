@@ -30,4 +30,12 @@ public class CreateProblemRequest {
 
     /** Optional; defaults to MEDIUM when omitted. */
     private Difficulty difficulty;
+
+    /** Optional; a problem without a topic is listed under "Other". */
+    @Size(max = 100)
+    private String topic;
+
+    /** Optional; only shown together with a topic. */
+    @Size(max = 100)
+    private String pattern;
 }

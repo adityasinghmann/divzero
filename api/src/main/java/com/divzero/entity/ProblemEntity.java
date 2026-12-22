@@ -46,6 +46,18 @@ public class ProblemEntity {
     @Column(name = "`difficulty`", nullable = false, columnDefinition = "TEXT")
     private Difficulty difficulty;
 
+    /** The heading the problem is listed under, e.g. "Graphs"; null when it has none. */
+    @Column(name = "`topic`")
+    private String topic;
+
+    /** The technique within the topic, e.g. "Topological Sort"; null when it has none. */
+    @Column(name = "`pattern`")
+    private String pattern;
+
+    /** Place in the problem list; problems without one come last. */
+    @Column(name = "`position`")
+    private Integer position;
+
     @PrePersist
     void prePersist() {
         if (id == null || id.isBlank()) {

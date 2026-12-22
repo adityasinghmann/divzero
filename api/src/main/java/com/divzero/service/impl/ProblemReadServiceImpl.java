@@ -31,7 +31,7 @@ public class ProblemReadServiceImpl implements ProblemReadService {
     @Cacheable(cacheNames = CacheNames.PROBLEM_LIST, key = "'all'")
     public List<ProblemResponse> getProblemList() {
         log.info("Loading problem list from database");
-        return problemRepository.findAll()
+        return problemRepository.findAllInListOrder()
             .stream()
             .map(ProblemResponse::fromEntity)
             .collect(Collectors.toCollection(ArrayList::new));
