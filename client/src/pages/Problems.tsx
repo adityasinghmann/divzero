@@ -141,8 +141,9 @@ export default function Problems() {
                           className="font-mono text-sm text-white hover:text-white/60 transition-colors px-4 py-3"
                         >
                           {p.title}
+                          {' '}
                           {hasExplanation(p.id) && (
-                            <span className="ml-3 text-[10px] text-white/50 whitespace-nowrap">▶ ANIMATED</span>
+                            <span className="inline-block ml-1 text-[10px] text-white/50 whitespace-nowrap">▶ ANIMATED</span>
                           )}
                         </Link>
                         <span className={`font-mono text-[10px] font-bold px-4 ${difficultyColor[p.difficulty]}`}>

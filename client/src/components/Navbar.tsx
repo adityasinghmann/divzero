@@ -30,16 +30,17 @@ export default function Navbar() {
 
   return (
     <header className="border-b border-white/20 bg-black">
-      <nav className="max-w-7xl mx-auto px-4 h-12 flex items-center justify-between">
+      <nav className="max-w-7xl mx-auto px-3 sm:px-4 h-12 flex items-center justify-between gap-2">
         {/* Brand & Health */}
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-2 sm:gap-4 shrink-0">
           <Link
             to="/"
             className="font-mono text-base font-bold tracking-tight text-white hover:text-white/70 transition-colors"
           >
             DIV<span className="text-white/40">/</span>ZERO
           </Link>
-          <div className="flex items-center gap-1.5 font-mono text-[9px] tracking-widest text-white/40 select-none border border-white/10 px-2 py-0.5 rounded bg-white/5">
+          {/* On a phone only the dot is shown; the text stays available to screen readers. */}
+          <div className="flex items-center gap-1.5 font-mono text-[9px] tracking-widest text-white/40 select-none whitespace-nowrap sm:border border-white/10 sm:px-2 sm:py-0.5 rounded sm:bg-white/5">
             <span
               className={`h-1.5 w-1.5 rounded-full transition-all duration-300 ${
                 isOnline === null
@@ -49,12 +50,14 @@ export default function Navbar() {
                   : 'bg-red-500 shadow-[0_0_8px_#ef4444] animate-pulse'
               }`}
             />
-            {isOnline === null ? 'SYNCING' : isOnline ? 'API ONLINE' : 'API OFFLINE'}
+            <span className="sr-only sm:not-sr-only">
+              {isOnline === null ? 'SYNCING' : isOnline ? 'API ONLINE' : 'API OFFLINE'}
+            </span>
           </div>
         </div>
 
         {/* Links */}
-        <div className="flex items-center gap-6 text-sm font-mono">
+        <div className="flex items-center gap-2 sm:gap-6 text-xs sm:text-sm font-mono min-w-0 overflow-x-auto [scrollbar-width:none]">
           {user ? (
             <>
               <NavLink
@@ -92,9 +95,9 @@ export default function Navbar() {
                 </NavLink>
               )}
 
-              <span className="text-white/30">|</span>
+              <span className="hidden sm:inline text-white/30">|</span>
 
-              <span className="text-white/40">{user.username}</span>
+              <span className="hidden sm:inline text-white/40 truncate max-w-40">{user.username}</span>
 
               <button
                 onClick={handleLogout}
