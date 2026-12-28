@@ -48,7 +48,7 @@ export default function Login() {
         <div className="w-full max-w-sm">
           {/* Header */}
           <div className="border border-white/20 border-b-0 px-6 pt-6 pb-4">
-            <p className="font-mono text-xs text-white/40 tracking-widest mb-1">AUTHENTICATION</p>
+            <p className="font-mono text-xs text-white/60 tracking-widest mb-1">AUTHENTICATION</p>
             <h2 className="font-mono text-xl font-bold">LOGIN</h2>
           </div>
 
@@ -94,7 +94,7 @@ export default function Login() {
 
           {/* Footer link */}
           <div className="border border-white/20 border-t-0 px-6 py-3">
-            <p className="font-mono text-xs text-white/30">
+            <p className="font-mono text-xs text-white/50">
               No account?{' '}
               <Link to="/signup" className="text-white/60 hover:text-white transition-colors underline">
                 Sign up
@@ -128,7 +128,7 @@ function Field({
 }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="font-mono text-xs text-white/40 tracking-widest">
+      <label htmlFor={id} className="font-mono text-xs text-white/60 tracking-widest">
         {label}
       </label>
       <input

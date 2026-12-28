@@ -1,5 +1,8 @@
 server:
   port: ${PORT:3000}
+  # Behind Caddy every connection comes from Caddy. This takes the browser's address from
+  # X-Forwarded-For, and only when the connection itself comes from a private network.
+  forward-headers-strategy: native
   # The problem list carries every statement, about 110 KB. Event streams are not compressed.
   compression:
     enabled: true
@@ -76,7 +79,7 @@ app:
     cpus: ${JUDGE_CPUS:0.5}
     compile-cpus: ${JUDGE_COMPILE_CPUS:1.0}
     execution-timeout-ms: ${JUDGE_EXECUTION_TIMEOUT_MS:10000}
-    compile-timeout-ms: ${JUDGE_COMPILE_TIMEOUT_MS:120000}
+    compile-timeout-ms: ${JUDGE_COMPILE_TIMEOUT_MS:30000}
     output-limit-bytes: ${JUDGE_OUTPUT_LIMIT_BYTES:1048576}
     volume-label: ${JUDGE_VOLUME_LABEL:}
     pids-limit: ${JUDGE_PIDS_LIMIT:64}
@@ -102,7 +105,11 @@ app:
       submission-completed-dlt: ${KAFKA_TOPIC_SUBMISSION_COMPLETED_DLT:divzero.submission.completed.DLT}
   rate-limit:
     submissions-per-window: ${RATE_LIMIT_SUBMISSIONS_PER_WINDOW:10}
+    max-active-submissions: ${RATE_LIMIT_MAX_ACTIVE_SUBMISSIONS:3}
     window-seconds: ${RATE_LIMIT_WINDOW_SECONDS:60}
+    signins-per-account: ${RATE_LIMIT_SIGNINS_PER_ACCOUNT:10}
+    signins-per-address: ${RATE_LIMIT_SIGNINS_PER_ADDRESS:100}
+    signups-per-address: ${RATE_LIMIT_SIGNUPS_PER_ADDRESS:30}
   cache:
     problem-list-ttl-seconds: ${CACHE_PROBLEM_LIST_TTL_SECONDS:300}
     problem-details-ttl-seconds: ${CACHE_PROBLEM_DETAILS_TTL_SECONDS:300}

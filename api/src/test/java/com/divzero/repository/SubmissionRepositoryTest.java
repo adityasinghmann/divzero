@@ -168,6 +168,63 @@ class SubmissionRepositoryTest {
         assertThat(leaderboard.get(1).getProblemsSolved()).isZero();
     }
 
+    @Test
+    @DisplayName("the leaderboard is the top 100, however many accounts exist")
+    void leaderboardIsBounded() {
+        for (int i = 0; i < 120; i++) {
+            entityManager.persist(UserEntity.builder()
+                .name("Extra").username("extra-" + i).password("hashed").role(Role.USER).build());
+        }
+        persistSubmission(bobId, problemOneId, SubmissionStatus.ACCEPTED, 100L);
+        entityManager.flush();
+
+        List<LeaderboardRow> leaderboard = submissionRepository.findLeaderboard();
+
+        assertThat(leaderboard).hasSize(100);
+        assertThat(leaderboard.get(0).getUserId()).isEqualTo(bobId);
+    }
+
+    @Test
+    @DisplayName("only the user's own waiting and running submissions count as active")
+    void countsActiveSubmissions() {
+        persistSubmission(aliceId, problemOneId, SubmissionStatus.QUEUED, 1L);
+        persistSubmission(aliceId, problemTwoId, SubmissionStatus.RUNNING, 1L);
+        persistSubmission(aliceId, problemOneId, SubmissionStatus.ACCEPTED, 1L);
+        persistSubmission(bobId, problemOneId, SubmissionStatus.QUEUED, 1L);
+        entityManager.flush();
+        var active = List.of(SubmissionStatus.QUEUED, SubmissionStatus.RUNNING);
+        var now = java.time.LocalDateTime.now();
+
+        assertThat(submissionRepository.countByUserIdAndStatusInAndTimeAfter(aliceId, active, now.minusMinutes(10)))
+            .isEqualTo(2L);
+        assertThat(submissionRepository.countByUserIdAndStatusInAndTimeAfter(aliceId, active, now.plusMinutes(1)))
+            .isZero();
+    }
+
+    // ── History ──────────────────────────────────────────────────────────────
+
+    @Test
+    @DisplayName("history is the caller's latest 100 attempts at that problem, newest first")
+    void historyIsBoundedAndNewestFirst() {
+        for (int i = 0; i < 105; i++) {
+            persistSubmission(aliceId, problemOneId, SubmissionStatus.WRONG_ANSWER, 1L);
+        }
+        persistSubmission(aliceId, problemTwoId, SubmissionStatus.ACCEPTED, 1L);
+        persistSubmission(bobId, problemOneId, SubmissionStatus.ACCEPTED, 1L);
+        entityManager.flush();
+
+        List<SubmissionSummary> history =
+            submissionRepository.findTop100ByProblemIdAndUserIdOrderByTimeDesc(problemOneId, aliceId);
+
+        assertThat(history).hasSize(100).allSatisfy(row -> {
+            assertThat(row.id()).isNotBlank();
+            assertThat(row.language()).isEqualTo("cpp");
+            assertThat(row.verdict()).isEqualTo(SubmissionStatus.WRONG_ANSWER.displayVerdict());
+        });
+        assertThat(history).extracting(SubmissionSummary::time)
+            .isSortedAccordingTo(java.util.Comparator.reverseOrder());
+    }
+
     // ── resultDetails (JSONB, V6) ────────────────────────────────────────────
 
     private SubmissionEntity roundTrip(java.util.Map<String, Object> resultDetails) {

@@ -49,7 +49,7 @@ export default function Problems() {
         {/* Page header */}
         <div className="flex items-baseline justify-between mb-6">
           <h1 className="font-mono text-lg font-bold tracking-tight">PROBLEM SET</h1>
-          <span className="font-mono text-xs text-white/30">
+          <span className="font-mono text-xs text-white/50">
             {!loading &&
               (shown === problems.length
                 ? `${shown} problem${shown !== 1 ? 's' : ''}`
@@ -59,7 +59,7 @@ export default function Problems() {
 
         {/* State: loading */}
         {loading && (
-          <p className="font-mono text-xs text-white/30 animate-pulse">LOADING...</p>
+          <p className="font-mono text-xs text-white/50 animate-pulse">LOADING...</p>
         )}
 
         {/* State: error */}
@@ -111,7 +111,7 @@ export default function Problems() {
 
         {/* Problems by topic, then by pattern */}
         {!loading && !error && groups.length === 0 && (
-          <div className="border border-white/20 px-4 py-8 text-center font-mono text-xs text-white/30">
+          <div className="border border-white/20 px-4 py-8 text-center font-mono text-xs text-white/50">
             {problems.length === 0 ? 'NO PROBLEMS AVAILABLE' : 'NO PROBLEMS MATCH THESE FILTERS'}
           </div>
         )}
@@ -121,7 +121,7 @@ export default function Problems() {
               <section key={group.topic} className="border border-white/20">
                 <div className="flex items-baseline justify-between gap-4 bg-white/10 px-4 py-2.5">
                   <h2 className="font-mono text-sm font-bold">{group.topic}</h2>
-                  <span className="font-mono text-xs text-white/40">{group.count}</span>
+                  <span className="font-mono text-xs text-white/60">{group.count}</span>
                 </div>
                 {group.patterns.map(({ pattern, problems: members }) => (
                   <div key={pattern ?? ''}>
@@ -135,10 +135,10 @@ export default function Problems() {
                         key={p.id}
                         className="grid grid-cols-[3.5rem_1fr_auto] items-center border-t border-white/10 hover:bg-white/5 transition-colors"
                       >
-                        <span className="font-mono text-xs text-white/30 px-4 py-3">{p.number}</span>
+                        <span className="font-mono text-xs text-white/50 px-4 py-3">{p.number}</span>
                         <Link
                           to={`/problem/${p.id}`}
-                          className="font-mono text-sm text-white hover:text-white/60 transition-colors px-4 py-3"
+                          className="font-mono text-sm text-white hover:text-white/90 transition-colors px-4 py-3"
                         >
                           {p.title}
                           {' '}

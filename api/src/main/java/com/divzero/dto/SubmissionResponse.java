@@ -1,6 +1,6 @@
 package com.divzero.dto;
 
-import com.divzero.entity.SubmissionEntity;
+import com.divzero.repository.SubmissionSummary;
 import java.time.Instant;
 import java.time.ZoneId;
 
@@ -11,20 +11,20 @@ import java.time.ZoneId;
  */
 public record SubmissionResponse(String id, String verdict, String language, Instant time) {
 
-    public static SubmissionResponse fromEntity(SubmissionEntity submission) {
+    public static SubmissionResponse from(SubmissionSummary submission) {
         return new SubmissionResponse(
-            submission.getId(),
-            submission.getVerdict(),
-            submission.getLanguage(),
+            submission.id(),
+            submission.verdict(),
+            submission.language(),
             toInstant(submission)
         );
     }
 
     // @CreationTimestamp fills the LocalDateTime from the JVM clock in the JVM's default zone,
     // and Hibernate round-trips it in that same zone, so that is the zone to resolve it in.
-    private static Instant toInstant(SubmissionEntity submission) {
-        return submission.getTime() == null
+    private static Instant toInstant(SubmissionSummary submission) {
+        return submission.time() == null
             ? null
-            : submission.getTime().atZone(ZoneId.systemDefault()).toInstant();
+            : submission.time().atZone(ZoneId.systemDefault()).toInstant();
     }
 }

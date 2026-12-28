@@ -93,7 +93,7 @@ public class AppProperties {
         private long executionTimeoutMs = 10000L;
 
         @Min(1)
-        private long compileTimeoutMs = 120000L;
+        private long compileTimeoutMs = 30000L;
 
         @Min(1)
         private int outputLimitBytes = 1048576;
@@ -213,8 +213,27 @@ public class AppProperties {
         @Min(1)
         private int submissionsPerWindow = 10;
 
+        /**
+         * Submissions one user may have waiting or running at once. Without it, one user sending
+         * endless loops up to the limit above keeps every judge worker busy for everyone.
+         */
+        @Min(1)
+        private int maxActiveSubmissions = 3;
+
         @Min(1)
         private long windowSeconds = 60L;
+
+        /** Sign-in attempts per window for one username from one address. */
+        @Min(1)
+        private int signinsPerAccount = 10;
+
+        /** Sign-in attempts per window from one address, which a whole campus may share. */
+        @Min(1)
+        private int signinsPerAddress = 100;
+
+        /** New accounts per window from one address. */
+        @Min(1)
+        private int signupsPerAddress = 30;
     }
 
     @Data

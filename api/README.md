@@ -44,7 +44,7 @@ means any authenticated caller; "Admin" is enforced by `@PreAuthorize("hasRole('
 | POST | `/api/signup` | Public | Register. 201 on success, 409 if the username is taken |
 | POST | `/api/signin` | Public | Log in. 200 with a JWT, 401 on bad credentials |
 | GET | `/api/health` | Public | Health check |
-| GET | `/api/leaderboard` | Public | Global ranking |
+| GET | `/api/leaderboard` | Public | Global ranking, top 100 |
 | GET | `/api/view-leaderboard` | User | Same handler as `/api/leaderboard`, but this path is not in the public list |
 | GET | `/api/view-problems` | User | List all problems |
 | GET | `/api/view-problem?problemId=` | User | One problem plus its test cases (samples only unless admin) |
@@ -77,7 +77,7 @@ schema and reconnect behaviour are documented in the
 | Submission to an unknown problem / a problem with no test cases | 404 / 409 |
 | Test case for an unknown problem | 404 |
 | Signin with an unknown username or a wrong password | 401, identical body for both (no username enumeration) |
-| Submission rate limit exceeded | 429 with a `Retry-After` header |
+| Submission, sign-in or sign-up rate limit exceeded | 429 with a `Retry-After` header |
 | Kafka unavailable on submit | Still 202: the event waits in the outbox and is retried; after `OUTBOX_MAX_ATTEMPTS` failures the submission becomes `INTERNAL_ERROR` |
 | Status or events for another user's / an unknown submission | 404, identical for both |
 | More than `SSE_MAX_STREAMS_PER_USER` open event streams | 429 |
@@ -129,7 +129,7 @@ All 56 variables read by `src/main/resources/application.yml`, with their defaul
 | `JUDGE_CONCURRENCY` | `1` - submissions judged in parallel; more than `KAFKA_TOPIC_PARTITIONS` has no effect |
 | `JUDGE_MAX_POLL_INTERVAL_MS` | `900000` - longest a single judgement may take before Kafka gives it to another worker; must exceed the compile timeout plus every test's limit |
 | `JUDGE_EXECUTION_TIMEOUT_MS` | `10000` - fallback only; the problem's `timeLimitMs` wins |
-| `JUDGE_COMPILE_TIMEOUT_MS` | `120000` |
+| `JUDGE_COMPILE_TIMEOUT_MS` | `30000` |
 | `JUDGE_OUTPUT_LIMIT_BYTES` | `1048576` - a program that prints more is stopped with a Runtime Error |
 | `JUDGE_VOLUME_LABEL` | *(empty)* - appended to the `/code` bind mount, e.g. `z` for SELinux |
 | `JUDGE_PIDS_LIMIT` | `64` |
@@ -178,7 +178,11 @@ All 56 variables read by `src/main/resources/application.yml`, with their defaul
 | Variable | Default |
 | --- | --- |
 | `RATE_LIMIT_SUBMISSIONS_PER_WINDOW` | `10` |
+| `RATE_LIMIT_MAX_ACTIVE_SUBMISSIONS` | `3` - submissions one user may have waiting or running at once |
 | `RATE_LIMIT_WINDOW_SECONDS` | `60` |
+| `RATE_LIMIT_SIGNINS_PER_ACCOUNT` | `10` - sign-in attempts per window for one username from one address |
+| `RATE_LIMIT_SIGNINS_PER_ADDRESS` | `100` - sign-in attempts per window from one address (a campus may share one) |
+| `RATE_LIMIT_SIGNUPS_PER_ADDRESS` | `30` - new accounts per window from one address |
 | `CACHE_PROBLEM_LIST_TTL_SECONDS` | `300` |
 | `CACHE_PROBLEM_DETAILS_TTL_SECONDS` | `300` |
 | `CACHE_LEADERBOARD_TTL_SECONDS` | `120` |
@@ -217,6 +221,7 @@ mvn test
 | Suite | Type | Covers |
 | --- | --- | --- |
 | `VerdictServiceTest` | Plain JUnit | Compilation error, wrong answer on the second of three tests, TLE, runtime error, all-passing, and output normalisation |
+| `RateLimiterTest` | Plain JUnit + Mockito | Password guessing per account and per address, sign-up floods, submissions waiting at once, and Redis being down |
 | `JwtServiceTest` | Plain JUnit | Token round-trip, foreign secret, expiry, tampering, every `extractToken` header shape |
 | `SubmissionRepositoryTest` | `@DataJpaTest` + Postgres Testcontainer | The distinct-problem scoring rule and the best-run-per-problem tiebreaker |
 | `SubmissionPipelineIntegrationTest` | `@SpringBootTest` + Postgres and Kafka Testcontainers | Submit through the outbox relay to a verdict with `JudgeService` mocked; a send reported failed that was delivered (retried, duplicate skipped, judged once); an abandoned row whose event arrives late (never judged); duplicate and contradictory completions; a lost completion notification (verdict still persisted, delivered by SSE reconciliation) |

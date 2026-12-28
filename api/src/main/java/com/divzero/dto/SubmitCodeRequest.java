@@ -28,4 +28,12 @@ public class SubmitCodeRequest {
     @NotNull
     @Pattern(regexp = "cpp|java|python", message = "must be cpp, java or python")
     private String language = "cpp";
+
+    /**
+     * Files saved by some Windows editors start with an invisible byte-order mark. g++ and Python
+     * skip it, javac rejects it, and nobody can see why, so it is dropped for all of them.
+     */
+    public void setCode(String code) {
+        this.code = code != null && code.startsWith("\uFEFF") ? code.substring(1) : code;
+    }
 }

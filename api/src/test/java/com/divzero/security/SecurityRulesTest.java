@@ -2,6 +2,8 @@ package com.divzero.security;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.startsWith;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doReturn;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.asyncDispatch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -10,6 +12,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.request;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.divzero.dto.RateLimitDecision;
 import com.divzero.entity.ProblemEntity;
 import com.divzero.entity.Role;
 import com.divzero.entity.SubmissionEntity;
@@ -21,6 +24,7 @@ import com.divzero.repository.SubmissionOutboxRepository;
 import com.divzero.repository.SubmissionRepository;
 import com.divzero.repository.TestCaseRepository;
 import com.divzero.repository.UserRepository;
+import com.divzero.service.AuthRateLimiter;
 import com.divzero.service.JwtService;
 import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
@@ -29,6 +33,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.mock.mockito.SpyBean;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.TestPropertySource;
@@ -84,6 +89,9 @@ class SecurityRulesTest {
 
     @Autowired
     private SubmissionOutboxRepository outboxRepository;
+
+    @SpyBean
+    private AuthRateLimiter authRateLimiter;
 
     private String userId;
     private String userToken;
@@ -482,5 +490,23 @@ class SecurityRulesTest {
                 .content("{\"username\":\"nobody\",\"password\":\"wrong-password\"}"))
             .andExpect(status().isUnauthorized())
             .andExpect(jsonPath("$.message").value("Invalid username or password"));
+    }
+
+    @Test
+    @DisplayName("sign-in and sign-up answer 429 with Retry-After once the caller is over the limit")
+    void authEndpointsAreRateLimited() throws Exception {
+        doReturn(RateLimitDecision.reject(42)).when(authRateLimiter).checkSignin(any(), any());
+        doReturn(RateLimitDecision.reject(42)).when(authRateLimiter).checkSignup(any());
+
+        mockMvc.perform(post("/api/signin")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"username\":\"nobody\",\"password\":\"wrong-password\"}"))
+            .andExpect(status().isTooManyRequests())
+            .andExpect(header().string("Retry-After", "42"))
+            .andExpect(jsonPath("$.message").value("Too many attempts. Try again in 42 seconds."));
+        mockMvc.perform(post("/api/signup")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"username\":\"flood\",\"name\":\"Flood\",\"password\":\"long-enough\"}"))
+            .andExpect(status().isTooManyRequests());
     }
 }

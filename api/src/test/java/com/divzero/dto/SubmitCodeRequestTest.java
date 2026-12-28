@@ -33,6 +33,15 @@ class SubmitCodeRequestTest {
     }
 
     @Test
+    @DisplayName("an invisible byte-order mark at the start of the code is dropped")
+    void byteOrderMark() throws Exception {
+        SubmitCodeRequest request = new ObjectMapper().readValue(
+            "{\"code\":\"\\ufeffclass Main {}\"}", SubmitCodeRequest.class
+        );
+        assertThat(request.getCode()).isEqualTo("class Main {}");
+    }
+
+    @Test
     @DisplayName("a client that sends no language means C++")
     void defaultLanguage() throws Exception {
         assertThat(violations("")).isZero();

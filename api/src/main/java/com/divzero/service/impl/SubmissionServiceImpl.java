@@ -146,9 +146,9 @@ public class SubmissionServiceImpl implements SubmissionService {
 
         // The userId parameter is deliberately ignored: a caller may only read their own submissions.
         List<SubmissionResponse> submissions = submissionRepository
-            .findByProblemIdAndUserIdOrderByTimeDesc(problemId, principal.get().id())
+            .findTop100ByProblemIdAndUserIdOrderByTimeDesc(problemId, principal.get().id())
             .stream()
-            .map(SubmissionResponse::fromEntity)
+            .map(SubmissionResponse::from)
             .toList();
 
         return ResponseEntity.ok(submissions);

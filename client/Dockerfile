@@ -19,6 +19,8 @@ RUN npm ci
 
 COPY . .
 RUN npm run build
+# Compressed once here instead of by nginx on every request; the code editor alone is 4 MB.
+RUN find dist -type f \( -name '*.js' -o -name '*.css' -o -name '*.svg' \) -size +1k -exec gzip -9 -k {} +
 
 # ---- serve stage ----
 FROM nginx:alpine

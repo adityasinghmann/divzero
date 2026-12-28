@@ -86,7 +86,9 @@ services:
     restart: unless-stopped
     environment: &api-environment
       PORT: 3000
-      JAVA_TOOL_OPTIONS: "-Xms256m -Xmx384m"
+      # Out of memory, a JVM limps on with dead threads and the site stays broken. Exit instead:
+      # Docker starts it again, and nothing is lost (submissions wait in Postgres and Kafka).
+      JAVA_TOOL_OPTIONS: "-Xms256m -Xmx384m -XX:+ExitOnOutOfMemoryError"
       DATABASE_URL: jdbc:postgresql://postgres:5432/divzero
       DATABASE_USERNAME: divzero
       DATABASE_PASSWORD: ${POSTGRES_PASSWORD}
@@ -105,9 +107,13 @@ services:
       JUDGE_MEMORY: 256m
       JUDGE_CPUS: "0.5"
       JUDGE_EXECUTION_TIMEOUT_MS: 10000
-      JUDGE_COMPILE_TIMEOUT_MS: 120000
+      JUDGE_COMPILE_TIMEOUT_MS: 30000
       RATE_LIMIT_SUBMISSIONS_PER_WINDOW: ${RATE_LIMIT_SUBMISSIONS_PER_WINDOW:-10}
+      RATE_LIMIT_MAX_ACTIVE_SUBMISSIONS: ${RATE_LIMIT_MAX_ACTIVE_SUBMISSIONS:-3}
       RATE_LIMIT_WINDOW_SECONDS: ${RATE_LIMIT_WINDOW_SECONDS:-60}
+      RATE_LIMIT_SIGNINS_PER_ACCOUNT: ${RATE_LIMIT_SIGNINS_PER_ACCOUNT:-10}
+      RATE_LIMIT_SIGNINS_PER_ADDRESS: ${RATE_LIMIT_SIGNINS_PER_ADDRESS:-100}
+      RATE_LIMIT_SIGNUPS_PER_ADDRESS: ${RATE_LIMIT_SIGNUPS_PER_ADDRESS:-30}
       JUDGE_WORKER_ENABLED: "false"
     depends_on: &api-depends-on
       postgres:
