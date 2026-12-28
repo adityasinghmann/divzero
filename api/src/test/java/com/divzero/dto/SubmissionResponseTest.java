@@ -2,7 +2,7 @@ package com.divzero.dto;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.divzero.entity.SubmissionEntity;
+import com.divzero.repository.SubmissionSummary;
 import com.divzero.util.IdGenerator;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
@@ -24,9 +24,9 @@ class SubmissionResponseTest {
     @DisplayName("submission time is serialized with an explicit UTC offset")
     void timeCarriesUtcOffset() throws Exception {
         LocalDateTime created = LocalDateTime.of(2026, 9, 28, 22, 47, 44);
-        SubmissionEntity entity = SubmissionEntity.builder().id("s1").verdict("Accepted").time(created).build();
+        SubmissionSummary row = new SubmissionSummary("s1", "Accepted", "cpp", created);
 
-        SubmissionResponse response = SubmissionResponse.fromEntity(entity);
+        SubmissionResponse response = SubmissionResponse.from(row);
         String json = objectMapper.writeValueAsString(response);
 
         Instant expected = created.atZone(ZoneId.systemDefault()).toInstant();

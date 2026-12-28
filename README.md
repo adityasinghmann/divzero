@@ -102,7 +102,7 @@ prefix is accepted but not required.
 | POST | `/api/signup` | Public | Register; 409 if the username is taken |
 | POST | `/api/signin` | Public | Log in, returns a JWT; 401 on bad credentials |
 | GET | `/api/health` | Public | Health check |
-| GET | `/api/leaderboard` | Public | Global ranking |
+| GET | `/api/leaderboard` | Public | Global ranking, top 100 |
 | GET | `/api/view-leaderboard` | User | Alias of the above, but **not** in the public list |
 | GET | `/api/view-problems` | User | List all problems |
 | GET | `/api/view-problem?problemId=` | User | One problem plus its test cases (samples only unless admin) |
@@ -198,7 +198,13 @@ Redis also backs the submission rate limiter: a fixed-window counter at
 `ratelimit:submit:<userId>:<epochSecond / windowSeconds>`, defaulting to 10 submissions per
 60 s, answering 429 with a `Retry-After` header. It **fails open** - if Redis is unavailable
 the request is allowed and a warning is logged, on the grounds that judging availability
-matters more than perfect throttling.
+matters more than perfect throttling. A user may also have at most 3 submissions waiting or
+running at once, so one person's endless loops cannot hold up everyone else's queue.
+
+Sign-in and sign-up use the same counters, keyed by the browser's address (Caddy passes it in
+`X-Forwarded-For`). The tight limit is one username from one address, 10 tries a minute. It is not
+per username alone, or anyone could lock another person out. The per-address limits (100 sign-ins,
+30 sign-ups) are loose because a whole campus can share one address.
 
 ---
 

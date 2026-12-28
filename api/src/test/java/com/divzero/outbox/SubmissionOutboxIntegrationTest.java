@@ -240,7 +240,7 @@ class SubmissionOutboxIntegrationTest {
             .isInstanceOf(DataIntegrityViolationException.class);
 
         // The submission row had already been flushed (the outbox references it), and still left nothing.
-        assertThat(submissionRepository.findByProblemIdAndUserIdOrderByTimeDesc(problemId, userId)).isEmpty();
+        assertThat(submissionRepository.findTop100ByProblemIdAndUserIdOrderByTimeDesc(problemId, userId)).isEmpty();
         assertThat(outboxRepository.count()).isZero();
     }
 

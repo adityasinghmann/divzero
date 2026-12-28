@@ -2,6 +2,19 @@
 	# API, including the server-sent events stream. flush_interval -1 sends every event
 	# immediately instead of buffering; no compression here for the same reason.
 	handle /api/* {
+		# Nothing is read into the API's memory beyond these sizes. Large test cases are the only
+		# legitimate big upload.
+		@credentials path /api/signin /api/signup
+		request_body @credentials {
+			max_size 16KB
+		}
+		@code path /api/submit-code
+		request_body @code {
+			max_size 512KB
+		}
+		request_body {
+			max_size 12MB
+		}
 		reverse_proxy api:3000 {
 			flush_interval -1
 		}

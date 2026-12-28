@@ -2,63 +2,41 @@ package com.divzero.service.impl;
 
 import com.divzero.config.AppProperties;
 import com.divzero.dto.RateLimitDecision;
+import com.divzero.entity.SubmissionStatus;
+import com.divzero.repository.SubmissionRepository;
 import com.divzero.service.SubmissionRateLimiter;
 import java.time.Duration;
-import java.time.Instant;
+import java.time.LocalDateTime;
+import java.util.EnumSet;
+import java.util.Set;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 
-/**
- * Fixed-window submission throttle backed by Redis.
- *
- * <p>The key embeds the window index, so a window expires simply by nobody writing to it again;
- * the TTL set on first increment is only there to stop old keys accumulating.
- */
-@Slf4j
+/** How fast one user may submit code, and how much of the judge they may hold at a time. */
 @Service
 @RequiredArgsConstructor
 public class SubmissionRateLimiterImpl implements SubmissionRateLimiter {
 
-    private static final String KEY_PREFIX = "ratelimit:submit:";
+    private static final Set<SubmissionStatus> ACTIVE = EnumSet.of(SubmissionStatus.QUEUED, SubmissionStatus.RUNNING);
+
+    /** A submission stuck for longer than this must not lock its owner out for good. */
+    private static final Duration ACTIVE_FOR = Duration.ofMinutes(10);
+
+    /** About the time a slow submission takes to be judged. */
+    private static final long ACTIVE_RETRY_SECONDS = 5L;
 
     private final AppProperties appProperties;
-    private final StringRedisTemplate stringRedisTemplate;
+    private final SubmissionRepository submissionRepository;
+    private final FixedWindowLimiter limiter;
 
     @Override
     public RateLimitDecision checkSubmission(String userId) {
-        long windowSeconds = appProperties.getRateLimit().getWindowSeconds();
-        long limit = appProperties.getRateLimit().getSubmissionsPerWindow();
-        long epochSecond = Instant.now().getEpochSecond();
-        String key = KEY_PREFIX + userId + ":" + (epochSecond / windowSeconds);
-
-        try {
-            Long count = stringRedisTemplate.opsForValue().increment(key);
-            if (count == null) {
-                return RateLimitDecision.allow();
-            }
-            if (count == 1L) {
-                stringRedisTemplate.expire(key, Duration.ofSeconds(windowSeconds));
-            }
-            if (count > limit) {
-                long retryAfterSeconds = windowSeconds - (epochSecond % windowSeconds);
-                log.info(
-                    "Submission rate limit exceeded userId={} count={} limit={} windowSeconds={}",
-                    userId,
-                    count,
-                    limit,
-                    windowSeconds
-                );
-                return RateLimitDecision.reject(retryAfterSeconds);
-            }
-            return RateLimitDecision.allow();
-        } catch (RuntimeException error) {
-            // Deliberately fail open. Redis being down must not stop people submitting code:
-            // losing throttling for a while is a far smaller problem than losing the judge, and
-            // every other guard on this endpoint (authentication, validation) still applies.
-            log.warn("Rate limiter unavailable, allowing submission userId={}", userId, error);
-            return RateLimitDecision.allow();
+        AppProperties.RateLimit limits = appProperties.getRateLimit();
+        long active = submissionRepository.countByUserIdAndStatusInAndTimeAfter(
+            userId, ACTIVE, LocalDateTime.now().minus(ACTIVE_FOR));
+        if (active >= limits.getMaxActiveSubmissions()) {
+            return RateLimitDecision.reject(ACTIVE_RETRY_SECONDS);
         }
+        return limiter.check("submit", userId, limits.getSubmissionsPerWindow(), limits.getWindowSeconds());
     }
 }
