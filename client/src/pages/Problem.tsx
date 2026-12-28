@@ -242,7 +242,7 @@ function ProblemView() {
           </p>
         </div>
       ) : (
-        <div className="flex-1 flex flex-col lg:flex-row lg:overflow-hidden lg:h-[calc(100vh-3rem)]">
+        <div className="flex-1 flex flex-col lg:flex-none lg:flex-row lg:overflow-hidden lg:h-[calc(100vh-3rem-1px)]">
 
           {/* ── LEFT: Problem panel ── */}
           <div className="lg:w-[42%] border-r border-white/20 overflow-y-auto flex flex-col">
