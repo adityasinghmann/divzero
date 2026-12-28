@@ -1,0 +1,28 @@
+PASS Sign up in the browser leads to the problem list  [1.4 s]
+PASS 7 problems are marked as animated  [7]
+PASS Every step of all 7 solutions can be shown  [189 steps]
+PASS No errors in the browser so far  [[]]
+PASS Correct code shows ACCEPTED  [4.9 s]
+PASS Wrong code shows the failing sample  [0.3 s]
+PASS Broken code shows the compiler message  [0.3 s]
+PASS Opening the solution keeps the user's code
+PASS JAVA opens its own starter code with its own highlighting  [['java', 'import java.io.*;\nimport java.util.*;\n\np']]
+PASS JAVA written in the browser is accepted
+PASS PYTHON opens its own starter code with its own highlighting  [['python', 'import sys\n\n\ndef main():\n    data = sys.']]
+PASS PYTHON written in the browser is accepted
+PASS Switching languages keeps the code of each
+PASS The history on the page names the languages  [5]
+PASS The desktop editor still fills the window  [806]
+PASS The language is remembered after a reload
+PASS Leaderboard shows users
+PASS No errors while submitting  [[]]
+PASS /problems fits a phone  [390]
+PASS /problem/dsa-3sum fits a phone  [390]
+PASS /leaderboard fits a phone  [390]
+PASS The phone has a usable editor  [[390, 590]]
+PASS Code can be typed on a phone  [print('typed on a phone')]
+PASS and submitted from it
+PASS The page still fits the phone  [390]
+PASS After logout the problems need a login  [https://localhost/login]
+
+TOTAL 26 passed, 0 failed
