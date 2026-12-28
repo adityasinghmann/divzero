@@ -1,0 +1,10 @@
+name: Temporary editor check
+on: { push: { branches: ["e2ediag/**"] } }
+jobs:
+  d:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          cd client; npm ci >/dev/null 2>&1; VITE_API_BASE=/api npx vite build >/dev/null; (npx vite preview --port 4173 &) ; cd ..
+          python3 -m pip -q install --break-system-packages playwright; python3 -m playwright install --with-deps chromium firefox webkit >/dev/null 2>&1; python3 .e2e/diag.py
