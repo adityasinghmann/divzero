@@ -2,23 +2,12 @@ name: Temporary full-stack check
 on:
   push:
     branches: ["e2e/**"]
-permissions:
-  contents: write
 jobs:
-  e2e:
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { name: attack, os: ubuntu-latest }
-          - { name: arm, os: ubuntu-24.04-arm }
-          - { name: browsers, os: ubuntu-latest }
-    name: ${{ matrix.name }}
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 75
+  judge:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
-        with: { fetch-depth: 0 }
       - name: Configure
         run: |
           s() { openssl rand -base64 48 | tr -d '/+=' | cut -c1-48; }
@@ -30,45 +19,14 @@ jobs:
           cat > /tmp/deploy.sh <<'X'
           for n in 1 2 3; do start=$(date +%s); if bash deploy/deploy.sh --no-pull > /tmp/deploy.log 2>&1; then echo "deployed $(git log -1 --format=%h) in $(( $(date +%s) - start )) s (attempt $n)"; exit 0; fi; tail -25 /tmp/deploy.log; sleep 60; done; exit 1
           X
-      - name: Upgrade from main
-        if: matrix.name == 'attack'
-        run: |
-          H=$(git rev-parse HEAD); git checkout -q origin/main; bash /tmp/deploy.sh; mkdir -p .e2e client/src/explanations; cp -r /tmp/e2ekit/. .e2e/; git show $H:client/src/explanations/dsa-container-with-most-water.json > /dev/null
-          for f in $(git ls-tree --name-only $H client/src/explanations/); do git show $H:$f > $f; done; (cd .; PYTHONPATH=.e2e python3 .e2e/ops.py seed); rm -rf client/src/explanations .e2e; git checkout -q -f $H; mkdir -p .e2e/out
-      - name: Deploy
-        run: bash /tmp/deploy.sh
-      - name: Data after the upgrade
-        if: matrix.name == 'attack'
-        run: PYTHONPATH=.e2e python3 .e2e/ops.py upgraded
-      - name: All 192 problems
-        if: always() && matrix.name != 'browsers'
-        run: PYTHONPATH=.e2e python3 .e2e/bank192.py
-      - name: Load
-        if: always() && matrix.name != 'browsers'
-        run: PYTHONPATH=.e2e python3 .e2e/ops.py load
-      - name: Backup, lose the server, restore as the guide says
-        if: always() && matrix.name == 'attack'
-        run: |
-          set +e; export PYTHONPATH=.e2e; python3 .e2e/ops.py backup; F=$(ls -t ~/divzero-backups/*.sql.gz | head -1); ls -la $F
-          docker compose -f docker-compose.prod.yml --env-file .env.production down -v > /dev/null 2>&1; bash /tmp/deploy.sh; sleep 5
-          if [ -f deploy/restore.sh ]; then echo yes | bash deploy/restore.sh "$F" 2>&1 | tail -15; sleep 45; else gunzip -c $F | docker compose -f docker-compose.prod.yml --env-file .env.production exec -T postgres psql -U divzero -d divzero 2>&1 | sort | uniq -c | sort -rn | head -12; docker compose -f docker-compose.prod.yml --env-file .env.production restart api judge >/dev/null 2>&1; sleep 40; fi
-          python3 .e2e/ops.py restored
-          echo "== damaged backups"; head -c 20000 $F > /tmp/cut.sql.gz; echo yes | bash deploy/restore.sh /tmp/cut.sql.gz; echo "exit $?"; echo no | bash deploy/restore.sh $F; echo "exit $?"
-          sleep 1; python3 .e2e/ops.py backup; echo yes | bash deploy/restore.sh "$(ls -t ~/divzero-backups/*.sql.gz | head -1)" | tail -2; sleep 40; python3 .e2e/ops.py restored
-      - name: Attacks
-        if: always() && matrix.name == 'attack'
-        run: PYTHONPATH=.e2e python3 .e2e/attack.py
-      - name: Everything from before
-        if: always() && matrix.name == 'arm'
-        run: python3 .e2e/api.py
-      - name: Browsers
-        if: always() && matrix.name == 'browsers'
-        run: |
-          npm install --no-save --prefix . axe-core >/dev/null 2>&1; python3 -m pip -q install --break-system-packages playwright && python3 -m playwright install --with-deps chromium firefox webkit > /dev/null 2>&1; python3 .e2e/browsers.py; python3 .e2e/ui.py
-      - name: Server logs
-        if: always()
-        run: |
-          C="docker compose -f docker-compose.prod.yml --env-file .env.production"; for s in api judge kafka postgres redis caddy; do echo "== $s"; $C logs --no-color $s 2>&1 | grep -E " (ERROR|WARN) |ERROR:|FATAL|OutOfMemory" | cut -c1-240 | sed -E 's/[0-9]{4}-[0-9]{2}-[0-9]{2}T?[ 0-9:.]*Z?//' | sort | uniq -c | sort -rn | head -8; done; docker inspect -f '{{.Name}} restarts={{.RestartCount}} oom={{.State.OOMKilled}}' $($C ps -aq)
-      - name: Screenshots
-        if: always() && matrix.name == 'browsers'
-        run: git config user.name e2e; git config user.email e2e@localhost; git add -f .e2e/out && git commit -qm "Screenshots" && git push -q origin HEAD:${GITHUB_REF_NAME}
+      - run: bash /tmp/deploy.sh
+      - run: python3 .e2e/solutions.py
+  walk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          npm install --no-save --prefix . axe-core >/dev/null 2>&1; (cd client; npm ci >/dev/null 2>&1; VITE_API_BASE=/api npx vite build >/dev/null; (npx vite preview --port 4173 >/dev/null 2>&1 &))
+          python3 -m pip -q install --break-system-packages playwright; python3 -m playwright install --with-deps chromium firefox webkit >/dev/null 2>&1
+          for b in chromium firefox webkit; do python3 .e2e/walk.py $b; done
