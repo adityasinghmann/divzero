@@ -13,4 +13,4 @@ jobs:
       - run: |
           npm install --no-save --prefix . axe-core >/dev/null 2>&1; (cd client; npm ci >/dev/null 2>&1; VITE_API_BASE=/api npx vite build >/dev/null; (npx vite preview --port 4173 >/dev/null 2>&1 &))
           python3 -m pip -q install --break-system-packages playwright; python3 -m playwright install --with-deps chromium firefox webkit >/dev/null 2>&1
-          python3 -u .e2e/walk.py ${{ matrix.b }}
+          python3 -u .e2e/events.py
