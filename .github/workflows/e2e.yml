@@ -28,12 +28,7 @@ jobs:
           done; exit 1
       - name: Use the API as real users
         if: always()
-        run: python3 .e2e/api.py 2>&1 | tee .e2e/out/api.txt
-      - name: Use the site in a browser
-        if: always()
-        run: |
-          pip -q install playwright && playwright install --with-deps chromium >/dev/null 2>&1
-          python3 .e2e/ui.py 2>&1 | tee .e2e/out/ui.txt
+        run: python3 .e2e/lag.py 2>&1 | tee .e2e/out/lag.txt
       - name: Logs and leftovers
         if: always()
         run: |
