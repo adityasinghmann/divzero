@@ -97,18 +97,23 @@ r, t = judge(D, CW, H + 'printf("uid=%d w=%d ",getuid(),(int)(fopen("/code/x","w
 r, t = judge(D, CW, SOL[CW]["cpp"]["source"]); check("a normal solution right after the attacks is accepted", r["status"] == "ACCEPTED", f"{t:.1f} s")
 
 print("### Privacy and limits")
-s, subs = call("GET", "/api/view-submissions", A); check("History lists own submissions", s == 200 and len(subs) == 7, len(subs)); check("Another user cannot read them", call("GET", "/api/view-submission?submissionId=" + subs[0]["id"], BOB)[0] == 404, call("GET", "/api/view-submission?submissionId=" + subs[0]["id"], BOB)[0])
+s, subs = call("GET", "/api/view-submissions?problemId=" + CW, A); check("History lists own submissions", s == 200 and len(subs) == 1, len(subs)); check("Another user's history does not show them", call("GET", "/api/view-submissions?problemId=" + CW, BOB) == (200, [])); check("Another user cannot read them", call("GET", "/api/view-submission?submissionId=" + subs[0]["id"], BOB)[0] == 404, call("GET", "/api/view-submission?submissionId=" + subs[0]["id"], BOB)[0])
 E_ = user("erin"); codes = [submit(E_, CW, H + 'puts("0");}')[0] for _ in range(12)]; check("11th submission in a minute is limited", codes == [202] * 10 + [429] * 2, codes)
 check("Unknown problem gives 404", submit(BOB, "nope", "int main(){}")[0] == 404); check("Code over 64 KB is refused", submit(BOB, CW, "x" * 70000)[0] == 400)
 
 print("### Live updates")
-s, b = submit(BOB, "dsa-3sum", SOL["dsa-3sum"]["cpp"]["source"]); req = urllib.request.Request(B + "/api/submission-events?submissionId=" + b["submissionId"], headers={"Authorization": BOB, "Accept": "text/event-stream, application/json"}); seen = []; t0 = time.time()
-with urllib.request.urlopen(req, context=CTX, timeout=90) as f:
-    for line in f:
-        if line.startswith(b"data:"):
-            d = json.loads(line[5:]); seen.append(f"{d['status']}@{time.time()-t0:.1f}s")
-            if d["terminal"]: break
-check("Status is streamed until the verdict", seen and "ACCEPTED" in seen[-1], seen)
+def stream(tok, pid, code):
+    s, b = submit(tok, pid, code); req = urllib.request.Request(B + "/api/submission-events?submissionId=" + b["submissionId"], headers={"Authorization": tok, "Accept": "text/event-stream, application/json"}); seen = []; t0 = time.time()
+    try:
+        with urllib.request.urlopen(req, context=CTX, timeout=60) as f:
+            for line in f:
+                if line.startswith(b"data:"):
+                    d = json.loads(line[5:]); seen.append(f"{d['status']}@{time.time()-t0:.1f}s")
+                    if d["terminal"]: break
+    except Exception as e: seen.append(f"{type(e).__name__}@{time.time()-t0:.1f}s")
+    return b["submissionId"], seen
+_, seen = stream(BOB, "dsa-3sum", SOL["dsa-3sum"]["cpp"]["source"]); check("Status is streamed until the verdict", "ACCEPTED" in seen[-1], seen)
+F = user("frank"); sid, seen = stream(F, CW, H + 'for(;;)puts("spam spam spam spam");}'); r, _ = wait(F, sid, 5); print("INFO  endless output: stream", seen, "| stored verdict", r["status"], "|", str((r["result"] or {}).get("message"))[:120], "| stderr:", str((r["result"] or {}).get("stderr"))[:120])
 
 print("### 30 users submit at the same moment")
 U = [user(f"load{i}") for i in range(30)]; time.sleep(1); t0 = time.time()
