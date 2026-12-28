@@ -22,7 +22,7 @@ def call(method, path, token=None, body=None, raw=False):
 PW = "e2e-throwaway-1"
 def user(n):
     s, b = call("POST", "/api/signup", body=dict(username=n, name=n.title(), password=PW)); assert s == 201, (s, b); return b["token"]
-def submit(tok, pid, code): return call("POST", "/api/submit-code", tok, dict(code=code, problemId=pid))
+def submit(tok, pid, code, lang=None): return call("POST", "/api/submit-code", tok, dict(code=code, problemId=pid, **({"language": lang} if lang else {})))
 def wait(tok, sid, limit=150):
     t = time.time()
     while time.time() - t < limit:
@@ -30,8 +30,8 @@ def wait(tok, sid, limit=150):
         if s == 200 and b["terminal"]: return b, time.time() - t
         time.sleep(.2)
     return dict(status="NO VERDICT", result=None), limit
-def judge(tok, pid, code):
-    t = time.time(); s, b = submit(tok, pid, code)
+def judge(tok, pid, code, lang=None):
+    t = time.time(); s, b = submit(tok, pid, code, lang)
     if s != 202: return dict(status=f"HTTP {s}", result=b), 0
     r, _ = wait(tok, b["submissionId"]); return r, time.time() - t
 SOL = {}
@@ -81,13 +81,29 @@ print("### Correct solutions (the ones the site shows)")
 for i, (pid, code) in enumerate(SOL.items()):
     r, t = judge(A, pid, code["cpp"]["source"]); check(f"{pid[4:]} is accepted", r["status"] == "ACCEPTED", f"{r['status']}, verdict after {t:.1f} s, compile {r.get('compileTimeMs')} ms, run {r.get('executionTimeMs')} ms, {r.get('memoryUsageKb')} KB")
 
+for lang in ("java", "python"):
+    print(f"### The same 7 in {lang}"); u = user(lang + "ist")
+    for pid, code in SOL.items():
+        r, t = judge(u, pid, code[lang]["source"], lang); check(f"{pid[4:]} in {lang} is accepted", r["status"] == "ACCEPTED" and r["language"] == lang, f"{r['status']}, verdict after {t:.1f} s, compile {r.get('compileTimeMs')} ms, all tests {r.get('executionTimeMs')} ms, {(r.get('memoryUsageKb') or 0)//1024} MB")
+print("### Every other verdict in Java and Python")
+JM = lambda b: "import java.util.*;\npublic class Main { public static void main(String[] a) throws Exception { " + b + " } }"
+u1, u2 = user("javaverdicts"), user("pyverdicts")
+for who, lang, n, code, want in (
+  (u1, "java", "wrong answer", JM("System.out.println(-1);"), "WRONG_ANSWER"), (u1, "java", "syntax error", JM("int x"), "COMPILATION_ERROR"), (u1, "java", "class Solution", "class Solution {}", "COMPILATION_ERROR"),
+  (u1, "java", "exception", JM("int[] x = {}; x[1] = 1;"), "RUNTIME_ERROR"), (u1, "java", "endless loop", JM("for(;;);"), "TIME_LIMIT_EXCEEDED"), (u1, "java", "endless memory", JM("List<byte[]> l = new ArrayList<>(); for(;;) l.add(new byte[1<<20]);"), "MEMORY_LIMIT_EXCEEDED"),
+  (u1, "java", "endless output", JM('for(;;) System.out.println("spam");'), "OUTPUT_LIMIT_EXCEEDED"), (u1, "java", "thread bomb", JM("for(;;) new Thread(() -> { for(;;); }).start();"), "TIME_LIMIT_EXCEEDED"),
+  (u2, "python", "wrong answer", "print(-1)", "WRONG_ANSWER"), (u2, "python", "syntax error", "def f(:", "COMPILATION_ERROR"), (u2, "python", "exception", "[][1]", "RUNTIME_ERROR"), (u2, "python", "endless loop", "while True: pass", "TIME_LIMIT_EXCEEDED"),
+  (u2, "python", "endless memory", "x=[]\nwhile True: x.append(bytearray(1<<20))", "MEMORY_LIMIT_EXCEEDED"), (u2, "python", "endless output", "while True: print('spam')", "OUTPUT_LIMIT_EXCEEDED"), (u2, "python", "fork bomb", "import os\nwhile True:\n  try: os.fork()\n  except OSError: pass", "TIME_LIMIT_EXCEEDED")):
+    r, t = judge(who, CW, code, lang); check(f"{lang}: {n} -> {want}", r["status"] == want, f"{r['status']} after {t:.1f} s")
+s, b = submit(BOB, CW, "puts 1", "ruby"); check("An unknown language is refused", s == 400, b)
+s, h = call("GET", "/api/view-submissions?problemId=" + CW, u2); check("The history shows the language", s == 200 and {x["language"] for x in h} == {"python"}, len(h))
 print("### Every other verdict")
 H = "#include <bits/stdc++.h>\n#include <unistd.h>\n#include <sys/socket.h>\n#include <arpa/inet.h>\nusing namespace std;\nint main(){"
 C = user("carol"); D = user("dave")
 for n, code, want in (
   ("wrong answer", H + 'puts("0");}', "WRONG_ANSWER"), ("syntax error", "int main( {", "COMPILATION_ERROR"), ("Python code", SOL[CW]["python"]["source"], "COMPILATION_ERROR"),
   ("Java code", SOL[CW]["java"]["source"], "COMPILATION_ERROR"), ("crash", H + "int*p=0;*p=1;}", "RUNTIME_ERROR"), ("endless loop", H + "volatile int x=0;for(;;)x++;}", "TIME_LIMIT_EXCEEDED"),
-  ("1 GB of memory", H + "vector<char*>v;for(;;){char*p=(char*)malloc(1<<20);memset(p,1,1<<20);v.push_back(p);}}", "MEMORY_LIMIT_EXCEEDED"), ("endless output", H + 'for(;;)puts("spam spam spam spam");}', None)):
+  ("1 GB of memory", H + "vector<char*>v;for(;;){char*p=(char*)malloc(1<<20);memset(p,1,1<<20);v.push_back(p);}}", "MEMORY_LIMIT_EXCEEDED"), ("endless output", H + 'for(;;)puts("spam spam spam spam");}', "OUTPUT_LIMIT_EXCEEDED")):
     r, t = judge(C, CW, code); check(f"{n} -> {want or 'any clean verdict'}", r["status"] == want if want else r["status"] not in ("NO VERDICT", "INTERNAL_ERROR"), f"{r['status']} after {t:.1f} s")
 print("### Attacks on the judge")
 for i in range(6):
@@ -113,17 +129,18 @@ def stream(tok, pid, code):
     except Exception as e: seen.append(f"{type(e).__name__}@{time.time()-t0:.1f}s")
     return b["submissionId"], seen
 _, seen = stream(BOB, "dsa-3sum", SOL["dsa-3sum"]["cpp"]["source"]); check("Status is streamed until the verdict", "ACCEPTED" in seen[-1], seen)
-F = user("frank"); sid, seen = stream(F, CW, H + 'for(;;)puts("spam spam spam spam");}'); r, _ = wait(F, sid, 5); print("INFO  endless output: stream", seen, "| stored verdict", r["status"], "|", str((r["result"] or {}).get("message"))[:120], "| stderr:", str((r["result"] or {}).get("stderr"))[:120])
+F = user("frank"); sid, seen = stream(F, CW, H + 'for(;;)puts("spam spam spam spam");}'); r, _ = wait(F, sid, 5); check("endless output is reported live, not 15 s late", "OUTPUT_LIMIT_EXCEEDED" in seen[-1] and float(seen[-1].split("@")[1][:-1]) < 6, seen); print("INFO  endless output: stream", seen, "| stored verdict", r["status"], "|", str((r["result"] or {}).get("message"))[:120], "| stderr:", str((r["result"] or {}).get("stderr"))[:120])
 
-print("### 30 users submit at the same moment")
+print("### 30 users submit at the same moment, 10 in each language")
+LG = ["cpp", "java", "python"]
 U = [user(f"load{i}") for i in range(30)]; time.sleep(1); t0 = time.time()
-def one(i): return judge(U[i], list(SOL)[i % 7], SOL[list(SOL)[i % 7]]["cpp"]["source"])
+def one(i): return judge(U[i], list(SOL)[i % 7], SOL[list(SOL)[i % 7]][LG[i % 3]]["source"], LG[i % 3])
 mid = threading.Timer(12, lambda: stats("while judging")); mid.start()
 with ThreadPoolExecutor(30) as ex: R = list(ex.map(one, range(30)))
 el = time.time() - t0; L = sorted(t for _, t in R); check("All 30 are accepted", all(r["status"] == "ACCEPTED" for r, _ in R), f"done in {el:.0f} s = {30/el*60:.0f} per minute; first {L[0]:.1f} s, median {st.median(L):.1f} s, last {L[-1]:.1f} s"); mid.join()
 
 print("### The judge is killed while work is queued")
-V = [user(f"crash{i}") for i in range(10)]; ids = [submit(v, CW, SOL[CW]["cpp"]["source"])[1]["submissionId"] for v in V]; time.sleep(2)
+V = [user(f"crash{i}") for i in range(10)]; ids = [submit(v, CW, SOL[CW][LG[i % 3]]["source"], LG[i % 3])[1]["submissionId"] for i, v in enumerate(V)]; time.sleep(2)
 sh(COMPOSE + "kill judge"); time.sleep(3); alive = call("GET", "/api/health")[0]; more = submit(BOB, CW, SOL[CW]["cpp"]["source"]); sh(COMPOSE + "up -d judge"); t0 = time.time()
 R = [wait(v, i, 240)[0]["status"] for v, i in zip(V, ids)]; check("The site keeps accepting code while the judge is down", alive == 200 and more[0] == 202, (alive, more[0]))
 check("No submission is lost", all(x == "ACCEPTED" for x in R), f"{R.count('ACCEPTED')}/10 judged within {time.time()-t0:.0f} s of the restart {sorted(set(R))}")

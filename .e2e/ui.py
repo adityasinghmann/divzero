@@ -29,10 +29,30 @@ async def main():
                 check(name, good, f"{time.time()-t:.1f} s"); await g.screenshot(path=f".e2e/out/2-{want.split()[0].lower()}.png"); await g.keyboard.press("Escape"); await g.wait_for_timeout(400)
             await put(src); await g.get_by_text("SHOW SOLUTION").click(); await g.wait_for_selector("text=IDEA"); await g.get_by_text("BACK TO PROBLEM").click(); check("Opening the solution keeps the user's code", await g.evaluate("window.monaco.editor.getModels()[0].getValue()") == src)
             await g.get_by_text("SHOW SOLUTION").click(); [await g.get_by_label("Next step").click() for _ in range(3)]; await g.wait_for_timeout(500); await g.screenshot(path=".e2e/out/3-solution.png")
+            ed = g.locator(".monaco-editor").first
+            ex = json.load(open(f"client/src/explanations/dsa-{s}.json"))["code"]
+            for lab, lang in (("JAVA", "java"), ("PYTHON", "python")):
+                await g.get_by_text("BACK TO PROBLEM").click() if await g.get_by_text("BACK TO PROBLEM").count() else None
+                await g.get_by_role("button", name=lab, exact=True).first.click(); await g.wait_for_timeout(700)
+                m = await g.evaluate("(()=>{const e=window.monaco.editor.getEditors()[0].getModel();return [e.getLanguageId(),e.getValue().slice(0,40)]})()"); check(f"{lab} opens its own starter code with its own highlighting", m[0] == lang, m)
+                await g.evaluate("c=>window.monaco.editor.getEditors()[0].getModel().setValue(c)", ex[lang]["source"]); await g.get_by_role("button", name="SUBMIT", exact=True).click()
+                try: await g.wait_for_selector("text=ACCEPTED — All", timeout=60000); good = True
+                except Exception: good = False
+                check(f"{lab} written in the browser is accepted", good); await g.screenshot(path=f".e2e/out/2-{lang}.png"); await g.keyboard.press("Escape"); await g.wait_for_timeout(400)
+            await g.get_by_role("button", name="C++", exact=True).first.click(); await g.wait_for_timeout(400); check("Switching languages keeps the code of each", await g.evaluate("window.monaco.editor.getEditors()[0].getValue()") == src)
+            hist = await g.locator("text=/JAVA ·|PYTHON ·|C\\+\\+ ·/").all_inner_texts(); check("The history on the page names the languages", any("JAVA" in x for x in hist) and any("PYTHON" in x for x in hist), len(hist)); box = await ed.bounding_box(); check("The desktop editor still fills the window", box["height"] > 700, round(box["height"]))
+            await g.get_by_role("button", name="PYTHON", exact=True).first.click(); await g.reload(); await g.wait_for_selector(".monaco-editor", timeout=60000); await g.wait_for_timeout(800); check("The language is remembered after a reload", await g.evaluate("window.monaco.editor.getEditors()[0].getModel().getLanguageId()") == "python")
         await g.goto(U + "/leaderboard"); await g.wait_for_selector("text=alice"); await g.screenshot(path=".e2e/out/4-leaderboard.png"); check("Leaderboard shows users", True); check("No errors while submitting", not errs, errs[:4]); errs.clear()
         st = await c.storage_state(); m = await b.new_context(ignore_https_errors=True, storage_state=st, viewport=dict(width=390, height=844), device_scale_factor=2, is_mobile=True, has_touch=True); h = await m.new_page()
         for path in ("/problems", "/problem/dsa-3sum", "/leaderboard"):
             await h.goto(U + path); await h.wait_for_timeout(2500); w = await h.evaluate("document.documentElement.scrollWidth"); check(f"{path} fits a phone", w <= 390, w)
-        await h.goto(U + "/problem/dsa-3sum"); await h.wait_for_timeout(3000); await h.screenshot(path=".e2e/out/5-phone.png", full_page=True); e = await h.evaluate("(()=>{const e=document.querySelector('.monaco-editor');const r=e?.getBoundingClientRect();return r?[Math.round(r.width),Math.round(r.height),Math.round(r.top+scrollY),document.documentElement.scrollHeight]:null})()"); print("INFO  editor on a phone [width, height, top, page height]:", e)
+        await h.goto(U + "/problem/dsa-3sum"); await h.wait_for_timeout(3000); e = await h.evaluate("(()=>{const r=document.querySelector('.monaco-editor').getBoundingClientRect();return [Math.round(r.width),Math.round(r.height)]})()"); check("The phone has a usable editor", e[1] > 400, e)
+        await h.screenshot(path=".e2e/out/5-phone.png", full_page=True)
+        await h.get_by_role("button", name="PYTHON", exact=True).first.tap(); await h.wait_for_timeout(700); await h.locator(".monaco-editor").scroll_into_view_if_needed(); await h.locator(".monaco-editor .view-lines").first.tap(); await h.keyboard.press("Control+A"); await h.keyboard.press("Delete"); await h.keyboard.type("print('typed on a phone')"); v = await h.evaluate("window.monaco.editor.getEditors()[0].getValue()"); check("Code can be typed on a phone", v == "print('typed on a phone')", v)
+        await h.screenshot(path=".e2e/out/6-phone-typing.png"); await h.get_by_role("button", name="SUBMIT", exact=True).tap()
+        try: await h.wait_for_selector("text=WRONG ANSWER", timeout=60000); good = True
+        except Exception: good = False
+        check("and submitted from it", good); await h.screenshot(path=".e2e/out/7-phone-verdict.png"); await h.keyboard.press("Escape")
+        w = await h.evaluate("document.documentElement.scrollWidth"); check("The page still fits the phone", w <= 390, w)
         await g.get_by_text("logout").click(); await g.wait_for_timeout(800); await g.goto(U + "/problems"); await g.wait_for_timeout(1000); check("After logout the problems need a login", "/login" in g.url or "/problems" not in g.url, g.url); await b.close(); print(f"\nTOTAL {ok} passed, {bad} failed")
 asyncio.run(main())
