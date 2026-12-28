@@ -3,11 +3,29 @@ on:
   push:
     branches: ["e2e/**"]
 jobs:
+  judge:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: |
+          s() { openssl rand -base64 48 | tr -d '/+=' | cut -c1-48; }
+          printf 'DOMAIN=localhost\nPOSTGRES_PASSWORD=%s\nREDIS_PASSWORD=%s\nJWT_SECRET=%s\nJUDGE_CONCURRENCY=2\n' "$(s)" "$(s)" "$(s)" > .env.production
+          mkdir -p .e2e/out; uname -m; nproc; cp -r .e2e /tmp/e2ekit
+          ( for i in $(seq 1 900); do
+              if docker compose -f docker-compose.prod.yml --env-file .env.production exec -T caddy cat /data/caddy/pki/authorities/local/root.crt > /tmp/root.crt 2>/dev/null && [ -s /tmp/root.crt ] && ! cmp -s /tmp/root.crt /usr/local/share/ca-certificates/caddy.crt; then
+                sudo cp /tmp/root.crt /usr/local/share/ca-certificates/caddy.crt; sudo update-ca-certificates >/dev/null 2>&1; fi; sleep 3; done ) > /dev/null 2>&1 &
+          cat > /tmp/deploy.sh <<'X'
+          for n in 1 2 3; do start=$(date +%s); if bash deploy/deploy.sh --no-pull > /tmp/deploy.log 2>&1; then echo "deployed $(git log -1 --format=%h) in $(( $(date +%s) - start )) s (attempt $n)"; exit 0; fi; tail -25 /tmp/deploy.log; sleep 60; done; exit 1
+          X
+      - run: bash /tmp/deploy.sh
+      - run: python3 .e2e/solutions.py
   walk:
-    strategy: { fail-fast: false, matrix: { b: [firefox] } }
+    strategy: { fail-fast: false, matrix: { b: [chromium, firefox, webkit] } }
     name: ${{ matrix.b }}
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - run: |
