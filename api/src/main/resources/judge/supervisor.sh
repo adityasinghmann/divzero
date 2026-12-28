@@ -21,13 +21,16 @@ while read -r index seconds; do
   } 2> /tmp/err
   # A builtin, so it spares this shell; init (PID 1) is immune. Nothing a test started survives it.
   kill -9 -1 2> /dev/null
+  # The dead still count against the PID limit until init has reaped them, and a shell that cannot
+  # fork exits. So wait, without forking, until only init and this shell are left. The judge's own
+  # clock bounds the wait.
+  while set -- /proc/[0-9]*; [ $# -gt 2 ]; do :; done
   peak=-1
   if [ -r /sys/fs/cgroup/memory.peak ]; then
     read -r peak < /sys/fs/cgroup/memory.peak
   elif [ -r /sys/fs/cgroup/memory/memory.max_usage_in_bytes ]; then
     read -r peak < /sys/fs/cgroup/memory/memory.max_usage_in_bytes
   fi
-  # Before anything that forks: after a fork bomb the PID limit may still be exhausted.
   echo "RESULT $rc $peak"
   stat -c %s /tmp/out /tmp/err
   cat /tmp/out /tmp/err

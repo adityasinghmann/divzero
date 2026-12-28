@@ -33,6 +33,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.RepeatedTest;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.testcontainers.junit.jupiter.EnabledIfDockerAvailable;
@@ -264,7 +265,9 @@ class JudgeSandboxIntegrationTest {
         assertThat(result.status()).as(result.judgeLogs()).isEqualTo(SubmissionStatus.ACCEPTED);
     }
 
-    @Test
+    // Repeated because of a race it once hit only sometimes: the supervisor could not fork while the
+    // killed processes still counted against the PID limit, and the sandbox was lost.
+    @RepeatedTest(5)
     @DisplayName("a fork bomb is contained and does not stop the next submission from being judged")
     void forkBomb() {
         test("1 2", "3");
