@@ -24,7 +24,7 @@ int countIslands(const vector<string>& grid) {
             auto [r, c] = waiting.front();
             waiting.pop();
             //@ spread
-            for (auto [dr, dc] : STEPS) {
+            for (auto& [dr, dc] : STEPS) {
                 int y = r + dr, x = c + dc;
                 if (y < 0 || x < 0 || y == rows || x == cols) continue;
                 if (grid[y][x] == '0' || island[y][x]) continue;

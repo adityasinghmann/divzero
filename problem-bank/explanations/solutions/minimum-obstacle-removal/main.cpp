@@ -17,7 +17,7 @@ int fewestRemovals(const vector<vector<int>>& grid) {
         auto [r, c] = line.front();
         line.pop_front();
         //@ spread
-        for (auto [dr, dc] : STEPS) {
+        for (auto& [dr, dc] : STEPS) {
             int y = r + dr, x = c + dc;
             if (y < 0 || x < 0 || y == rows || x == cols) continue;
             int total = removed[r][c] + grid[y][x];

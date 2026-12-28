@@ -26,7 +26,7 @@ vector<pair<int, int>> bothOceans(const vector<vector<int>>& h) {
             auto [r, c] = waiting.front();
             waiting.pop();
             //@ climb
-            for (auto [dr, dc] : STEPS) {
+            for (auto& [dr, dc] : STEPS) {
                 int y = r + dr, x = c + dc;
                 if (y < 0 || x < 0 || y == rows || x == cols) continue;
                 if (wet[ocean][y][x] || h[y][x] < h[r][c]) continue;

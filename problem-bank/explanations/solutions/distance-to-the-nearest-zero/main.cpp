@@ -23,7 +23,7 @@ vector<vector<int>> nearestZero(const vector<vector<int>>& matrix) {
         vector<pair<int, int>> next;
         //@ spread
         for (auto [r, c] : ring) {
-            for (auto [dr, dc] : STEPS) {
+            for (auto& [dr, dc] : STEPS) {
                 int y = r + dr, x = c + dc;
                 if (y < 0 || x < 0 || y == rows || x == cols) continue;
                 if (distance[y][x] != -1) continue;
