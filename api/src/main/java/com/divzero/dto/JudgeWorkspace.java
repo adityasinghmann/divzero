@@ -1,5 +1,6 @@
 package com.divzero.dto;
 
+import com.divzero.entity.Language;
 import java.nio.file.Path;
 
 /**
@@ -9,10 +10,7 @@ import java.nio.file.Path;
  *                  attempts at one submission can overlap; a container name derived from the
  *                  submission alone made Docker refuse the second one.
  */
-public record JudgeWorkspace(String submissionId, String attemptId, Path directory) {
-
-    public static final String SOURCE_FILE = "main.cpp";
-    public static final String BINARY_FILE = "main";
+public record JudgeWorkspace(String submissionId, String attemptId, Path directory, Language language) {
 
     /** {@code divzero_<stage>_<submissionId>_<attemptId>}, restricted to what Docker allows in a name. */
     public String containerName(String stage) {
@@ -20,6 +18,6 @@ public record JudgeWorkspace(String submissionId, String attemptId, Path directo
     }
 
     public Path sourcePath() {
-        return directory.resolve(SOURCE_FILE);
+        return directory.resolve(language.sourceFile());
     }
 }

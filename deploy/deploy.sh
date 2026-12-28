@@ -25,7 +25,11 @@ if [[ "${1:-}" != "--no-pull" ]]; then
 fi
 
 sudo mkdir -p /var/lib/divzero-workspaces
-docker pull -q frolvlad/alpine-gxx >/dev/null
+# The judge's images, one per language. Pulled now, or the first submission in each language would
+# wait for a download of up to a few hundred MB.
+for image in frolvlad/alpine-gxx eclipse-temurin:21-jdk-alpine python:3.13-alpine; do
+  docker pull -q "$image" >/dev/null
+done
 
 "${COMPOSE[@]}" build
 "${COMPOSE[@]}" up -d --remove-orphans

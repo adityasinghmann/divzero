@@ -37,8 +37,10 @@ if ! swapon --show | grep -q /swapfile; then
   echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab >/dev/null
 fi
 
-echo "==> Pre-pulling the judge compiler image"
-sudo docker pull frolvlad/alpine-gxx
+echo "==> Pre-pulling the judge images (C++, Java, Python)"
+for image in frolvlad/alpine-gxx eclipse-temurin:21-jdk-alpine python:3.13-alpine; do
+  sudo docker pull "$image"
+done
 
 echo
 echo "Done. Log out and back in (so the docker group applies), then:"

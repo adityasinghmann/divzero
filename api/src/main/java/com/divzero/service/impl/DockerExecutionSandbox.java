@@ -42,7 +42,6 @@ class DockerExecutionSandbox implements ExecutionSandbox {
 
     private static final int GNU_TIMEOUT_EXIT_CODE = 124;
     private static final int SIGTERM_EXIT_CODE = 143;
-    private static final int SIGXFSZ_EXIT_CODE = 153;
     private static final int MAX_LINE_BYTES = 128;
     private static final int MAX_DIAGNOSTIC_BYTES = 4096;
 
@@ -60,7 +59,10 @@ class DockerExecutionSandbox implements ExecutionSandbox {
     private boolean ready;
 
     /** What the supervisor answered for one test. */
-    private record Answer(int exitCode, Long peakMemoryKb, String stdout, String stderr) {
+    private record Answer(int exitCode, Long peakMemoryKb, String stdout, String stderr, boolean outputLimitReached) {
+        static Answer failure(int exitCode, String reason) {
+            return new Answer(exitCode, null, "", reason, false);
+        }
     }
 
     /** The sandbox answered something the supervisor never would. */
@@ -113,14 +115,14 @@ class DockerExecutionSandbox implements ExecutionSandbox {
             // The in-container limit did not end it, e.g. because the program ignores SIGTERM.
             log.warn("Sandbox gave no answer in time, killing container={}", containerName);
             kill();
-            answer = new Answer(GNU_TIMEOUT_EXIT_CODE, null, "", "");
+            answer = Answer.failure(GNU_TIMEOUT_EXIT_CODE, "");
             timedOut = true;
         } catch (ProtocolException malformed) {
             log.warn("Malformed sandbox answer container={} reason={}", containerName, malformed.getMessage());
             kill();
-            answer = new Answer(1, null, "", "The program interfered with the sandbox.");
+            answer = Answer.failure(1, "The program interfered with the sandbox.");
         } catch (IOException gone) {
-            answer = new Answer(exitCodeOfVanishedContainer(gone), null, "", "The program terminated the sandbox.");
+            answer = Answer.failure(exitCodeOfVanishedContainer(gone), "The program terminated the sandbox.");
         }
         long durationMs = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - started);
 
@@ -143,7 +145,8 @@ class DockerExecutionSandbox implements ExecutionSandbox {
             timedOut,
             durationMs,
             answer.peakMemoryKb(),
-            testCase.isSample()
+            testCase.isSample(),
+            answer.outputLimitReached()
         );
     }
 
@@ -203,10 +206,12 @@ class DockerExecutionSandbox implements ExecutionSandbox {
         int stderrSize = (int) number(readLine(), 0, maxStreamBytes);
         String stdout = readText(stdoutSize);
         String stderr = readText(stderrSize);
-        if (exitCode == SIGXFSZ_EXIT_CODE && stdoutSize == maxStreamBytes) {
-            stderr += "\nOutput limit exceeded (" + maxStreamBytes + " bytes).";
-        }
-        return new Answer(exitCode, peakBytes < 0 ? null : peakBytes / 1024L, stdout, stderr);
+        // Judged by size, not by exit code: at the limit a C++ program is killed by a signal, a
+        // Python program gets an exception, and a Java program notices nothing and carries on.
+        boolean outputLimitReached = Math.max(stdoutSize, stderrSize) >= maxStreamBytes;
+        return new Answer(
+            exitCode, peakBytes < 0 ? null : peakBytes / 1024L, stdout, stderr, outputLimitReached
+        );
     }
 
     private String readLine() throws IOException {

@@ -8,6 +8,7 @@ import static org.mockito.Mockito.when;
 
 import com.divzero.config.AppProperties;
 import com.divzero.dto.JudgeResult;
+import com.divzero.entity.Language;
 import com.divzero.entity.ProblemEntity;
 import com.divzero.entity.SubmissionStatus;
 import com.divzero.entity.TestCaseEntity;
@@ -39,7 +40,7 @@ import org.junit.jupiter.api.io.TempDir;
 import org.testcontainers.junit.jupiter.EnabledIfDockerAvailable;
 
 /**
- * The judge against real Docker and real g++: every verdict, and programs that attack the sandbox,
+ * The judge against real Docker and real compilers: every verdict, and programs that attack the sandbox,
  * the judge or the other tests. Only the two repositories are faked.
  */
 @EnabledIfDockerAvailable
@@ -82,6 +83,18 @@ class JudgeSandboxIntegrationTest {
 
     private JudgeResult judge(String code) {
         return judge.judge(event("sub" + System.nanoTime(), code));
+    }
+
+    private JudgeResult judge(Language language, String code) {
+        return judge.judge(new SubmissionCreatedEvent(
+            "sub" + System.nanoTime(), "u1", "p1", code, language.id(), Instant.now()
+        ));
+    }
+
+    /** A Java program whose main method has the given body. */
+    private static String javaMain(String body) {
+        return "import java.util.*;\npublic class Main {\n  public static void main(String[] args) throws Exception {\n"
+            + body + "\n  }\n}\n";
     }
 
     private static SubmissionCreatedEvent event(String submissionId, String code) {
@@ -286,9 +299,9 @@ class JudgeSandboxIntegrationTest {
 
         JudgeResult result = judge("#include <cstdio>\nint main(){ for(;;) puts(\"spam spam spam spam\"); }");
 
-        assertThat(result.status()).isEqualTo(SubmissionStatus.RUNTIME_ERROR);
-        assertThat(result.responseBody().get("stderr").toString()).contains("Output limit exceeded");
-        assertThat(result.judgeLogs().length()).isLessThan(2 * properties.getJudge().getOutputLimitBytes());
+        assertThat(result.status()).isEqualTo(SubmissionStatus.OUTPUT_LIMIT_EXCEEDED);
+        // Small enough for a Kafka message, or the browser would hear of the verdict 15 s late.
+        assertThat(result.judgeLogs()).hasSizeLessThan(20_000).contains("spam", "more characters");
     }
 
     @Test
@@ -318,7 +331,177 @@ class JudgeSandboxIntegrationTest {
         assertNothingLeftBehind();
     }
 
+    // ── Java and Python ──────────────────────────────────────────────────────
+
+    @Test
+    @DisplayName("Java and Python solutions are Accepted, and the result names their language")
+    void otherLanguagesAccepted() {
+        test("1 2", "3");
+        test("40 2", "42");
+
+        JudgeResult java = judge(Language.JAVA, javaMain(
+            "Scanner in = new Scanner(System.in); System.out.println(in.nextInt() + in.nextInt());"
+        ));
+        assertThat(java.status()).as(java.judgeLogs()).isEqualTo(SubmissionStatus.ACCEPTED);
+        assertThat(java.language()).isEqualTo("java");
+        assertThat(java.memoryUsageKb()).isPositive();
+
+        JudgeResult python = judge(Language.PYTHON, "a, b = map(int, input().split())\nprint(a + b)\n");
+        assertThat(python.status()).as(python.judgeLogs()).isEqualTo(SubmissionStatus.ACCEPTED);
+        assertThat(python.language()).isEqualTo("python");
+
+        assertThat(judge(Language.PYTHON, "print(0)").status()).isEqualTo(SubmissionStatus.WRONG_ANSWER);
+        assertNothingLeftBehind();
+    }
+
+    @Test
+    @DisplayName("a program that cannot start is a Compilation Error that says why")
+    void otherLanguagesCompilationErrors() {
+        test("", "");
+
+        assertCompilationError(judge(Language.JAVA, javaMain("int x")), "';' expected");
+        assertCompilationError(judge(Language.JAVA, "class Solution {}"), "a class named Main");
+        assertCompilationError(judge(Language.JAVA, "package a.b;\npublic class Main {}"), "without a package");
+        assertCompilationError(judge(Language.PYTHON, "def f(:\n    pass\n"), "line 1", "SyntaxError");
+        // Includes the directories javac made for the package.
+        assertNothingLeftBehind();
+    }
+
+    private static void assertCompilationError(JudgeResult result, String... reasons) {
+        assertThat(result.status()).as(result.judgeLogs()).isEqualTo(SubmissionStatus.COMPILATION_ERROR);
+        assertThat(result.responseBody().get("errorDetails").toString()).contains(reasons);
+    }
+
+    @Test
+    @DisplayName("an exception is a Runtime Error that shows a sample's stack trace")
+    void otherLanguagesRuntimeErrors() {
+        test("", "");
+
+        JudgeResult java = judge(Language.JAVA, javaMain("int[] x = new int[1]; x[2] = 1;"));
+        assertThat(java.status()).isEqualTo(SubmissionStatus.RUNTIME_ERROR);
+        assertThat(java.responseBody().get("stderr").toString()).contains("ArrayIndexOutOfBoundsException");
+
+        JudgeResult python = judge(Language.PYTHON, "[][5]");
+        assertThat(python.status()).isEqualTo(SubmissionStatus.RUNTIME_ERROR);
+        assertThat(python.responseBody().get("stderr").toString()).contains("IndexError");
+    }
+
+    @Test
+    @DisplayName("Java and Python get a multiple of the time limit, and are stopped after it")
+    void otherLanguagesTimeLimit() {
+        problem.setTimeLimitMs(1000L);
+        test("", "");
+
+        JudgeResult java = judge(Language.JAVA, javaMain("for (;;);"));
+        assertThat(java.status()).isEqualTo(SubmissionStatus.TIME_LIMIT_EXCEEDED);
+        assertThat(java.executionTimeMs()).isBetween(1900L, 5000L);
+
+        JudgeResult python = judge(Language.PYTHON, "while True: pass");
+        assertThat(python.status()).isEqualTo(SubmissionStatus.TIME_LIMIT_EXCEEDED);
+        assertThat(python.executionTimeMs()).isBetween(2900L, 6000L);
+    }
+
+    @Test
+    @DisplayName("the memory limit holds for Java and Python, and a Java program may use all of it")
+    void otherLanguagesMemoryLimit() {
+        test("", "50");
+
+        JudgeResult java = judge(Language.JAVA, javaMain(
+            "List<byte[]> all = new ArrayList<>(); for (;;) all.add(new byte[1 << 20]);"
+        ));
+        assertThat(java.status()).as(java.judgeLogs()).isEqualTo(SubmissionStatus.MEMORY_LIMIT_EXCEEDED);
+
+        JudgeResult python = judge(Language.PYTHON, "x = []\nwhile True: x.append(bytearray(1 << 20))");
+        assertThat(python.status()).as(python.judgeLogs()).isEqualTo(SubmissionStatus.MEMORY_LIMIT_EXCEEDED);
+
+        // 50 of the 64 MB. The JVM's own memory must not count against the problem's limit.
+        JudgeResult within = judge(Language.JAVA, javaMain("""
+            List<byte[]> all = new ArrayList<>();
+            for (int i = 0; i < 50; i++) { byte[] mb = new byte[1 << 20]; Arrays.fill(mb, (byte) 1); all.add(mb); }
+            System.out.println(all.size());
+            """));
+        assertThat(within.status()).as(within.judgeLogs()).isEqualTo(SubmissionStatus.ACCEPTED);
+    }
+
+    @Test
+    @DisplayName("recursion 100000 deep works in Java")
+    void deepJavaRecursion() {
+        test("", "100000");
+
+        JudgeResult result = judge(Language.JAVA, """
+            public class Main {
+                static int depth(int n) { return n == 0 ? 0 : 1 + depth(n - 1); }
+                public static void main(String[] args) { System.out.println(depth(100000)); }
+            }
+            """);
+
+        assertThat(result.status()).as(result.judgeLogs()).isEqualTo(SubmissionStatus.ACCEPTED);
+    }
+
+    @Test
+    @DisplayName("endless output is Output Limit Exceeded, although each language ends differently at the limit")
+    void otherLanguagesOutputFlood() {
+        problem.setTimeLimitMs(1000L);
+        test("", "");
+
+        assertThat(judge(Language.JAVA, javaMain("for (;;) System.out.println(\"spam spam spam\");")).status())
+            .isEqualTo(SubmissionStatus.OUTPUT_LIMIT_EXCEEDED);
+        assertThat(judge(Language.PYTHON, "while True: print('spam spam spam')").status())
+            .isEqualTo(SubmissionStatus.OUTPUT_LIMIT_EXCEEDED);
+    }
+
+    @Test
+    @DisplayName("Java and Python programs are as isolated as C++ ones, and cannot take the judge down")
+    void otherLanguagesAreIsolated() {
+        problem.setTimeLimitMs(1000L);
+        test("", "65534 [] no-network");
+
+        JudgeResult python = judge(Language.PYTHON, """
+            import os, socket
+            written = []
+            for path in ("/code/x", "/etc/x", "/code/main.py"):
+                try:
+                    open(path, "w")
+                    written.append(path)
+                except OSError:
+                    pass
+            try:
+                socket.create_connection(("1.1.1.1", 53), 1)
+                network = "network"
+            except OSError:
+                network = "no-network"
+            print(os.getuid(), written, network)
+            """);
+        assertThat(python.status()).as(python.judgeLogs()).isEqualTo(SubmissionStatus.ACCEPTED);
+
+        JudgeResult forks = judge(Language.PYTHON, """
+            import os
+            while True:
+                try:
+                    os.fork()
+                except OSError:
+                    pass
+            """);
+        assertThat(forks.status()).isNotIn(SubmissionStatus.ACCEPTED, SubmissionStatus.INTERNAL_ERROR);
+
+        JudgeResult threads = judge(Language.JAVA, javaMain("""
+            for (;;) new Thread(() -> { for (;;) try { Thread.sleep(1000); } catch (Exception e) { } }).start();
+            """));
+        assertThat(threads.status()).isNotIn(SubmissionStatus.ACCEPTED, SubmissionStatus.INTERNAL_ERROR);
+        assertNothingLeftBehind();
+    }
+
     // ── judge failures ───────────────────────────────────────────────────────
+
+    @Test
+    @DisplayName("a missing language image is the judge's failure, not a Compilation Error")
+    void missingImageIsNotAVerdict() {
+        test("1 2", "3");
+        properties.getJudge().setPythonImage("divzero-no-such-image:none");
+
+        assertThatThrownBy(() -> judge(Language.PYTHON, "print(3)")).isInstanceOf(JudgeInfrastructureException.class);
+        assertThat(judge(SUM).status()).isEqualTo(SubmissionStatus.ACCEPTED);
+    }
 
     @Test
     @DisplayName("two attempts at the same submission at the same time do not disturb each other")

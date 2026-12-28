@@ -1,6 +1,7 @@
 package com.divzero.dto;
 
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
@@ -13,7 +14,7 @@ public class SubmitCodeRequest {
      * the broker's 1 MB default message size could never be published.
      *
      * <p>NUL is rejected because the source is stored in the outbox (JSONB), which cannot hold
-     * it; it has no meaning in a C++ source file anyway.
+     * it; it has no meaning in source code anyway.
      */
     @NotBlank
     @Size(max = 65536)
@@ -22,4 +23,9 @@ public class SubmitCodeRequest {
 
     @NotBlank
     private String problemId;
+
+    /** One of the ids in {@link com.divzero.entity.Language}; clients that do not send it mean C++. */
+    @NotNull
+    @Pattern(regexp = "cpp|java|python", message = "must be cpp, java or python")
+    private String language = "cpp";
 }

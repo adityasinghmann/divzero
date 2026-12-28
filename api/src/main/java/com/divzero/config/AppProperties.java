@@ -58,6 +58,25 @@ public class AppProperties {
         @NotBlank
         private String dockerImage = "frolvlad/alpine-gxx";
 
+        /** Compiles and runs Java submissions. Must exist for the server's CPU, x86 or Arm. */
+        @NotBlank
+        private String javaImage = "eclipse-temurin:21-jdk-alpine";
+
+        /** Checks and runs Python submissions. */
+        @NotBlank
+        private String pythonImage = "python:3.13-alpine";
+
+        /** Time limits are set with C++ in mind; slower languages get a multiple of them. */
+        @Min(1)
+        private int javaTimeFactor = 2;
+
+        @Min(1)
+        private int pythonTimeFactor = 3;
+
+        /** Memory a Java sandbox gets on top of the problem's limit, for the JVM itself. */
+        @Min(0)
+        private int javaMemoryOverheadMb = 128;
+
         private String workspaceRoot = "";
 
         @NotBlank

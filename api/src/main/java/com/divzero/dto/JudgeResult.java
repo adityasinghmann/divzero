@@ -11,7 +11,14 @@ public record JudgeResult(
     long executionTimeMs,
     /** Peak sandbox memory across the tests that ran, or null when nothing was measured. */
     Long memoryUsageKb,
+    /** The submission's language; the verdict rules do not know it, so JudgeService fills it in. */
     String language,
     String judgeLogs
 ) {
+
+    public JudgeResult withLanguage(String language) {
+        return new JudgeResult(
+            status, verdict, responseBody, compileTimeMs, executionTimeMs, memoryUsageKb, language, judgeLogs
+        );
+    }
 }

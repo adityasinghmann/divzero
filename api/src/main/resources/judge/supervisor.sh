@@ -11,20 +11,25 @@
 # container and the judge keeps its own clock.
 #
 # $1: largest file the program may write (its stdout included), in 512-byte blocks.
+# $2...: the command that runs the program.
 ulimit -c 0
 ulimit -f "$1"
+shift
+# The dead still count against the PID limit until init has reaped them, and a shell that cannot
+# fork exits. So wait, without forking, until only init and this shell are left. The judge's own
+# clock bounds the wait. A function, so that its "set" leaves the command in "$@" alone.
+await_exits() {
+  while set -- /proc/[0-9]*; [ $# -gt 2 ]; do :; done
+}
 echo READY
 while read -r index seconds; do
   {
-    timeout "${seconds}s" /code/main < "/code/input_$index.txt" > /tmp/out
+    timeout "${seconds}s" "$@" < "/code/input_$index.txt" > /tmp/out
     rc=$?
   } 2> /tmp/err
   # A builtin, so it spares this shell; init (PID 1) is immune. Nothing a test started survives it.
   kill -9 -1 2> /dev/null
-  # The dead still count against the PID limit until init has reaped them, and a shell that cannot
-  # fork exits. So wait, without forking, until only init and this shell are left. The judge's own
-  # clock bounds the wait.
-  while set -- /proc/[0-9]*; [ $# -gt 2 ]; do :; done
+  await_exits
   peak=-1
   if [ -r /sys/fs/cgroup/memory.peak ]; then
     read -r peak < /sys/fs/cgroup/memory.peak
