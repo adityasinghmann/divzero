@@ -134,7 +134,16 @@ crontab -e
 
 Keeps 14 days of gzipped `pg_dump`s on the VM. For off-machine copies, periodically
 `scp ubuntu@<ip>:divzero-backups/*.sql.gz .` (or push them to Oracle Object Storage, 10 GB free).
-Restore: `gunzip -c file.sql.gz | docker compose -f docker-compose.prod.yml --env-file .env.production exec -T postgres psql -U divzero -d divzero`.
+
+Restore, on this server or on a new one after step 4:
+
+```bash
+bash deploy/restore.sh ~/divzero-backups/divzero-<date>.sql.gz
+```
+
+It replaces everything in the database, asks first, saves the current data before touching it, and
+changes nothing if the backup is damaged. Sessions keep working if `JWT_SECRET` is the same one;
+on a new server with a new secret, people sign in again.
 
 ## 7. Updating
 
