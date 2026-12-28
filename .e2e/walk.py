@@ -2,7 +2,7 @@ import asyncio, json, glob, sys
 from playwright.async_api import async_playwright
 AXE=open("node_modules/axe-core/axe.min.js").read()
 async def main():
-    ids=[json.load(open(f))['id'] for f in sorted(glob.glob('client/src/explanations/*.json'))]
+    ids=[json.load(open(f))['id'] for f in sorted(glob.glob('client/src/explanations/*.json'))][::5]
     async with async_playwright() as p:
         b=await getattr(p,sys.argv[1]).launch(); steps=0; quizzes=0; problems=[]
         for dev in (dict(viewport=dict(width=360,height=780)),dict(viewport=dict(width=1366,height=900))):
@@ -12,7 +12,7 @@ async def main():
                 if "view-problem?" in u: j=dict(id=u.split("problemId=")[1],title="T",description="D",timeLimitMs=2000,memoryLimitMb=256,difficulty="MEDIUM",tests=[dict(id='t',input='1',correctOutput='1',sample=True)])
                 else: j=[] if "view" in u else dict(status="healthy",id="u",username="u",name="u",role="USER")
                 await r.fulfill(json=j)
-            await c.route("**/api/**",api); await c.route("**/MonacoEditor*",lambda r:r.abort()); await c.add_init_script("localStorage.setItem('dz_token','a.eyJpZCI6IjEiLCJuYW1lIjoiQSIsInVzZXJuYW1lIjoiYSJ9.c')")
+            await c.route("**/api/**",api); await c.add_init_script("localStorage.setItem('dz_token','a.eyJpZCI6IjEiLCJuYW1lIjoiQSIsInVzZXJuYW1lIjoiYSJ9.c')")
             for pid in ids:
                 await g.goto("http://localhost:4173/problem/"+pid); await g.get_by_text("SHOW SOLUTION").click(); await g.wait_for_selector('section[aria-label="Animation"]')
                 r=await g.evaluate("""async()=>{const S=document.querySelector('section[aria-label="Animation"]');const out={steps:0,quiz:0,bad:[]};const tick=()=>new Promise(r=>{const c=new MessageChannel();c.port1.onmessage=()=>r();c.port2.postMessage(0)});

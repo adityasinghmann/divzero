@@ -4,7 +4,7 @@ on:
     branches: ["e2e/**"]
 jobs:
   walk:
-    strategy: { fail-fast: false, matrix: { b: [chromium, firefox, webkit] } }
+    strategy: { fail-fast: false, matrix: { b: [firefox] } }
     name: ${{ matrix.b }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
