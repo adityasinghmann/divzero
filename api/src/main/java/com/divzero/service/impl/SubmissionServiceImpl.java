@@ -232,7 +232,6 @@ public class SubmissionServiceImpl implements SubmissionService {
         submission.setCompileTimeMs(event.compileTimeMs());
         submission.setExecutionTimeMs(event.executionTimeMs());
         submission.setMemoryUsageKb(event.memoryUsageKb());
-        submission.setLanguage(event.language());
         // Program output can contain NUL, which PostgreSQL refuses in TEXT and JSONB alike.
         submission.setJudgeLogs(PostgresText.clean(event.judgeLogs()));
         submission.setResultDetails(PostgresText.cleanJson(event.responseBody()));
@@ -260,7 +259,7 @@ public class SubmissionServiceImpl implements SubmissionService {
             .problemId(request.getProblemId())
             .status(SubmissionStatus.QUEUED)
             .verdict(SubmissionStatus.QUEUED.displayVerdict())
-            .language("cpp")
+            .language(request.getLanguage())
             .compileTimeMs(0L)
             .executionTimeMs(0L)
             .memoryUsageKb(null)
@@ -270,10 +269,11 @@ public class SubmissionServiceImpl implements SubmissionService {
         // Flushed at once: the outbox row written next references this one by foreign key.
         SubmissionEntity saved = submissionRepository.saveAndFlush(submission);
         log.info(
-            "Submission queued submissionId={} userId={} problemId={}",
+            "Submission queued submissionId={} userId={} problemId={} language={}",
             saved.getId(),
             saved.getUserId(),
-            saved.getProblemId()
+            saved.getProblemId(),
+            saved.getLanguage()
         );
         return saved;
     }
@@ -288,7 +288,7 @@ public class SubmissionServiceImpl implements SubmissionService {
             userId,
             request.getProblemId(),
             request.getCode(),
-            "cpp",
+            submission.getLanguage(),
             Instant.now()
         );
     }

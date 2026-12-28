@@ -9,6 +9,7 @@ public enum SubmissionStatus {
     RUNTIME_ERROR("Runtime Error"),
     TIME_LIMIT_EXCEEDED("Time Limit Exceeded"),
     MEMORY_LIMIT_EXCEEDED("Memory Limit Exceeded"),
+    OUTPUT_LIMIT_EXCEEDED("Output Limit Exceeded"),
     INTERNAL_ERROR("Internal Error");
 
     private final String displayVerdict;
@@ -29,6 +30,7 @@ public enum SubmissionStatus {
                  RUNTIME_ERROR,
                  TIME_LIMIT_EXCEEDED,
                  MEMORY_LIMIT_EXCEEDED,
+                 OUTPUT_LIMIT_EXCEEDED,
                  INTERNAL_ERROR -> true;
             case QUEUED, RUNNING -> false;
         };

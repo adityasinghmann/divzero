@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import Picture from './Picture';
+import { LANGUAGES, savedLanguage, saveLanguage, type Language } from '../../lib/languages';
 import {
-  LANGUAGES,
   blocksInLines,
   indexRange,
   nextStepOf,
@@ -10,11 +10,9 @@ import {
   tokenize,
   type CodeBlock,
   type Explanation,
-  type Language,
   type TokenKind,
 } from '../../lib/explanations';
 
-const LANGUAGE_KEY = 'divzero.explanation.language';
 const SPEEDS = [1, 1.5, 2, 0.5];
 
 const chip = (on: boolean) =>
@@ -31,24 +29,6 @@ const TOKEN: Record<TokenKind, string> = {
   number: 'text-yellow-200',
   comment: 'text-white/50',
 };
-
-// Storage can be blocked by the browser; the choice is then simply not remembered.
-function savedLanguage(): Language {
-  try {
-    const saved = localStorage.getItem(LANGUAGE_KEY);
-    return LANGUAGES.find((l) => l.id === saved)?.id ?? 'cpp';
-  } catch {
-    return 'cpp';
-  }
-}
-
-function saveLanguage(language: Language) {
-  try {
-    localStorage.setItem(LANGUAGE_KEY, language);
-  } catch {
-    // see savedLanguage
-  }
-}
 
 export default function Player({ explanation }: { explanation: Explanation }) {
   const { blocks, cases, view } = explanation;
@@ -232,7 +212,6 @@ export default function Player({ explanation }: { explanation: Explanation }) {
         </div>
         <p className="text-xs text-white/60 mb-2">
           Click a line to see it run, or select several to explain them together.
-          {language !== 'cpp' && ' The judge accepts C++ only for now.'}
         </p>
 
         <div ref={codeRef} className="border border-white/20 py-2 overflow-x-auto">

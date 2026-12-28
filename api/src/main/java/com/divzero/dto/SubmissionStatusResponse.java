@@ -19,6 +19,7 @@ import java.util.Map;
 public record SubmissionStatusResponse(
     String submissionId,
     String problemId,
+    String language,
     SubmissionStatus status,
     String verdict,
     boolean terminal,
@@ -34,6 +35,7 @@ public record SubmissionStatusResponse(
         return new SubmissionStatusResponse(
             submission.getId(),
             submission.getProblemId(),
+            submission.getLanguage(),
             submission.getStatus(),
             submission.getVerdict(),
             terminal,

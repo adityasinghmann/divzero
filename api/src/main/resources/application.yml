@@ -66,6 +66,11 @@ app:
   judge:
     docker-command: ${DOCKER_COMMAND:docker}
     docker-image: ${JUDGE_DOCKER_IMAGE:frolvlad/alpine-gxx}
+    java-image: ${JUDGE_JAVA_IMAGE:eclipse-temurin:21-jdk-alpine}
+    python-image: ${JUDGE_PYTHON_IMAGE:python:3.13-alpine}
+    java-time-factor: ${JUDGE_JAVA_TIME_FACTOR:2}
+    python-time-factor: ${JUDGE_PYTHON_TIME_FACTOR:3}
+    java-memory-overhead-mb: ${JUDGE_JAVA_MEMORY_OVERHEAD_MB:128}
     workspace-root: ${JUDGE_WORKSPACE_ROOT:}
     memory: ${JUDGE_MEMORY:256m}
     cpus: ${JUDGE_CPUS:0.5}

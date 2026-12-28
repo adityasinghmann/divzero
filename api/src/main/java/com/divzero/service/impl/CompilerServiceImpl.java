@@ -27,7 +27,7 @@ public class CompilerServiceImpl implements CompilerService {
     public CompileResult compile(JudgeWorkspace workspace) throws InterruptedException {
         String containerName = workspace.containerName("compile");
         // Compilation deliberately uses its own memory and CPU budgets, not the execution limits:
-        // g++ needs far more headroom than the submitted program does, a low per-problem limit
+        // a compiler needs far more headroom than the submitted program does, a low per-problem limit
         // must not turn every submission into a compile failure, and compile time is not scored.
         List<String> command = dockerProcessService.dockerRunBase(new SandboxSpec(
             workspace.directory(),
@@ -37,12 +37,10 @@ public class CompilerServiceImpl implements CompilerService {
             true,
             false
         ));
-        command.add(appProperties.getJudge().getDockerImage());
+        command.add(Toolchain.image(workspace.language(), appProperties.getJudge()));
         command.add("sh");
         command.add("-c");
-        command.add("g++ /code/" + JudgeWorkspace.SOURCE_FILE
-            + " -o /code/" + JudgeWorkspace.BINARY_FILE
-            + " && chmod +x /code/" + JudgeWorkspace.BINARY_FILE);
+        command.add(Toolchain.compileScript(workspace.language()));
 
         long started = System.nanoTime();
         JudgeProcessResult processResult = dockerProcessService.run(
@@ -68,8 +66,8 @@ public class CompilerServiceImpl implements CompilerService {
     }
 
     /**
-     * 125: docker refused to run the container. 126 and 127: the image has no usable shell or g++.
-     * g++ never exits with these, so the submitted code was not compiled at all, and calling that
+     * 125: docker refused to run the container. 126 and 127: the image has no usable shell or
+     * compiler. No compiler exits with these, so the submitted code was not compiled at all, and calling that
      * a Compilation Error would blame the user for a broken judge.
      */
     private static boolean isDockerFailure(JudgeProcessResult result) {

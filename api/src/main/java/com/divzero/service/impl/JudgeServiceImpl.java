@@ -5,6 +5,7 @@ import com.divzero.dto.CompileResult;
 import com.divzero.dto.ExecutionResult;
 import com.divzero.dto.JudgeResult;
 import com.divzero.dto.JudgeWorkspace;
+import com.divzero.entity.Language;
 import com.divzero.entity.ProblemEntity;
 import com.divzero.entity.TestCaseEntity;
 import com.divzero.event.SubmissionCreatedEvent;
@@ -63,13 +64,18 @@ public class JudgeServiceImpl implements JudgeService {
 
     @Override
     public JudgeResult judge(SubmissionCreatedEvent event) {
+        return compileAndRun(event).withLanguage(event.language());
+    }
+
+    private JudgeResult compileAndRun(SubmissionCreatedEvent event) {
         JudgeWorkspace workspace = null;
         ExecutionSandbox sandbox = null;
         CompileResult compileResult = null;
         List<ExecutionResult> executions = new ArrayList<>();
 
         try {
-            workspace = createWorkspace(event.submissionId());
+            Language language = Language.of(event.language());
+            workspace = createWorkspace(event.submissionId(), language);
             Files.writeString(workspace.sourcePath(), event.code(), StandardCharsets.UTF_8);
 
             List<TestCaseEntity> tests = testCaseRepository.findByProblemIdOrderByIdAsc(event.problemId());
@@ -83,20 +89,23 @@ public class JudgeServiceImpl implements JudgeService {
             // row here. The configured app.judge values are only a fallback for a problem row that
             // is missing or has no value.
             ProblemEntity problem = problemRepository.findById(event.problemId()).orElse(null);
-            long timeLimitMs = resolveTimeLimitMs(problem);
+            long timeLimitMs = Toolchain.timeLimitMs(
+                language, appProperties.getJudge(), resolveTimeLimitMs(problem)
+            );
             String memoryLimit = resolveMemoryLimit(problem);
 
             log.info(
-                "Starting judge submissionId={} userId={} problemId={} tests={} timeLimitMs={} memory={}",
+                "Starting judge submissionId={} userId={} problemId={} language={} tests={} timeLimitMs={} memory={}",
                 event.submissionId(),
                 event.userId(),
                 event.problemId(),
+                language.id(),
                 tests.size(),
                 timeLimitMs,
                 memoryLimit
             );
 
-            // Started first so that its container comes up while g++ is running.
+            // Started first so that its container comes up while the compiler is running.
             sandbox = executionService.open(workspace, memoryLimit);
             compileResult = compilerService.compile(workspace);
             if (!compileResult.successful()) {
@@ -153,7 +162,7 @@ public class JudgeServiceImpl implements JudgeService {
     }
 
     @Override
-    public JudgeWorkspace createWorkspace(String submissionId) throws IOException {
+    public JudgeWorkspace createWorkspace(String submissionId, Language language) throws IOException {
         String workspaceRoot = appProperties.getJudge().getWorkspaceRoot();
         Path directory;
         if (workspaceRoot == null || workspaceRoot.isBlank()) {
@@ -164,12 +173,12 @@ public class JudgeServiceImpl implements JudgeService {
             directory = Files.createTempDirectory(root, "divzero_" + submissionId + "_");
         }
         makeWorkspaceWritableBySandboxUser(directory);
-        return new JudgeWorkspace(submissionId, UUID.randomUUID().toString().substring(0, 8), directory);
+        return new JudgeWorkspace(submissionId, UUID.randomUUID().toString().substring(0, 8), directory, language);
     }
 
     /**
      * The sandbox runs as an unprivileged uid (app.judge.run-as-user), which will not match the
-     * uid that owns this freshly created directory, so the compiler could not write its binary
+     * uid that owns this freshly created directory, so the compiler could not write its output
      * into the bind mount. (Only the compiler's mount is writable; the submitted program sees the
      * same directory read-only.) Widening the directory to rwxrwxrwx is safe because it lives under a
      * private per-submission temp directory that is deleted after judging.

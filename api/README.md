@@ -117,6 +117,11 @@ All 56 variables read by `src/main/resources/application.yml`, with their defaul
 | `DOCKER_COMMAND` | `docker` |
 | `JUDGE_WORKER_ENABLED` | `true` - set `false` on API instances that must not run submissions or touch Docker |
 | `JUDGE_DOCKER_IMAGE` | `frolvlad/alpine-gxx` |
+| `JUDGE_JAVA_IMAGE` | `eclipse-temurin:21-jdk-alpine` |
+| `JUDGE_PYTHON_IMAGE` | `python:3.13-alpine` |
+| `JUDGE_JAVA_TIME_FACTOR` | `2` |
+| `JUDGE_PYTHON_TIME_FACTOR` | `3` |
+| `JUDGE_JAVA_MEMORY_OVERHEAD_MB` | `128` |
 | `JUDGE_WORKSPACE_ROOT` | *(empty - uses the system temp directory)* |
 | `JUDGE_MEMORY` | `256m` - compile-time budget, and the fallback execution limit |
 | `JUDGE_CPUS` | `0.5` - CPU quota of the submitted program |

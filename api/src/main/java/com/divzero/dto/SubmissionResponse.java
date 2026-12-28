@@ -9,12 +9,13 @@ import java.time.ZoneId;
  * LocalDateTime carries no zone, and browsers parse such a string as their own local time,
  * which shifted every submission time by the viewer's UTC offset.
  */
-public record SubmissionResponse(String id, String verdict, Instant time) {
+public record SubmissionResponse(String id, String verdict, String language, Instant time) {
 
     public static SubmissionResponse fromEntity(SubmissionEntity submission) {
         return new SubmissionResponse(
             submission.getId(),
             submission.getVerdict(),
+            submission.getLanguage(),
             toInstant(submission)
         );
     }

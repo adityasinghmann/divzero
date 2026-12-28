@@ -19,8 +19,16 @@ jobs:
           distribution: temurin
           java-version: "17"
           cache: maven
-      - name: Pre-pull judge image
-        run: docker pull frolvlad/alpine-gxx
+      - name: Pre-pull judge images, and check that they exist for x86 and Arm servers
+        run: |
+          for image in frolvlad/alpine-gxx eclipse-temurin:21-jdk-alpine python:3.13-alpine; do
+            docker pull -q "$image"
+            docker manifest inspect "$image" > manifest.json
+            for cpu in amd64 arm64; do
+              grep -q "\"architecture\": \"$cpu\"" manifest.json || { echo "$image has no $cpu build"; exit 1; }
+            done
+          done
+          rm manifest.json
       - run: mvn -B -ntp verify
       - name: Show failed tests on the run page
         if: failure()

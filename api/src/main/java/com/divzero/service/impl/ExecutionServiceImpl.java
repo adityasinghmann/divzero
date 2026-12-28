@@ -49,21 +49,23 @@ public class ExecutionServiceImpl implements ExecutionService {
             Files.copy(supervisor, workspace.directory().resolve(SUPERVISOR_FILE));
         }
 
-        int outputLimit = appProperties.getJudge().getOutputLimitBytes();
+        AppProperties.Judge judge = appProperties.getJudge();
+        int outputLimit = judge.getOutputLimitBytes();
         int outputBlocks = (outputLimit + ULIMIT_BLOCK_BYTES - 1) / ULIMIT_BLOCK_BYTES;
         String containerName = workspace.containerName("run");
         List<String> command = dockerProcessService.dockerRunBase(new SandboxSpec(
             workspace.directory(),
             containerName,
-            memoryLimit,
-            appProperties.getJudge().getCpus(),
+            Toolchain.sandboxMemory(workspace.language(), judge, memoryLimit),
+            judge.getCpus(),
             false,
             true
         ));
-        command.add(appProperties.getJudge().getDockerImage());
+        command.add(Toolchain.image(workspace.language(), judge));
         command.add("sh");
         command.add("/code/" + SUPERVISOR_FILE);
         command.add(String.valueOf(outputBlocks));
+        command.addAll(Toolchain.runCommand(workspace.language(), memoryLimit));
 
         return new DockerExecutionSandbox(
             workspace,

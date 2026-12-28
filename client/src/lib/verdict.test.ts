@@ -6,6 +6,7 @@ function terminal(status: SubmissionStatus, verdict: string, result: SubmissionR
   return {
     submissionId: 's1',
     problemId: 'p1',
+    language: 'cpp',
     status,
     verdict,
     terminal: true,
@@ -57,6 +58,10 @@ describe('verdictFromStatus', () => {
     expect(verdictFromStatus(terminal('MEMORY_LIMIT_EXCEEDED', 'Memory Limit Exceeded', {
       message: 'Memory Limit Exceeded on test t4',
     }))).toEqual({ status: 'memory_limit', testId: 't4' });
+
+    expect(verdictFromStatus(terminal('OUTPUT_LIMIT_EXCEEDED', 'Output Limit Exceeded', {
+      message: 'Output Limit Exceeded on test t5',
+    }))).toEqual({ status: 'output_limit', testId: 't5' });
   });
 
   it('reports an internal error as an error, never as success', () => {

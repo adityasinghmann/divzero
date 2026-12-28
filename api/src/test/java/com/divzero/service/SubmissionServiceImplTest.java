@@ -199,6 +199,29 @@ class SubmissionServiceImplTest {
     }
 
     @Test
+    @DisplayName("the submission keeps its language from the request, whatever a verdict says about it")
+    void languageIsKept() {
+        judgeableProblem();
+        SubmitCodeRequest request = request();
+        request.setLanguage("python");
+
+        SubmissionStatusResponse body = (SubmissionStatusResponse) service.submitCode(TOKEN, request).getBody();
+
+        ArgumentCaptor<SubmissionCreatedEvent> enqueued = ArgumentCaptor.forClass(SubmissionCreatedEvent.class);
+        verify(submissionOutbox).enqueue(enqueued.capture());
+        assertThat(enqueued.getValue().language()).isEqualTo("python");
+        assertThat(body.language()).isEqualTo("python");
+
+        // An abandoned submission is failed without anyone knowing its language.
+        SubmissionEntity row = row("py", SubmissionStatus.RUNNING);
+        row.setLanguage("python");
+        service.handleSubmissionCompleted(new SubmissionCompletedEvent("py", SubmissionStatus.INTERNAL_ERROR,
+            "Internal Error", Map.of("message", "x"), 0L, 0L, null, null, "", Instant.now()));
+        assertThat(row.getStatus()).isEqualTo(SubmissionStatus.INTERNAL_ERROR);
+        assertThat(row.getLanguage()).isEqualTo("python");
+    }
+
+    @Test
     @DisplayName("if the outbox write fails the submission is not accepted: the error propagates out of the transaction")
     void outboxFailureIsNotAccepted() {
         judgeableProblem();

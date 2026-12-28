@@ -1,12 +1,20 @@
 import { useEffect, useState, useRef, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import Editor from '@monaco-editor/react';
+import Editor, { type OnMount } from '@monaco-editor/react';
 import Navbar from '../components/Navbar';
 import SolutionPanel from '../components/explanation/SolutionPanel';
 import { api, submissionWatchDeps } from '../lib/api';
 import { watchSubmission, type ConnectionState, type SubmissionStatusView } from '../lib/submissions';
 import { verdictFromStatus, type VerdictState } from '../lib/verdict';
 import { hasExplanation } from '../lib/explanations';
+import {
+  LANGUAGES,
+  languageInfo,
+  languageLabel,
+  savedLanguage,
+  saveLanguage,
+  type Language,
+} from '../lib/languages';
 import { useAuth } from '../context/auth';
 
 interface Problem {
@@ -33,24 +41,12 @@ interface ProblemDetails extends Problem {
 interface Submission {
   id: string;
   verdict: string;
+  language: string;
   time: string;
 }
 
 const submissionsPath = (problemId: string) =>
   `/view-submissions?problemId=${encodeURIComponent(problemId)}`;
-
-const DEFAULT_CODE = `#include <bits/stdc++.h>
-using namespace std;
-
-int main() {
-    ios_base::sync_with_stdio(false);
-    cin.tie(NULL);
-    
-    // your solution here
-    
-    return 0;
-}
-`;
 
 /**
  * Keyed by problem id so that moving between problems remounts the page: every piece of state
@@ -79,7 +75,8 @@ function ProblemView() {
   const [activeSubmissionId, setActiveSubmissionId] = useState<string | null>(null);
   const [connection, setConnection] = useState<ConnectionState>('live');
 
-  const codeRef = useRef<string>(DEFAULT_CODE);
+  const [language, setLanguage] = useState<Language>(savedLanguage);
+  const editorRef = useRef<Parameters<OnMount>[0] | null>(null);
   // Cleared on unmount so a submit response that arrives late does not update a dead page.
   const mountedRef = useRef(true);
   useEffect(() => {
@@ -198,7 +195,7 @@ function ProblemView() {
     try {
       res = await api.post<SubmissionStatusView>(
         '/submit-code',
-        { code: codeRef.current, problemId: id },
+        { code: editorRef.current?.getValue() ?? languageInfo(language).starter, problemId: id, language },
         token,
       );
     } finally {
@@ -245,7 +242,7 @@ function ProblemView() {
           </p>
         </div>
       ) : (
-        <div className="flex-1 flex flex-col lg:flex-row overflow-hidden" style={{ height: 'calc(100vh - 3rem)' }}>
+        <div className="flex-1 flex flex-col lg:flex-row lg:overflow-hidden lg:h-[calc(100vh-3rem)]">
 
           {/* ── LEFT: Problem panel ── */}
           <div className="lg:w-[42%] border-r border-white/20 overflow-y-auto flex flex-col">
@@ -367,12 +364,12 @@ function ProblemView() {
                 ) : (
                   <div className="flex flex-col gap-1">
                     {submissions.map((s) => (
-                      <div key={s.id} className="flex items-center justify-between border border-white/10 px-3 py-2">
+                      <div key={s.id} className="flex items-center justify-between gap-3 border border-white/10 px-3 py-2">
                         <span className={`font-mono text-xs font-bold ${verdictColor(s.verdict)}`}>
                           {s.verdict.toUpperCase()}
                         </span>
-                        <span className="font-mono text-xs text-white/30">
-                          {new Date(s.time).toLocaleString()}
+                        <span className="font-mono text-xs text-white/30 text-right">
+                          {languageLabel(s.language)} · {new Date(s.time).toLocaleString()}
                         </span>
                       </div>
                     ))}
@@ -383,10 +380,31 @@ function ProblemView() {
           </div>
 
           {/* ── RIGHT: Editor + verdict ── */}
-          <div className="flex-1 flex flex-col">
+          <div className="flex-1 min-w-0 flex flex-col">
             {/* Editor toolbar */}
-            <div className="border-b border-white/20 px-4 py-2 flex items-center justify-between shrink-0">
-              <span className="font-mono text-xs text-white/30">C++ (g++)</span>
+            <div className="border-b border-white/20 px-4 py-2 flex items-center justify-between gap-3 shrink-0">
+              <div className="flex items-center gap-2 min-w-0">
+                {LANGUAGES.map((l) => (
+                  <button
+                    key={l.id}
+                    onClick={() => {
+                      setLanguage(l.id);
+                      saveLanguage(l.id);
+                    }}
+                    aria-pressed={l.id === language}
+                    className={`font-mono text-xs px-2.5 py-1 border transition-colors cursor-pointer ${
+                      l.id === language
+                        ? 'border-white text-white'
+                        : 'border-white/20 text-white/50 hover:text-white hover:border-white/60'
+                    }`}
+                  >
+                    {l.label}
+                  </button>
+                ))}
+                <span className="hidden sm:inline font-mono text-xs text-white/50 truncate ml-1">
+                  {languageInfo(language).hint}
+                </span>
+              </div>
               <button
                 onClick={handleSubmitClick}
                 disabled={verdict.status === 'submitting' || verdict.status === 'queued'}
@@ -398,14 +416,18 @@ function ProblemView() {
               </button>
             </div>
 
-            {/* Monaco editor */}
-            <div className="flex-1 min-h-0">
+            {/* Monaco editor. Below lg the page scrolls, so the editor needs a height of its own. */}
+            <div className="h-[70vh] lg:h-auto lg:flex-1 lg:min-h-0">
+              {/* One model per problem and language, kept until the page is reloaded: switching
+                  languages or visiting another problem never loses code. */}
               <Editor
                 height="100%"
-                defaultLanguage="cpp"
-                defaultValue={DEFAULT_CODE}
+                path={`${id}/${languageInfo(language).file}`}
+                defaultLanguage={language}
+                defaultValue={languageInfo(language).starter}
+                keepCurrentModel
                 theme="vs-dark"
-                onChange={(val) => { codeRef.current = val ?? ''; }}
+                onMount={(editor) => { editorRef.current = editor; }}
                 options={{
                   fontSize: 13,
                   fontFamily: '"Cascadia Code", "Fira Code", monospace',
@@ -416,6 +438,8 @@ function ProblemView() {
                   tabSize: 4,
                   wordWrap: 'off',
                   padding: { top: 12, bottom: 12 },
+                  // Lets the page scroll on when the code has reached its end.
+                  scrollbar: { alwaysConsumeMouseWheel: false },
                 }}
               />
             </div>
@@ -525,6 +549,12 @@ function VerdictDialog({
             </p>
           )}
 
+          {verdict.status === 'output_limit' && (
+            <p className="font-mono text-sm font-bold text-pink-400">
+              ✗ OUTPUT LIMIT EXCEEDED — test {verdict.testId}
+            </p>
+          )}
+
           {verdict.status === 'time_limit' && (
             <p className="font-mono text-sm font-bold text-blue-400">
               ✗ TIME LIMIT EXCEEDED — test {verdict.testId}
@@ -599,6 +629,7 @@ function verdictColor(verdict: string): string {
     case 'Compilation Error': return 'text-yellow-400';
     case 'Time Limit Exceeded': return 'text-blue-400';
     case 'Memory Limit Exceeded': return 'text-purple-400';
+    case 'Output Limit Exceeded': return 'text-pink-400';
     case 'Runtime Error': return 'text-orange-400';
     default: return 'text-white/50';
   }

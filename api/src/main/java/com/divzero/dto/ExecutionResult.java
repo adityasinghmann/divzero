@@ -1,5 +1,7 @@
 package com.divzero.dto;
 
+import com.divzero.util.Excerpt;
+
 public record ExecutionResult(
     String testId,
     String input,
@@ -12,8 +14,12 @@ public record ExecutionResult(
     /** Peak resident memory of the sandbox for this test, or null when it could not be read. */
     Long memoryUsageKb,
     /** Whether the test is a public sample; hidden tests must not have their data echoed back. */
-    boolean sample
+    boolean sample,
+    /** Whether stdout or stderr reached the output limit, so that what is here is only its start. */
+    boolean outputLimitReached
 ) {
+
+    private static final int MAX_LOGGED_OUTPUT = 4_096;
 
     public boolean successful() {
         return !timedOut && exitCode == 0;
@@ -33,8 +39,8 @@ public record ExecutionResult(
             timedOut,
             executionTimeMs,
             memoryUsageKb == null ? "unknown" : memoryUsageKb.toString(),
-            stdout,
-            stderr
+            Excerpt.start(stdout, MAX_LOGGED_OUTPUT),
+            Excerpt.start(stderr, MAX_LOGGED_OUTPUT)
         );
     }
 }

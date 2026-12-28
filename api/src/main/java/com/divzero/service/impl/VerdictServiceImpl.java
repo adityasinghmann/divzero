@@ -5,6 +5,7 @@ import com.divzero.dto.ExecutionResult;
 import com.divzero.dto.JudgeResult;
 import com.divzero.entity.SubmissionStatus;
 import com.divzero.service.VerdictService;
+import com.divzero.util.Excerpt;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -18,8 +19,14 @@ import org.springframework.stereotype.Service;
 @Service
 public class VerdictServiceImpl implements VerdictService {
 
-    private static final String LANGUAGE = "cpp";
     private static final int OOM_KILLED_EXIT_CODE = 137;
+
+    /**
+     * Limits on what a program can put into its result. The result travels in one Kafka message of
+     * at most 1 MB, and these keep it below that even if JSON has to escape every character.
+     */
+    private static final int MAX_SHOWN_OUTPUT = 16_384;
+    private static final int MAX_JUDGE_LOGS = 100_000;
 
     @Override
     public JudgeResult compilationError(CompileResult compileResult) {
@@ -32,11 +39,11 @@ public class VerdictServiceImpl implements VerdictService {
 
         return result(
             SubmissionStatus.COMPILATION_ERROR,
-            body("message", "Compilation Error", "errorDetails", details),
+            body("message", "Compilation Error", "errorDetails", Excerpt.start(details, MAX_SHOWN_OUTPUT)),
             compileResult.compileTimeMs(),
             0L,
             null,
-            compileResult.logs()
+            judgeLogs(compileResult, List.of())
         );
     }
 
@@ -50,6 +57,22 @@ public class VerdictServiceImpl implements VerdictService {
         }
 
         ExecutionResult latest = executions.get(executions.size() - 1);
+        String cleanUserOutput = normalizeOutput(latest.stdout());
+        String cleanExpectedOutput = normalizeOutput(latest.correctOutput());
+        boolean correct = latest.successful() && cleanUserOutput.equals(cleanExpectedOutput);
+
+        // First, because how such a program ends depends on its language: see DockerExecutionSandbox.
+        if (latest.outputLimitReached() && !correct) {
+            return Optional.of(result(
+                SubmissionStatus.OUTPUT_LIMIT_EXCEEDED,
+                body("message", "Output Limit Exceeded on test " + latest.testId()),
+                compileResult.compileTimeMs(),
+                totalExecutionTime(executions),
+                maxMemoryUsage(executions),
+                judgeLogs(compileResult, executions)
+            ));
+        }
+
         if (latest.timedOut() || latest.exitCode() == 124) {
             return Optional.of(result(
                 SubmissionStatus.TIME_LIMIT_EXCEEDED,
@@ -64,7 +87,8 @@ public class VerdictServiceImpl implements VerdictService {
         // 137 = 128 + SIGKILL. Inside the sandbox the only sender of SIGKILL is the kernel OOM
         // killer enforcing the container's memory limit (a host-side timeout kill is reported as
         // timedOut and handled above), so this is the problem's memory limit, not a crash.
-        if (latest.exitCode() == OOM_KILLED_EXIT_CODE) {
+        // Java programs reach the limit of their heap instead, and end with an exception.
+        if (latest.exitCode() == OOM_KILLED_EXIT_CODE || ranOutOfHeap(latest)) {
             return Optional.of(result(
                 SubmissionStatus.MEMORY_LIMIT_EXCEEDED,
                 body("message", "Memory Limit Exceeded on test " + latest.testId()),
@@ -83,7 +107,7 @@ public class VerdictServiceImpl implements VerdictService {
             // stderr is only echoed for samples: a submission could print a hidden test's input
             // to stderr and crash on purpose to exfiltrate it.
             if (latest.sample()) {
-                runtimeErrorBody.put("stderr", latest.stderr().trim());
+                runtimeErrorBody.put("stderr", Excerpt.start(latest.stderr().trim(), MAX_SHOWN_OUTPUT));
             }
             return Optional.of(result(
                 SubmissionStatus.RUNTIME_ERROR,
@@ -95,18 +119,16 @@ public class VerdictServiceImpl implements VerdictService {
             ));
         }
 
-        String cleanUserOutput = normalizeOutput(latest.stdout());
-        String cleanExpectedOutput = normalizeOutput(latest.correctOutput());
-        if (!cleanUserOutput.equals(cleanExpectedOutput)) {
+        if (!correct) {
             Map<String, Object> wrongAnswerBody = body(
                 "message", "Failed on test " + latest.testId() + " (Wrong Answer)"
             );
             // A hidden test's data never leaves the server, including the program's own output,
             // which could simply echo the input back.
             if (latest.sample()) {
-                wrongAnswerBody.put("input", latest.input());
-                wrongAnswerBody.put("correctOutput", cleanExpectedOutput);
-                wrongAnswerBody.put("userOutput", cleanUserOutput);
+                wrongAnswerBody.put("input", Excerpt.start(latest.input(), MAX_SHOWN_OUTPUT));
+                wrongAnswerBody.put("correctOutput", Excerpt.start(cleanExpectedOutput, MAX_SHOWN_OUTPUT));
+                wrongAnswerBody.put("userOutput", Excerpt.start(cleanUserOutput, MAX_SHOWN_OUTPUT));
             }
             return Optional.of(result(
                 SubmissionStatus.WRONG_ANSWER,
@@ -167,7 +189,7 @@ public class VerdictServiceImpl implements VerdictService {
             compileTimeMs,
             executionTimeMs,
             memoryUsageKb,
-            LANGUAGE,
+            null,
             judgeLogs
         );
     }
@@ -218,7 +240,19 @@ public class VerdictServiceImpl implements VerdictService {
             logs.append(compileResult.logs());
         }
         executions.forEach(execution -> logs.append('\n').append(execution.logs()));
-        return logs.toString();
+        // The end, because the test that decided the verdict is the last one.
+        return Excerpt.end(logs.toString(), MAX_JUDGE_LOGS);
+    }
+
+    /**
+     * An uncaught OutOfMemoryError, except the one for a thread that could not be started, which is
+     * about the process limit. A program that only prints these words gets the wrong name for its
+     * own failure and nothing else.
+     */
+    private static boolean ranOutOfHeap(ExecutionResult execution) {
+        return !execution.successful()
+            && execution.stderr().contains("java.lang.OutOfMemoryError")
+            && !execution.stderr().contains("unable to create native thread");
     }
 
     private Map<String, Object> body(Object... entries) {

@@ -41,11 +41,11 @@ class VerdictServiceTest {
         int exitCode,
         boolean timedOut
     ) {
-        return new ExecutionResult(testId, "input", expected, produced, "", exitCode, timedOut, 5L, 1024L, true);
+        return new ExecutionResult(testId, "input", expected, produced, "", exitCode, timedOut, 5L, 1024L, true, false);
     }
 
     private static ExecutionResult hiddenExecution(String expected, String produced, String stderr, int exitCode) {
-        return new ExecutionResult("h1", "secret-input", expected, produced, stderr, exitCode, false, 5L, 1024L, false);
+        return new ExecutionResult("h1", "secret-input", expected, produced, stderr, exitCode, false, 5L, 1024L, false, false);
     }
 
     // ── compilation ──────────────────────────────────────────────────────────
@@ -168,6 +168,55 @@ class VerdictServiceTest {
         Optional<JudgeResult> verdict = verdictService.evaluateExecution(successfulCompile(), executions);
 
         assertThat(verdict.get().status()).isEqualTo(SubmissionStatus.TIME_LIMIT_EXCEEDED);
+    }
+
+    @Test
+    @DisplayName("a Java program that runs out of heap is Memory Limit Exceeded, one that cannot start a thread is not")
+    void javaOutOfMemory() {
+        assertThat(statusOf("Exception in thread \"main\" java.lang.OutOfMemoryError: Java heap space", 1, false, false))
+            .isEqualTo(SubmissionStatus.MEMORY_LIMIT_EXCEEDED);
+        assertThat(statusOf("java.lang.OutOfMemoryError: unable to create native thread", 1, false, false))
+            .isEqualTo(SubmissionStatus.RUNTIME_ERROR);
+        assertThat(statusOf("java.lang.OutOfMemoryError caught and handled", 0, false, false))
+            .isEqualTo(SubmissionStatus.WRONG_ANSWER);
+    }
+
+    @Test
+    @DisplayName("reaching the output limit is Output Limit Exceeded however the program then ended")
+    void outputLimit() {
+        assertThat(statusOf("", 153, false, true)).isEqualTo(SubmissionStatus.OUTPUT_LIMIT_EXCEEDED);
+        assertThat(statusOf("", 143, true, true)).isEqualTo(SubmissionStatus.OUTPUT_LIMIT_EXCEEDED);
+        assertThat(statusOf("", 0, false, true)).isEqualTo(SubmissionStatus.OUTPUT_LIMIT_EXCEEDED);
+
+        ExecutionResult correct = new ExecutionResult("t1", "", "ok", "ok", "", 0, false, 5L, 1024L, true, true);
+        assertThat(verdictService.evaluateExecution(successfulCompile(), List.of(correct))).isEmpty();
+    }
+
+    private SubmissionStatus statusOf(String stderr, int exitCode, boolean timedOut, boolean outputLimitReached) {
+        ExecutionResult execution = new ExecutionResult(
+            "t1", "", "expected", "", stderr, exitCode, timedOut, 5L, 1024L, true, outputLimitReached
+        );
+        return verdictService.evaluateExecution(successfulCompile(), List.of(execution)).orElseThrow().status();
+    }
+
+    @Test
+    @DisplayName("whatever a program prints, its result stays small enough for one Kafka message")
+    void resultsAreBounded() throws Exception {
+        String flood = "\u0001".repeat(1_000_000);
+        List<ExecutionResult> executions = new java.util.ArrayList<>();
+        for (int i = 0; i < 100; i++) {
+            executions.add(new ExecutionResult("t" + i, flood, flood, "x" + flood, flood, 0, false, 5L, 1024L, true, false));
+        }
+
+        JudgeResult wrong = verdictService.evaluateExecution(successfulCompile(), executions).orElseThrow();
+        JudgeResult uncompiled = verdictService.compilationError(failedCompile(flood));
+
+        com.fasterxml.jackson.databind.ObjectMapper json = new com.fasterxml.jackson.databind.ObjectMapper();
+        for (JudgeResult result : List.of(wrong, uncompiled)) {
+            assertThat(json.writeValueAsBytes(result)).hasSizeLessThan(1_000_000);
+        }
+        // The end of the log is kept: the last test is the one that decided the verdict.
+        assertThat(wrong.judgeLogs()).contains("test=t99");
     }
 
     @Test
