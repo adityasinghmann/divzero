@@ -129,6 +129,16 @@ describe.each(all)('%s', (path, x) => {
     }
   });
 
+  it('says what every colour means', () => {
+    if (!x.legend) return;
+    for (const { steps } of x.cases) {
+      for (const { grids, graph } of steps.map((s) => s.state.board!)) {
+        const tones = [...grids.map((g) => g.tones), graph?.tones ?? {}, graph?.edgeTones ?? {}].flatMap((t) => Object.values(t));
+        for (const tone of tones) if (tone !== 'hide') expect(x.legend).toHaveProperty(tone);
+      }
+    }
+  });
+
   it('has steps that point at real blocks and cells', () => {
     for (const [n, { steps, layout }] of x.cases.entries()) {
       expect(new Set(steps.map((s) => s.state.cells.length)).size).toBe(1);
@@ -175,6 +185,18 @@ describe('boards', () => {
       { tones: ['now'], text: 'being filled' },
       { tones: ['a', 'b'], text: 'read' },
     ]);
+  });
+
+  it('uses the meanings an explanation brings along, also for the colours of its network', () => {
+    const drawn = step([], { '0,0': 'now' });
+    drawn.state.board!.graph = { tones: { 0: 'good' }, edgeTones: { 1: 'bad' }, subs: { 0: 'time 5' } };
+    const own = { now: 'current node', a: 'waiting', good: 'final', bad: 'final' };
+    expect(legendOf([drawn], own)).toEqual([
+      { tones: ['now'], text: 'current node' },
+      { tones: ['good', 'bad'], text: 'final' },
+    ]);
+    const net: BoardLayout = { ...layout, graph: { nodes: [[0, 0, 'A']], edges: [], height: 90, directed: 'all' } };
+    expect(describePicture(drawn.state, net)).toBe('Network: A time 5. ways: 1, 2, 3');
   });
 
   it('does not give the answer away to a screen reader while a question is open', () => {

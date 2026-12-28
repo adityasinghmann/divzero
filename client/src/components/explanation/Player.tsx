@@ -52,6 +52,8 @@ const SWATCH: Partial<Record<BoardTone, string>> = {
   base: 'bg-white/20 border-white/60',
   good: 'bg-green-500/40 border-green-300',
   bad: 'bg-red-500/40 border-red-300',
+  out: 'bg-white/5 border-white/20',
+  wall: 'bg-white/35 border-white/40',
 };
 
 function Formula({ parts }: { parts: [string, BoardTone | ''][] }) {
@@ -86,7 +88,7 @@ export default function Player({ explanation }: { explanation: Explanation }) {
   const range = useMemo(() => indexRange(current.steps), [current]);
   const pointerRows = Math.max(1, ...current.steps.map((s) => Object.keys(s.state.pointers).length));
   const arcs = useMemo(() => gridsWithArcs(current.steps, current.layout), [current]);
-  const legend = useMemo(() => legendOf(current.steps), [current]);
+  const legend = useMemo(() => legendOf(current.steps, explanation.legend), [current, explanation.legend]);
   // Room for the longest formula of the case, so that the buttons below stay where they are.
   const formulaLength = Math.max(0, ...current.steps.map((s) => (s.state.formula ?? []).reduce((n, [t]) => n + t.length, 0)));
   const hasQuestions = cases.some((c) => c.steps.some((s) => s.ask));

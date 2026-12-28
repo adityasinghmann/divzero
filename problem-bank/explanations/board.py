@@ -4,11 +4,12 @@ A step's picture is board(grid(...), grid(...), links=[...], formula="...", now=
 changes during a case (titles, headings, positions) is moved into the case's layout by the engine.
 
 Tones: now = the box being filled, a / b / c = the boxes it reads, good = on the best path or the
-answer, base = known from the start, bad = refused, out = no longer of interest.
+answer, base = known from the start, bad = refused, out = no longer of interest,
+wall = a cell nobody can enter.
 """
 from functools import lru_cache
 
-TONES = {"now", "a", "b", "c", "good", "bad", "base", "out", "hide"}
+TONES = {"now", "a", "b", "c", "good", "bad", "base", "out", "hide", "wall"}
 INF = float("inf")
 
 
@@ -41,8 +42,9 @@ class No:
 NO = No()
 
 
-def graph(nodes, edges, tones=None, edge_tones=None, subs=None, height=None, directed=False):
-    """nodes: [(x, y, label)] with x and y from 0 to 1. edges: [(from, to, label)]. subs: text under a node."""
+def graph(nodes, edges, tones=None, edge_tones=None, subs=None, height=None, directed=None):
+    """nodes: [(x, y, label)] with x and y from 0 to 1. edges: [(from, to, label)]. subs: text under a node.
+    directed: "all" draws an arrow head on every edge, "used" only on those with a tone."""
     return dict(nodes=[[round(x, 3), round(y, 3), str(label)] for x, y, label in nodes],
                 edges=[[a, b, "" if label is None else str(label)] for a, b, label in edges],
                 tones=dict(tones or {}), edgeTones=dict(edge_tones or {}), subs=dict(subs or {}), height=height or 150, directed=directed)
@@ -96,6 +98,14 @@ def ask(question, right, *wrong, why=None):
     number = all(o[0].lstrip("-").isdigit() for o in options)
     options = sorted(options[:4], key=(lambda o: int(o[0])) if number else (lambda o: o[0]))
     return dict(q=question, options=options, right=options.index(first))
+
+
+def line_up(name, title, items, size, tones=None):
+    """A queue, stack or list as a row of fixed length: what does not fit is counted in the last box."""
+    items = [None if i is None else str(i) for i in items]
+    if len(items) > size:
+        items = items[:size - 1] + [f"+{len(items) - size + 1}"]
+    return grid(name, items + [None] * (size - len(items)), title, tones=tones)
 
 
 # ── "Why DP?": the plain recursion, drawn as a tree ──────────────────────────

@@ -12,6 +12,7 @@ An explanation has two parts, written by hand:
 The steps themselves are not written by hand. main.py is run on every input under a tracer, and each
 time it leaves a block, the block's function gets the program's real variables before and after.
 """
+import ast
 import contextlib
 import copy
 import io
@@ -57,25 +58,30 @@ def case(label, note, *args):
 
 
 def explain(title, view, function, idea, time, space, blocks, frames, cases, notes=None, final=None,
-            plain=None, slow=None, recipe=None, rule=None, smaller=None, why=None):
+            plain=None, slow=None, recipe=None, rule=None, smaller=None, why=None, legend=None):
     """
     plain: the task in everyday words. slow: what the obvious solution costs.
-    recipe: the five answers of a dynamic programming solution (see RECIPE). rule: its formula, for
+    recipe: five answers, either to the questions of RECIPE or to those of GRAPH_RECIPE. rule: its formula, for
     board.formula. smaller: how to save memory. why: an opening case from board.why_tree or board.intro.
+    legend: {tone: meaning}, where the usual meanings (see the client's legendOf) do not fit.
     view: "cells", "bars" or "board" (see board.py). function: the function in main.py whose run is recorded.
     frames: {block: f(e)}, where e has the variables before (e.b) and after (e.a) the block, whether
-    it returned from the function (e.returned) and with what (e.result). f returns (caption, picture)
+    it returned from the function (e.returned) and with what (e.result). e.alone says that a single line
+    ran: for a block that starts with a loop, that is the visit to its head that ends it. f returns (caption, picture)
     or (caption, picture, question from board.ask), a list of those, None to show nothing, or MERGE.
     final: (block, f(e)) adds a last step after the function has finished.
     """
     EXPLANATIONS.append(dict(title=title, view=view, function=function, idea=idea, time=time, space=space,
                              blocks=blocks, frames=frames, cases=cases, notes=notes or {}, final=final,
-                             plain=plain, slow=slow, recipe=recipe, rule=rule, smaller=smaller, why=why))
+                             plain=plain, slow=slow, recipe=recipe, rule=rule, smaller=smaller, why=why, legend=legend))
 
 
 # The questions every dynamic programming solution answers, in this order.
 RECIPE = dict(box="What does one box mean?", choice="What is the last choice?", start="What is known at the start?",
               order="In which order are the boxes filled?", answer="Where is the answer?")
+# The same for graphs.
+GRAPH_RECIPE = dict(graph="What are the points and the links?", memory="What do we remember?", step="What is one step?",
+                    why="Why is that enough?", answer="Where is the answer?")
 
 
 # ── Solutions ────────────────────────────────────────────────────────────────
@@ -103,24 +109,47 @@ def snapshot(frame):
     return SimpleNamespace(**{k: copy.deepcopy(v) for k, v in frame.f_locals.items()})
 
 
+def statements(source):
+    """{line: first line of its statement}. A statement spread over several lines is one step."""
+    first = {}
+    for node in ast.walk(ast.parse(source)):
+        if isinstance(node, ast.stmt) and not hasattr(node, "body"):
+            for line in range(node.lineno, node.end_lineno + 1):
+                first[line] = node.lineno
+    return first
+
+
 def record(source, blocks, function, stdin):
-    """Runs the program and returns (its output, [(block, event)]) for the traced function."""
+    """Runs the program and returns (its output, [(block, event, blocks of the functions it called)]) for the traced function."""
     code = compile(source, "<solution>", "exec")
+    first = statements(source)
     events, group, last = [], None, None
 
     def close(after, returned=False, result=None):
         nonlocal group
         if group:
             events.append((group["block"], SimpleNamespace(
-                b=group["before"], a=after, returned=returned, result=copy.deepcopy(result))))
+                b=group["before"], a=after, returned=returned, result=copy.deepcopy(result),
+                alone=len(group["lines"]) == 1), list(dict.fromkeys(group["helpers"]))))
         group = None
+
+    def helper(frame, event, arg):
+        """Follows the functions that the recorded one calls, so that their lines light up with the step."""
+        if event == "line" and group:
+            block = blocks[frame.f_lineno - 1]
+            if block and block != group["block"]:
+                group["helpers"].append(block)
+        return helper
 
     def trace(frame, event, arg):
         nonlocal group, last
-        if frame.f_code.co_filename != "<solution>" or frame.f_code.co_name != function:
+        if frame.f_code.co_filename != "<solution>":
             return None
+        if frame.f_code.co_name != function:
+            return helper if group and not frame.f_code.co_name.startswith("<") else None
         if event == "line":
-            line, block = frame.f_lineno, blocks[frame.f_lineno - 1]
+            line = first.get(frame.f_lineno, frame.f_lineno)
+            block = blocks[line - 1]
             # A line seen again means the loop came round: that is a new step. The same line twice in
             # a row is only a comprehension at work.
             again = line in group["lines"] and line != last if group else True
@@ -128,7 +157,7 @@ def record(source, blocks, function, stdin):
             if again or block != group["block"]:
                 now = snapshot(frame)
                 close(now)
-                group = dict(block=block, before=now, lines=set())
+                group = dict(block=block, before=now, lines=set(), helpers=[])
             group["lines"].add(line)
         elif event == "return":
             close(snapshot(frame), returned=True, result=arg)
@@ -189,8 +218,9 @@ def steps_of(x, source, blocks, stdin, where):
             steps[-1]["also"] = also
         merged.clear()
 
-    for block, event in events:
+    for block, event, helpers in events:
         frame = x["frames"][block](event)
+        merged += helpers
         if frame is MERGE:
             merged.append(block)
         elif frame is not None:
@@ -249,7 +279,7 @@ def lay_out(steps, where):
         if "graph" in b:
             g = b["graph"]
             fixed["graph"] = dict(nodes=g["nodes"], edges=g["edges"], height=g["height"],
-                                  **({"directed": True} if g["directed"] else {}))
+                                  **({"directed": g["directed"]} if g["directed"] else {}))
             drawn["graph"] = {k: {str(i): v for i, v in g[k].items() if v} for k in ("tones", "edgeTones", "subs")}
         step["state"]["board"] = drawn
         assert layout in (None, fixed), f"{where}, step {n}: the layout changes:\n{layout}\n{fixed}"

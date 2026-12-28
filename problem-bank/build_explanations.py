@@ -35,6 +35,11 @@ import dp_grids  # noqa: E402,F401
 import dp_strings  # noqa: E402,F401
 import dp_intervals  # noqa: E402,F401
 import dp_states  # noqa: E402,F401
+import graph_grids  # noqa: E402,F401
+import graph_order  # noqa: E402,F401
+import graph_union  # noqa: E402,F401
+import graph_paths  # noqa: E402,F401
+import graph_deep  # noqa: E402,F401
 
 OUT = ROOT.parent / "client/src/explanations"
 SCHEMA = 2
@@ -111,11 +116,11 @@ def explanation(p, x, solutions):
         assert fixed != (i in shown), f"{p['title']}: block {name} is {'' if fixed else 'never '}shown by the cases"
         out.append({"title": b["title"], "does": b["does"], **({"why": b["why"]} if b["why"] else {}),
                     **({"without": b["without"]} if b["without"] else {}), **({"fixed": True} if fixed else {})})
-    if x["recipe"]:
-        assert list(x["recipe"]) == list(engine.RECIPE), f"{p['title']}: recipe"
+    questions = next((r for r in (engine.RECIPE, engine.GRAPH_RECIPE) if list(r) == list(x["recipe"] or [])), None)
+    assert questions or not x["recipe"], f"{p['title']}: recipe"
     extra = dict(plain=x["plain"], slow=x["slow"], smaller=x["smaller"],
                  rule=x["rule"] and formula(x["rule"]),
-                 recipe=x["recipe"] and [[engine.RECIPE[k], v] for k, v in x["recipe"].items()])
+                 recipe=x["recipe"] and [[questions[k], v] for k, v in x["recipe"].items()], legend=x["legend"])
     return dict(
         schema=SCHEMA, id=p["id"], title=p["title"], view=x["view"], idea=x["idea"], time=x["time"], space=x["space"],
         **{k: v for k, v in extra.items() if v}, blocks=out,
