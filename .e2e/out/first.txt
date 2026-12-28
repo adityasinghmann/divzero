@@ -1,0 +1,55 @@
+visit 1 submission 1: click 0.06 s, ACCEPTED shown 7.38 s
+      0.06 > POST /submit-code
+      0.17 < 202 /submit-code
+      0.17 > GET /view-submissions?problemId=dsa-container-with-most-water
+      0.17 > GET /submission-events?submissionId=cmy6yw6fe1eyo2x1bpatplqgmin8
+      0.20 < 200 /view-submissions?problemId=dsa-container-with-most-water
+      0.23 < 200 /submission-events?submissionId=cmy6yw6fe1eyo2x1bpatplqgmin8
+      7.17 > GET /view-submissions?problemId=dsa-container-with-most-water
+      7.18 < 200 /view-submissions?problemId=dsa-container-with-most-water
+visit 1 submission 2: click 0.04 s, ACCEPTED shown 0.83 s
+visit 1 submission 3: click 0.05 s, ACCEPTED shown 0.86 s
+visit 2 submission 1: click 0.06 s, ACCEPTED shown 0.86 s
+      0.06 > POST /submit-code
+      0.08 < 202 /submit-code
+      0.08 > GET /view-submissions?problemId=dsa-container-with-most-water
+      0.08 > GET /submission-events?submissionId=cmy6ywf1q2ytxvg8yvqdzc3gn5o6
+      0.09 < 200 /view-submissions?problemId=dsa-container-with-most-water
+      0.10 < 200 /submission-events?submissionId=cmy6ywf1q2ytxvg8yvqdzc3gn5o6
+      0.71 > GET /view-submissions?problemId=dsa-container-with-most-water
+      0.73 < 200 /view-submissions?problemId=dsa-container-with-most-water
+visit 2 submission 2: click 0.04 s, ACCEPTED shown 0.83 s
+visit 2 submission 3: click 0.04 s, ACCEPTED shown 0.82 s
+visit 3 submission 1: click 0.05 s, ACCEPTED shown 0.84 s
+      0.05 > POST /submit-code
+      0.07 < 202 /submit-code
+      0.07 > GET /view-submissions?problemId=dsa-container-with-most-water
+      0.07 > GET /submission-events?submissionId=cmy6ywj0e2fmanxhawo2qdjh8iso
+      0.09 < 200 /view-submissions?problemId=dsa-container-with-most-water
+      0.10 < 200 /submission-events?submissionId=cmy6ywj0e2fmanxhawo2qdjh8iso
+      0.66 > GET /view-submissions?problemId=dsa-container-with-most-water
+      0.67 < 200 /view-submissions?problemId=dsa-container-with-most-water
+visit 3 submission 2: click 0.05 s, ACCEPTED shown 1.35 s
+visit 3 submission 3: click 0.05 s, ACCEPTED shown 0.83 s
+visit 4 submission 1: click 0.04 s, ACCEPTED shown 0.85 s
+      0.04 > POST /submit-code
+      0.05 < 202 /submit-code
+      0.05 > GET /view-submissions?problemId=dsa-container-with-most-water
+      0.06 > GET /submission-events?submissionId=cmy6ywmzl1xsrq5ebz4i2p2297rj
+      0.07 < 200 /submission-events?submissionId=cmy6ywmzl1xsrq5ebz4i2p2297rj
+      0.07 < 200 /view-submissions?problemId=dsa-container-with-most-water
+      0.83 > GET /view-submissions?problemId=dsa-container-with-most-water
+      0.84 < 200 /view-submissions?problemId=dsa-container-with-most-water
+visit 4 submission 2: click 0.04 s, ACCEPTED shown 0.83 s
+visit 4 submission 3: click 0.05 s, ACCEPTED shown 0.83 s
+visit 5 submission 1: click 0.05 s, ACCEPTED shown 0.83 s
+      0.04 > POST /submit-code
+      0.06 < 202 /submit-code
+      0.06 > GET /view-submissions?problemId=dsa-container-with-most-water
+      0.07 > GET /submission-events?submissionId=cmy6ywqlh13akwmghklssf1qk2cp
+      0.08 < 200 /view-submissions?problemId=dsa-container-with-most-water
+      0.09 < 200 /submission-events?submissionId=cmy6ywqlh13akwmghklssf1qk2cp
+      0.66 > GET /view-submissions?problemId=dsa-container-with-most-water
+      0.68 < 200 /view-submissions?problemId=dsa-container-with-most-water
+visit 5 submission 2: click 0.05 s, ACCEPTED shown 0.83 s
+visit 5 submission 3: click 0.04 s, ACCEPTED shown 0.83 s
