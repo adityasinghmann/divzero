@@ -2,9 +2,11 @@ import { useEffect, useState, useRef, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import Editor from '@monaco-editor/react';
 import Navbar from '../components/Navbar';
+import SolutionPanel from '../components/explanation/SolutionPanel';
 import { api, submissionWatchDeps } from '../lib/api';
 import { watchSubmission, type ConnectionState, type SubmissionStatusView } from '../lib/submissions';
 import { verdictFromStatus, type VerdictState } from '../lib/verdict';
+import { hasExplanation } from '../lib/explanations';
 import { useAuth } from '../context/auth';
 
 interface Problem {
@@ -71,6 +73,7 @@ function ProblemView() {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [verdict, setVerdict] = useState<VerdictState>({ status: 'idle' });
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [showSolution, setShowSolution] = useState(false);
   const [submissions, setSubmissions] = useState<Submission[]>([]);
   // The submission whose verdict is being awaited; its stream lives exactly as long as this is set.
   const [activeSubmissionId, setActiveSubmissionId] = useState<string | null>(null);
@@ -267,101 +270,115 @@ function ProblemView() {
                   </span>
                 </div>
               )}
+              {problem && hasExplanation(problem.id) && (
+                <button
+                  onClick={() => setShowSolution(!showSolution)}
+                  aria-expanded={showSolution}
+                  className="mt-4 font-mono text-xs border border-white/30 px-3 py-1.5 hover:bg-white hover:text-black transition-colors cursor-pointer"
+                >
+                  {showSolution ? '← BACK TO PROBLEM' : '▶ SHOW SOLUTION'}
+                </button>
+              )}
             </div>
 
-            {/* Description */}
-            <div className="px-5 py-4 border-b border-white/20">
-              <p className="font-mono text-xs text-white/40 tracking-widest mb-3">DESCRIPTION</p>
-              <p className="text-sm text-white/70 leading-relaxed whitespace-pre-wrap">
-                {problem?.description}
-              </p>
-            </div>
+            {problem && showSolution && <SolutionPanel problemId={problem.id} />}
 
-            {/* Sample test cases */}
-            {sampleTests.length > 0 && (
-              <div className="px-5 py-4">
-                <p className="font-mono text-xs text-white/40 tracking-widest mb-4">SAMPLE TESTS</p>
-                <div className="flex flex-col gap-4">
-                  {sampleTests.map((t, i) => (
-                    <div key={t.id} className="border border-white/15">
-                      <div className="font-mono text-xs text-white/30 px-3 py-1.5 border-b border-white/15 bg-white/5">
-                        SAMPLE {i + 1}
-                      </div>
-                      <div className="grid grid-cols-2 divide-x divide-white/15">
-                        <div className="p-3">
-                          <p className="font-mono text-xs text-white/30 mb-1">INPUT</p>
-                          <pre className="font-mono text-xs text-white/80 whitespace-pre-wrap break-all">
-                            {t.input}
-                          </pre>
-                        </div>
-                        <div className="p-3">
-                          <p className="font-mono text-xs text-white/30 mb-1">OUTPUT</p>
-                          <pre className="font-mono text-xs text-white/80 whitespace-pre-wrap break-all">
-                            {t.correctOutput}
-                          </pre>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Admin-only view of all test cases */}
-            {user?.isAdmin && tests.length > 0 && (
-              <div className="px-5 py-4 border-t border-white/20">
-                <p className="font-mono text-xs text-white/40 tracking-widest mb-4">
-                  TEST SUITE (ADMIN ONLY — {tests.length} CASES)
+            {/* Hidden rather than removed: opened test cases stay open. */}
+            <div className={showSolution ? 'hidden' : 'flex-1 flex flex-col'}>
+              {/* Description */}
+              <div className="px-5 py-4 border-b border-white/20">
+                <p className="font-mono text-xs text-white/40 tracking-widest mb-3">DESCRIPTION</p>
+                <p className="text-sm text-white/70 leading-relaxed whitespace-pre-wrap">
+                  {problem?.description}
                 </p>
-                <div className="flex flex-col gap-4">
-                  {tests.map((t, i) => (
-                    <details key={t.id} className="border border-white/15 group">
-                      <summary className="font-mono text-xs text-white/30 px-3 py-2 bg-white/5 cursor-pointer hover:bg-white/10 transition-colors flex items-center justify-between">
-                        <span>
-                          TEST CASE #{i + 1} ({t.id}) · {t.sample ? 'SAMPLE' : 'HIDDEN'}
-                        </span>
-                        <span className="text-[10px] text-white/20 group-open:hidden">▶ SHOW</span>
-                        <span className="text-[10px] text-white/20 hidden group-open:inline">▼ HIDE</span>
-                      </summary>
-                      <div className="grid grid-cols-2 divide-x divide-white/15 border-t border-white/15">
-                        <div className="p-3">
-                          <p className="font-mono text-xs text-white/30 mb-1">INPUT</p>
-                          <pre className="font-mono text-xs text-white/80 whitespace-pre-wrap break-all">
-                            {t.input || '(empty)'}
-                          </pre>
+              </div>
+
+              {/* Sample test cases */}
+              {sampleTests.length > 0 && (
+                <div className="px-5 py-4">
+                  <p className="font-mono text-xs text-white/40 tracking-widest mb-4">SAMPLE TESTS</p>
+                  <div className="flex flex-col gap-4">
+                    {sampleTests.map((t, i) => (
+                      <div key={t.id} className="border border-white/15">
+                        <div className="font-mono text-xs text-white/30 px-3 py-1.5 border-b border-white/15 bg-white/5">
+                          SAMPLE {i + 1}
                         </div>
-                        <div className="p-3">
-                          <p className="font-mono text-xs text-white/30 mb-1">OUTPUT</p>
-                          <pre className="font-mono text-xs text-white/80 whitespace-pre-wrap break-all">
-                            {t.correctOutput || '(empty)'}
-                          </pre>
+                        <div className="grid grid-cols-2 divide-x divide-white/15">
+                          <div className="p-3">
+                            <p className="font-mono text-xs text-white/30 mb-1">INPUT</p>
+                            <pre className="font-mono text-xs text-white/80 whitespace-pre-wrap break-all">
+                              {t.input}
+                            </pre>
+                          </div>
+                          <div className="p-3">
+                            <p className="font-mono text-xs text-white/30 mb-1">OUTPUT</p>
+                            <pre className="font-mono text-xs text-white/80 whitespace-pre-wrap break-all">
+                              {t.correctOutput}
+                            </pre>
+                          </div>
                         </div>
                       </div>
-                    </details>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Submissions history */}
-            <div className="px-5 py-4 border-t border-white/20 mt-auto">
-              <p className="font-mono text-xs text-white/40 tracking-widest mb-3">MY SUBMISSIONS</p>
-              {submissions.length === 0 ? (
-                <p className="font-mono text-xs text-white/20">No submissions yet.</p>
-              ) : (
-                <div className="flex flex-col gap-1">
-                  {submissions.map((s) => (
-                    <div key={s.id} className="flex items-center justify-between border border-white/10 px-3 py-2">
-                      <span className={`font-mono text-xs font-bold ${verdictColor(s.verdict)}`}>
-                        {s.verdict.toUpperCase()}
-                      </span>
-                      <span className="font-mono text-xs text-white/30">
-                        {new Date(s.time).toLocaleString()}
-                      </span>
-                    </div>
-                  ))}
+                    ))}
+                  </div>
                 </div>
               )}
+
+              {/* Admin-only view of all test cases */}
+              {user?.isAdmin && tests.length > 0 && (
+                <div className="px-5 py-4 border-t border-white/20">
+                  <p className="font-mono text-xs text-white/40 tracking-widest mb-4">
+                    TEST SUITE (ADMIN ONLY — {tests.length} CASES)
+                  </p>
+                  <div className="flex flex-col gap-4">
+                    {tests.map((t, i) => (
+                      <details key={t.id} className="border border-white/15 group">
+                        <summary className="font-mono text-xs text-white/30 px-3 py-2 bg-white/5 cursor-pointer hover:bg-white/10 transition-colors flex items-center justify-between">
+                          <span>
+                            TEST CASE #{i + 1} ({t.id}) · {t.sample ? 'SAMPLE' : 'HIDDEN'}
+                          </span>
+                          <span className="text-[10px] text-white/20 group-open:hidden">▶ SHOW</span>
+                          <span className="text-[10px] text-white/20 hidden group-open:inline">▼ HIDE</span>
+                        </summary>
+                        <div className="grid grid-cols-2 divide-x divide-white/15 border-t border-white/15">
+                          <div className="p-3">
+                            <p className="font-mono text-xs text-white/30 mb-1">INPUT</p>
+                            <pre className="font-mono text-xs text-white/80 whitespace-pre-wrap break-all">
+                              {t.input || '(empty)'}
+                            </pre>
+                          </div>
+                          <div className="p-3">
+                            <p className="font-mono text-xs text-white/30 mb-1">OUTPUT</p>
+                            <pre className="font-mono text-xs text-white/80 whitespace-pre-wrap break-all">
+                              {t.correctOutput || '(empty)'}
+                            </pre>
+                          </div>
+                        </div>
+                      </details>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Submissions history */}
+              <div className="px-5 py-4 border-t border-white/20 mt-auto">
+                <p className="font-mono text-xs text-white/40 tracking-widest mb-3">MY SUBMISSIONS</p>
+                {submissions.length === 0 ? (
+                  <p className="font-mono text-xs text-white/20">No submissions yet.</p>
+                ) : (
+                  <div className="flex flex-col gap-1">
+                    {submissions.map((s) => (
+                      <div key={s.id} className="flex items-center justify-between border border-white/10 px-3 py-2">
+                        <span className={`font-mono text-xs font-bold ${verdictColor(s.verdict)}`}>
+                          {s.verdict.toUpperCase()}
+                        </span>
+                        <span className="font-mono text-xs text-white/30">
+                          {new Date(s.time).toLocaleString()}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
             </div>
           </div>
 

@@ -17,6 +17,7 @@ A minimal competitive programming platform. Submit C++ code, get a verdict. No b
 DivZero/
 +-- api/        # Spring Boot HTTP server
 +-- client/     # React frontend
++-- problem-bank/ # The built-in problems and their animated solutions
 +-- deploy/     # Production Caddyfile and server scripts (see DEPLOYMENT.md)
 +-- benchmarks/ # Load, latency and reliability benchmarks (see benchmarks/RESULTS-CLOUD.md)
 ```
@@ -442,6 +443,29 @@ It checks every sample against the reference solution, compares 80 of the proble
 brute-force solution on small inputs, and writes the SQL that Flyway loads at the next start. Keep a
 problem's title when editing it: its id is derived from the title.
 
+### Animated solutions
+
+A problem can have an animated solution: the optimal program in C++, Java and Python, an explanation
+for every block of lines, and an animation for a normal example and its edge cases. The Problems page
+marks these problems, and "Show solution" on the problem page opens the player. So far this covers
+the 7 problems in the topic Two Pointers.
+
+- `problem-bank/explanations/solutions/<slug>/` holds the three programs. Comments such as `//@ loop`
+  name the blocks, and all three programs use the same names, so one animation serves every language.
+- `problem-bank/explanations/<topic>.py` holds the texts, the inputs to animate, and how each block is
+  drawn. `engine.py` describes the format.
+
+```bash
+python3 problem-bank/build_explanations.py    # needs g++ and a JDK
+```
+
+The script runs every program on all of the problem's tests, records the steps from a real run of the
+Python program, and writes one JSON file per problem to `client/src/explanations/`. Commit those
+files; CI fails if they are out of date. Each becomes a separate chunk of about 3 KB (compressed) that
+is downloaded only when its solution is opened. The API and the judge are not involved.
+
+To add a topic, write its programs and its topic file, and import the file in `build_explanations.py`.
+
 
 ---
 
@@ -455,8 +479,8 @@ cd client && npm test
 The repository, pipeline and security tests use Testcontainers and require Docker; the other
 API suites (including the submission and SSE unit tests) run without it. See
 [api/README.md](api/README.md#tests) for what each suite covers. The client tests (Vitest, no
-browser needed) cover the SSE parser, the reconnect and reconciliation logic, and the verdict
-mapping.
+browser needed) cover the SSE parser, the reconnect and reconciliation logic, the verdict mapping,
+and every step of the animated solutions.
 
 To check the whole flow by hand: start the stack, sign in, open a problem and submit. The
 browser's network tab should show `POST /api/submit-code` answered `202` immediately, then a

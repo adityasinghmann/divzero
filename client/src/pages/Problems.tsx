@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import { api } from '../lib/api';
 import { useAuth } from '../context/auth';
+import { hasExplanation } from '../lib/explanations';
 import { groupProblems, topicsOf, type Difficulty, type ProblemSummary } from '../lib/problems';
 
 const DIFFICULTIES: Difficulty[] = ['EASY', 'MEDIUM', 'HARD'];
@@ -140,6 +141,9 @@ export default function Problems() {
                           className="font-mono text-sm text-white hover:text-white/60 transition-colors px-4 py-3"
                         >
                           {p.title}
+                          {hasExplanation(p.id) && (
+                            <span className="ml-3 text-[10px] text-white/50 whitespace-nowrap">▶ ANIMATED</span>
+                          )}
                         </Link>
                         <span className={`font-mono text-[10px] font-bold px-4 ${difficultyColor[p.difficulty]}`}>
                           {p.difficulty}
