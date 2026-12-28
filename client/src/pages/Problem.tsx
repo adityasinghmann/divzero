@@ -383,7 +383,7 @@ function ProblemView() {
           <div className="flex-1 min-w-0 flex flex-col">
             {/* Editor toolbar */}
             <div className="border-b border-white/20 px-4 py-2 flex items-center justify-between gap-3 shrink-0">
-              <div className="flex items-center gap-2 min-w-0">
+              <div role="group" aria-label="Editor language" className="flex items-center gap-2 min-w-0">
                 {LANGUAGES.map((l) => (
                   <button
                     key={l.id}
