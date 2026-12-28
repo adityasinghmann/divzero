@@ -12,6 +12,7 @@ export type SubmissionStatus =
   | 'RUNTIME_ERROR'
   | 'TIME_LIMIT_EXCEEDED'
   | 'MEMORY_LIMIT_EXCEEDED'
+  | 'OUTPUT_LIMIT_EXCEEDED'
   | 'INTERNAL_ERROR';
 
 /** The judge's client-safe result body. Sample-test fields are absent for hidden tests. */
@@ -29,6 +30,7 @@ export interface SubmissionResult {
 export interface SubmissionStatusView {
   submissionId: string;
   problemId: string;
+  language: string;
   status: SubmissionStatus;
   verdict: string;
   terminal: boolean;

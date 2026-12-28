@@ -14,6 +14,7 @@ export type VerdictState =
   | { status: 'runtime_error'; testId: string; stderr?: string }
   | { status: 'time_limit'; testId: string }
   | { status: 'memory_limit'; testId: string }
+  | { status: 'output_limit'; testId: string }
   // The watch ended without a verdict (e.g. a long queue). Not an error; the history list has it later.
   | { status: 'pending'; message: string }
   | { status: 'error'; message: string };
@@ -49,6 +50,8 @@ export function verdictFromStatus(view: SubmissionStatusView): VerdictState {
       return { status: 'time_limit', testId };
     case 'MEMORY_LIMIT_EXCEEDED':
       return { status: 'memory_limit', testId };
+    case 'OUTPUT_LIMIT_EXCEEDED':
+      return { status: 'output_limit', testId };
     default:
       return { status: 'verdict_only', verdict: view.verdict };
   }

@@ -28,7 +28,7 @@ timers and expiring trials. A single VM avoids all of that.
 Oracle's Always Free tier currently gives **2 Arm OCPUs and 12 GB RAM** in total for Ampere A1
 (it was halved from 4 / 24 GB in June 2026), 200 GB of block storage and 10 TB/month egress.
 Every image this project uses is published for arm64, including the judge's
-`frolvlad/alpine-gxx`, Kafka, Postgres, Redis, Caddy, Temurin and Node.
+`frolvlad/alpine-gxx`, Temurin, Python, Kafka, Postgres, Redis, Caddy and Node.
 
 ### Memory budget (measured settings from `benchmarks/`)
 

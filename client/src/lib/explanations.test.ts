@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { LANGUAGES } from './languages';
 import {
-  LANGUAGES,
   blocksInLines,
   describePicture,
   hasExplanation,

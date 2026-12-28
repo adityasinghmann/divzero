@@ -1,5 +1,7 @@
-/** What problem-bank/build_explanations.py writes. Change both together, and raise SCHEMA there. */
-export type Language = 'cpp' | 'java' | 'python';
+import type { Language } from './languages';
+
+// The types below are what problem-bank/build_explanations.py writes. Change both together, and
+// raise SCHEMA there.
 
 export type CellTone = '' | 'active' | 'good' | 'bad' | 'out' | 'done' | 'zero' | 'one' | 'two';
 
@@ -62,12 +64,6 @@ export interface Explanation {
   code: Record<Language, Solution>;
   cases: ExplanationCase[];
 }
-
-export const LANGUAGES: { id: Language; label: string }[] = [
-  { id: 'cpp', label: 'C++' },
-  { id: 'java', label: 'JAVA' },
-  { id: 'python', label: 'PYTHON' },
-];
 
 // One lazy chunk per problem: opening a problem downloads nothing until its solution is shown, and
 // the hashed file names are covered by nginx's long-lived cache for /assets/.

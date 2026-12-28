@@ -12,7 +12,7 @@ import {
 
 const TERMINAL: SubmissionStatus[] = [
   'ACCEPTED', 'WRONG_ANSWER', 'COMPILATION_ERROR', 'RUNTIME_ERROR',
-  'TIME_LIMIT_EXCEEDED', 'MEMORY_LIMIT_EXCEEDED', 'INTERNAL_ERROR',
+  'TIME_LIMIT_EXCEEDED', 'MEMORY_LIMIT_EXCEEDED', 'OUTPUT_LIMIT_EXCEEDED', 'INTERNAL_ERROR',
 ];
 
 function view(submissionId: string, status: SubmissionStatus): SubmissionStatusView {
@@ -20,6 +20,7 @@ function view(submissionId: string, status: SubmissionStatus): SubmissionStatusV
   return {
     submissionId,
     problemId: 'p1',
+    language: 'cpp',
     status,
     verdict: status,
     terminal,

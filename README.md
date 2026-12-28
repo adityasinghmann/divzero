@@ -1,6 +1,6 @@
 # DIV/ZERO
 
-A minimal competitive programming platform. Submit C++ code, get a verdict. No bloat.
+A minimal competitive programming platform. Submit C++, Java or Python code, get a verdict. No bloat.
 
 ---
 
@@ -107,7 +107,7 @@ prefix is accepted but not required.
 | GET | `/api/view-problems` | User | List all problems |
 | GET | `/api/view-problem?problemId=` | User | One problem plus its test cases (samples only unless admin) |
 | GET | `/api/view-tests?problemId=` | User | Test cases for a problem (samples only unless admin) |
-| POST | `/api/submit-code` | User | Queue C++ for judging; `202 Accepted` with the `submissionId` |
+| POST | `/api/submit-code` | User | Queue code for judging (`code`, `problemId`, and `language`: `cpp` by default, `java` or `python`); `202 Accepted` with the `submissionId` |
 | GET | `/api/view-submission?submissionId=` | User | Persisted status of one of the caller's submissions |
 | GET | `/api/submission-events?submissionId=` | User | Server-sent events for one of the caller's submissions |
 | GET | `/api/view-submissions?problemId=` | User | The caller's own submissions |
@@ -210,8 +210,8 @@ compiles and runs it, persists the verdict, then publishes `SubmissionCompleted`
 instance. The client follows it over server-sent events; see
 [Submission lifecycle and live updates](#submission-lifecycle-and-live-updates).
 
-The worker writes the source to a per-submission workspace and starts two containers: one compiles
-with `g++`, the other is the execution sandbox, which comes up while the compiler is running. Every
+The worker writes the source to a per-submission workspace and starts two containers of the
+language's image: one compiles, the other is the execution sandbox, which comes up while the compiler is running. Every
 test of the submission then runs in that one sandbox, driven by a small supervisor script
 (`api/src/main/resources/judge/supervisor.sh`) over the container's stdin and stdout. Between tests
 the supervisor kills every process the program left behind and empties `/tmp`, so tests cannot
@@ -234,8 +234,22 @@ time limit silently never fires.
 Time and memory limits are **per problem** (`timeLimitMs`, `memoryLimitMb` on the `Problem`
 table), read by the worker at judge time. The `app.judge.*` values are used only as fallbacks
 when a problem row has no value. Compilation always uses the global `JUDGE_MEMORY` budget rather
-than the problem's execution limit, because `g++` needs far more headroom than a submitted
+than the problem's execution limit, because a compiler needs far more headroom than a submitted
 program and a low per-problem limit would otherwise turn every submission into a compile failure.
+
+Everything that differs between the languages is in `Toolchain`:
+
+| | C++ | Java | Python |
+|---|---|---|---|
+| Image | `frolvlad/alpine-gxx` | `eclipse-temurin:21-jdk-alpine` | `python:3.13-alpine` |
+| Compilation Error | from `g++` | from `javac`, or no class `Main` | syntax errors only |
+| Time limit | the problem's | 2 times | 3 times |
+| Memory limit | the problem's | the heap gets the problem's limit, the sandbox 128 MB more for the JVM | the problem's |
+
+A Java program must have a class named `Main` and no package. It gets a 64 MB stack, so that deep
+recursion works as it does in C++. An uncaught `OutOfMemoryError` is a Memory Limit Exceeded. Only
+the standard libraries are available. To add a language, extend `Language` and `Toolchain` on the
+server and `client/src/lib/languages.ts`, and add its image to the deploy scripts and to CI.
 
 Peak memory is the sandbox's cgroup `memory.peak`, read from inside it after each test; it is the
 highest value over the tests run so far, and is `null` when it cannot be read - never a sentinel value.
@@ -245,8 +259,8 @@ trailing blank lines. Leading whitespace is **not** stripped, since indentation 
 correct answer.
 
 Verdicts are **Accepted**, **Wrong Answer**, **Compilation Error**, **Runtime Error**,
-**Time Limit Exceeded**, **Memory Limit Exceeded** and **Internal Error**. Memory Limit Exceeded is an
-OOM kill (exit 137) by the container's memory limit; swap is pinned to the same value
+**Time Limit Exceeded**, **Memory Limit Exceeded**, **Output Limit Exceeded** and **Internal Error**.
+Memory Limit Exceeded is an OOM kill (exit 137) by the container's memory limit; swap is pinned to the same value
 (`--memory-swap`), so the limit is the problem's declared `memoryLimitMb`, not twice it.
 
 A submission to a problem with no test cases is rejected with `409` rather than judged, and
@@ -257,8 +271,9 @@ creating it). Non-admins only ever receive sample tests, and a Wrong Answer or R
 hidden test reports only the verdict and the test id: no input, expected output, program output or
 stderr, since a submission could echo the input back through any of them.
 
-A program's output is limited to `JUDGE_OUTPUT_LIMIT_BYTES` (1 MB); past it the program is stopped
-with a Runtime Error.
+A program's output is limited to `JUDGE_OUTPUT_LIMIT_BYTES` (1 MB); reaching it is an Output Limit
+Exceeded. What a result shows of any output is limited to its first 16 KB, and the judge log to
+100 KB, so that a result always fits into a Kafka message.
 
 **A Docker failure is not a verdict.** If a container cannot be started or is lost, nothing is known
 about the submitted code, so the worker throws: Kafka's error handler retries the submission, and
@@ -513,8 +528,8 @@ Stated plainly, because each one matters if you deploy this:
   process itself, still reaches the socket. For real isolation run the judge on a dedicated host
   or VM, or under a sandboxed runtime such as gVisor. Do not run this on a host you care about
   without further isolation.
-- **Only C++ is supported.** There is one image, one compiler and one hard-coded `cpp` language
-  tag. There is no language selector, and nothing in the schema models one.
+- **Limits are written for C++.** Java and Python get a fixed multiple of the time limit, not limits
+  set per problem, so a slow approach in Python can still time out where the same one in C++ passes.
 - **Publication is at least once, and bounded.** The outbox makes "stored" imply "will be
   published", not "published atomically": duplicates are possible (and harmless, see above), and
   if Kafka stays unreachable for the whole retry budget (about 4 minutes with the defaults) the
