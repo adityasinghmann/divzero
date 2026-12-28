@@ -6,5 +6,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: |
-          cd client; npm ci >/dev/null 2>&1; VITE_API_BASE=/api npx vite build >/dev/null; (npx vite preview --port 4173 &) ; cd ..
+          cd client; npm ci >/dev/null 2>&1; VITE_API_BASE=/api npx vite build >/dev/null; (npx vite preview --port 4173 --host 127.0.0.1 &) ; cd ..
+          printf 'localhost {\n reverse_proxy 127.0.0.1:4173 {\n header_up Host localhost:4173\n }\n header {\n Strict-Transport-Security "max-age=31536000"\n X-Content-Type-Options "nosniff"\n Referrer-Policy "strict-origin-when-cross-origin"\n -Server\n }\n}\n' > /tmp/Caddyfile; docker run -d --network host -v /tmp/Caddyfile:/etc/caddy/Caddyfile caddy:2-alpine; sleep 6; curl -skI https://localhost/ | head -5
           python3 -m pip -q install --break-system-packages playwright; python3 -m playwright install --with-deps chromium firefox webkit >/dev/null 2>&1; python3 .e2e/diag.py
