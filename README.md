@@ -469,7 +469,7 @@ problem's title when editing it: its id is derived from the title.
 A problem can have an animated solution: the optimal program in C++, Java and Python, an explanation
 for every block of lines, and an animation for a normal example and its edge cases. The Problems page
 marks these problems, and "Show solution" on the problem page opens the player. So far this covers
-all 29 problems in Dynamic Programming and the 7 in Two Pointers.
+all 29 problems in Dynamic Programming, the 23 in Graphs and the 7 in Two Pointers.
 
 A dynamic programming solution opens with "Why DP?": the plain recursion as a tree, with the questions
 it asks again and again. Then come the five parts of the recipe (what a box means, the choice, the
@@ -477,10 +477,15 @@ start, the order, the answer) and the table, filled box by box from a real run, 
 boxes that are read. "Quiz me" covers the next value and asks for it; every wrong answer says which
 mistake leads to it.
 
+A graph solution opens with "The key insight", a small picture of the one thing that makes the method
+work. Its recipe answers five other questions: what the points and links are, what is remembered,
+what one step does, why that is enough, and where the answer is. The network is drawn next to what
+the program keeps (queue, heap, stack or table), one step for each point that is taken.
+
 - `problem-bank/explanations/solutions/<slug>/` holds the three programs. Comments such as `//@ loop`
   name the blocks, and all three programs use the same names, so one animation serves every language.
 - `problem-bank/explanations/<topic>.py` holds the texts, the inputs to animate, and how each block is
-  drawn. `engine.py` describes the format, `board.py` the tables, trees, arrows and questions.
+  drawn. `engine.py` describes the format, `board.py` the tables, networks, arrows and questions.
 
 ```bash
 python3 problem-bank/build_explanations.py                          # needs g++ and a JDK

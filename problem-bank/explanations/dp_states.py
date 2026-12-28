@@ -96,7 +96,7 @@ MOVES = [(0, 1, "buy"), (1, 2, "sell"), (2, 0, "wait a day")]
 
 
 def machine(tones=None, edges=None, **extra):
-    return board(graph=graph(MACHINE, MOVES, tones, edges, height=120, directed=True), **extra)
+    return board(graph=graph(MACHINE, MOVES, tones, edges, height=120, directed="used"), **extra)
 
 
 explain(
@@ -282,7 +282,7 @@ def cities(seen):
     return "".join(CITY[c] for c in range(5) if seen >> c & 1)
 
 
-def world(cost, tones=None, route=None, directed=True):
+def world(cost, tones=None, route=None, directed="used"):
     n = len(cost)
     pairs = [(a, b) for a in range(n) for b in range(a + 1, n)]
     edges, marks = [], {}
@@ -356,7 +356,7 @@ WAYS = [(0, 1, "4"), (1, 2, "3"), (2, 3, "2"), (0, 2, "6"), (2, 1, ""), (1, 3, "
 
 
 def five(tones=None, edges=None, **extra):
-    return board(graph=graph(FIVE, WAYS, tones, {4: "hide", **(edges or {})}, height=140, directed=True), **extra)
+    return board(graph=graph(FIVE, WAYS, tones, {4: "hide", **(edges or {})}, height=140, directed="used"), **extra)
 
 
 explain(

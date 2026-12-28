@@ -23,6 +23,7 @@ const FILL: Record<BoardTone, string> = {
   base: 'fill-white/20 stroke-white/60',
   out: 'fill-white/5 stroke-white/10',
   hide: 'invisible',
+  wall: 'fill-white/35 stroke-white/40',
 };
 const LINE: Partial<Record<BoardTone, string>> = {
   now: 'stroke-yellow-300 fill-yellow-300',
@@ -285,11 +286,19 @@ function Grid({ grid, state, left, cell, now, hidden, topOf }: GridProps) {
   );
 }
 
-function Head({ from, to, back, tone }: { from: { x: number; y: number }; to: { x: number; y: number }; back: number; tone: BoardTone }) {
+type Spot = { x: number; y: number };
+
+/** An arrow head that touches the border of the node it points at. */
+function Head({ from, to, width, tall }: { from: Spot; to: Spot; width: number; tall: number }) {
   const angle = Math.atan2(to.y - from.y, to.x - from.x);
+  const cos = Math.abs(Math.cos(angle));
+  const sin = Math.abs(Math.sin(angle));
+  // A node is a box with round ends: across its flat sides, or else through one of the ends.
+  const flat = tall / 2 / Math.max(sin, 0.01);
+  const back = 1 + (flat * cos <= (width - tall) / 2 ? flat : ((width - tall) / 2) * cos + tall / 2);
   const at = (far: number, turn: number) =>
     `${(to.x - Math.cos(angle) * back - Math.cos(angle + turn) * far).toFixed(1)},${(to.y - Math.sin(angle) * back - Math.sin(angle + turn) * far).toFixed(1)}`;
-  return <polygon points={`${at(0, 0)} ${at(9, 0.45)} ${at(9, -0.45)}`} stroke="none" className={LINE[tone] ?? 'fill-white/60'} />;
+  return <polygon points={`${at(0, 0)} ${at(9, 0.42)} ${at(9, -0.42)}`} stroke="none" />;
 }
 
 function Graph({ layout, state }: { layout: GraphLayout; state: GraphState }) {
@@ -311,32 +320,39 @@ function Graph({ layout, state }: { layout: GraphLayout; state: GraphState }) {
     y: tall / 2 + 2 + nodes[i][1] * (height - tall - 6 - (hasSubs ? 12 : 0)),
   });
 
+  // Two directed edges between the same nodes run side by side instead of on top of each other.
+  const pairs = new Set(edges.map(([from, to]) => `${from}>${to}`));
+  const ends = (from: number, to: number): [Spot, Spot] => {
+    const a = at(from);
+    const b = at(to);
+    if (layout.directed !== 'all' || !pairs.has(`${to}>${from}`)) return [a, b];
+    const length = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+    const aside = { x: (-(b.y - a.y) / length) * 6, y: ((b.x - a.x) / length) * 6 };
+    return [
+      { x: a.x + aside.x, y: a.y + aside.y },
+      { x: b.x + aside.x, y: b.y + aside.y },
+    ];
+  };
+
   return (
     <g>
       {edges.map(([from, to], i) => {
-        const a = at(from);
-        const b = at(to);
         const tone = state.edgeTones[i];
         if (tone === 'hide') return null;
+        const [a, b] = ends(from, to);
+        const strong = tone && tone !== 'out';
+        const colour = tone === 'out' ? 'stroke-white/15 fill-white/25' : (tone && LINE[tone]) || 'stroke-white/40 fill-white/60';
         return (
-          <g key={i}>
-            <line
-              x1={a.x}
-              y1={a.y}
-              x2={b.x}
-              y2={b.y}
-              strokeWidth={tone && tone !== 'out' ? 2.4 : 1}
-              className={tone === 'out' ? 'stroke-white/10' : (tone && LINE[tone]) || 'stroke-white/30'}
-            />
-            {layout.directed && tone && tone !== 'out' && <Head from={a} to={b} back={tall / 2 + 1} tone={tone} />}
+          <g key={i} className={colour}>
+            <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} strokeWidth={strong ? 2.4 : 1} />
+            {(layout.directed === 'all' || (layout.directed === 'used' && strong)) && <Head from={a} to={b} width={width} tall={tall} />}
           </g>
         );
       })}
       {/* After every line, so that no line crosses a label. */}
       {edges.map(([from, to, text], i) => {
-        if (!text) return null;
-        const a = at(from);
-        const b = at(to);
+        if (!text || state.edgeTones[i] === 'hide') return null;
+        const [a, b] = ends(from, to);
         // A little off the middle, so that the labels of crossing edges do not cover each other.
         const label = { x: a.x + (b.x - a.x) * 0.42, y: a.y + (b.y - a.y) * 0.42 };
         return (
@@ -373,7 +389,7 @@ function Graph({ layout, state }: { layout: GraphLayout; state: GraphState }) {
               {label}
             </text>
             {state.subs[i] && (
-              <text x={x} y={y + tall / 2 + 11} textAnchor="middle" fontSize={9.5} className="fill-white/80">
+              <text x={x} y={y + tall / 2 + 11} textAnchor="middle" fontSize={9.5} strokeWidth={4} paintOrder="stroke" className="fill-white/80 stroke-black">
                 {state.subs[i]}
               </text>
             )}

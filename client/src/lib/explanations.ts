@@ -24,7 +24,7 @@ export interface PictureState {
   formula?: [string, BoardTone | ''][];
 }
 
-export type BoardTone = 'now' | 'a' | 'b' | 'c' | 'good' | 'bad' | 'base' | 'out' | 'hide';
+export type BoardTone = 'now' | 'a' | 'b' | 'c' | 'good' | 'bad' | 'base' | 'out' | 'hide' | 'wall';
 type Place = [grid: string, row: number, column: number];
 
 export interface BoardGrid {
@@ -62,8 +62,8 @@ export interface GraphLayout {
   nodes: [x: number, y: number, label: string][];
   edges: [from: number, to: number, label: string][];
   height: number;
-  /** Edges with a tone get an arrow head. */
-  directed?: boolean;
+  /** Which edges get an arrow head: every one, or only those with a tone. */
+  directed?: 'all' | 'used';
 }
 
 export interface BoardLayout {
@@ -125,9 +125,11 @@ export interface Explanation {
   plain?: string;
   /** What the obvious solution costs. */
   slow?: string;
-  /** The formula of a dynamic programming solution, and the five questions it answers. */
+  /** The formula of a solution, and the five questions it answers. */
   rule?: [string, BoardTone | ''][];
   recipe?: [question: string, answer: string][];
+  /** What the colours mean, where the usual meanings do not fit. */
+  legend?: Partial<Record<BoardTone, string>>;
   /** How to use less memory. */
   smaller?: string;
   time: string;
@@ -207,10 +209,17 @@ const LEGEND: [BoardTone, string][] = [
 ];
 
 /** The colours a case uses, with their meaning. */
-export function legendOf(steps: Step[]): { tones: BoardTone[]; text: string }[] {
-  const used = new Set(steps.flatMap(({ state }) => (state.board?.grids ?? []).flatMap((g) => Object.values(g.tones))));
+export function legendOf(steps: Step[], own?: Explanation['legend']): { tones: BoardTone[]; text: string }[] {
+  const used = new Set(
+    steps.flatMap(({ state: { board } }) => [
+      ...(board?.grids ?? []).flatMap((g) => Object.values(g.tones)),
+      // Trees and networks speak for themselves unless the explanation says what their colours mean.
+      ...(own && board?.graph ? [...Object.values(board.graph.tones), ...Object.values(board.graph.edgeTones)] : []),
+    ]),
+  );
   const legend: { tones: BoardTone[]; text: string }[] = [];
-  for (const [tone, text] of LEGEND) {
+  const meanings = own ? (Object.entries(own) as [BoardTone, string][]) : LEGEND;
+  for (const [tone, text] of meanings) {
     if (!used.has(tone)) continue;
     const same = legend.find((l) => l.text === text);
     if (same) same.tones.push(tone);
@@ -226,21 +235,26 @@ export function linesOfBlock({ source, blocks }: Solution, block: number, most =
   return lines.slice(0, most).map((l) => l.slice(indent));
 }
 
+/** The points of a network that have something written under them: "2 time 5, 3 time 2". */
+const describeGraph = (board: BoardState, layout?: BoardLayout): string[] => {
+  const notes = Object.entries(board.graph?.subs ?? {}).map(([i, sub]) => `${layout?.graph?.nodes[+i][2] ?? i} ${sub}`);
+  return notes.length ? [`Network: ${notes.join(', ')}`] : [];
+};
+
 const describeBoard = (board: BoardState, layout?: BoardLayout, hidden = false): string =>
-  board.grids
+  [...describeGraph(board, layout), ...board.grids
     .map((g, i) => {
       const { id, title } = layout?.grids?.[i] ?? { id: '', title: '' };
       const rows = g.rows.map((row, r) =>
         row.map((v, c) => (hidden && board.now?.[0] === id && board.now[1] === r && board.now[2] === c ? '?' : v)).join(', '),
       );
       return `${title ?? id}: ${rows.join('; ')}`;
-    })
-    .join('. ');
+    })].join('. ');
 
 export function describePicture({ cells, pointers, values, board }: PictureState, layout?: BoardLayout, hidden = false): string {
   if (board) {
     const named = hidden ? [] : Object.entries(values).map(([name, value]) => `${name} ${value}`);
-    return [describeBoard(board, layout, hidden) || 'A tree of questions', ...named].join('. ');
+    return [describeBoard(board, layout, hidden) || (layout?.graph?.directed ? 'Points and arrows' : 'A tree of questions'), ...named].join('. ');
   }
   const at = Object.entries(pointers).map(([name, i]) =>
     i in cells ? `${name} at index ${i}, value ${cells[i]}` : `${name} past the end`,
@@ -252,8 +266,8 @@ export function describePicture({ cells, pointers, values, board }: PictureState
 export type TokenKind = 'plain' | 'keyword' | 'string' | 'number' | 'comment';
 
 const KEYWORDS: Record<Language, string> = {
-  cpp: 'auto bool break char const continue else false for if include int long namespace nullptr return true using vector string void while',
-  java: 'boolean break char class continue else false final for if import int long new public return static throws true void while',
+  cpp: 'auto bool break char const continue else false for if include int long namespace nullptr queue map set struct pair return true using vector string void while',
+  java: 'boolean break char class continue else false final for if import int long new null public return static throws true void while',
   python: 'and break continue def elif else False for from if import in not or return True while',
 };
 
