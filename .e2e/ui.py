@@ -6,7 +6,7 @@ def check(n, c, i=""):
     global ok, bad; ok += bool(c); bad += not c; print(("PASS " if c else "FAIL ") + n + (f"  [{i}]" if i != "" else ""), flush=True)
 async def main():
     async with async_playwright() as p:
-        b = await p.chromium.launch(); c = await b.new_context(ignore_https_errors=True, viewport=dict(width=1366, height=900)); g = await c.new_page(); errs = []; sizes = []
+        b = await p.chromium.launch(); c = await b.new_context(ignore_https_errors=True, viewport=dict(width=1366, height=900)); await c.add_init_script("window.MonacoEnvironment={globalAPI:true}"); g = await c.new_page(); errs = []; sizes = []
         g.on("pageerror", lambda e: errs.append("page: " + str(e)[:200])); g.on("console", lambda m: errs.append("console: " + m.text[:200]) if m.type == "error" else None)
         t = time.time(); await g.goto(U + "/signup"); await g.get_by_label("DISPLAY NAME").fill("Browser User"); await g.get_by_label("USERNAME").fill("browser_user"); await g.get_by_label("PASSWORD").first.fill("e2e-throwaway-1")
         await g.locator("form button[type=submit], form button").last.click(); await g.wait_for_url("**/problems"); await g.wait_for_selector("text=3Sum"); check("Sign up in the browser leads to the problem list", True, f"{time.time()-t:.1f} s"); n = await g.get_by_text("▶ ANIMATED").count(); check("7 problems are marked as animated", n == 7, n); await g.screenshot(path=".e2e/out/1-problems.png")
@@ -43,7 +43,7 @@ async def main():
             hist = await g.locator("text=/JAVA ·|PYTHON ·|C\\+\\+ ·/").all_inner_texts(); check("The history on the page names the languages", any("JAVA" in x for x in hist) and any("PYTHON" in x for x in hist), len(hist)); box = await ed.bounding_box(); check("The desktop editor still fills the window", 780 < box["height"] < 860, round(box["height"]))
             await g.get_by_role("group", name="Editor language").get_by_role("button", name="PYTHON", exact=True).click(); await g.reload(); await g.wait_for_selector(".monaco-editor", timeout=60000); await g.wait_for_timeout(800); check("The language is remembered after a reload", await g.evaluate("window.monaco.editor.getEditors()[0].getModel().getLanguageId()") == "python")
         await g.goto(U + "/leaderboard"); await g.wait_for_selector("text=browser_user"); await g.screenshot(path=".e2e/out/4-leaderboard.png"); check("Leaderboard shows users", True); check("No errors while submitting", not errs, errs[:4]); errs.clear()
-        st = await c.storage_state(); m = await b.new_context(ignore_https_errors=True, storage_state=st, viewport=dict(width=390, height=844), device_scale_factor=2, is_mobile=True, has_touch=True); h = await m.new_page()
+        st = await c.storage_state(); m = await b.new_context(ignore_https_errors=True, storage_state=st, viewport=dict(width=390, height=844), device_scale_factor=2, is_mobile=True, has_touch=True); await m.add_init_script("window.MonacoEnvironment={globalAPI:true}"); h = await m.new_page()
         for path in ("/problems", "/problem/dsa-3sum", "/leaderboard"):
             await h.goto(U + path); await h.wait_for_timeout(2500); w = await h.evaluate("document.documentElement.scrollWidth"); check(f"{path} fits a phone", w <= 390, w)
         await h.goto(U + "/problem/dsa-3sum"); await h.wait_for_timeout(3000); e = await h.evaluate("(()=>{const r=document.querySelector('.monaco-editor').getBoundingClientRect();return [Math.round(r.width),Math.round(r.height)]})()"); check("The phone has a usable editor", e[1] > 400, e)

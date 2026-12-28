@@ -21,7 +21,11 @@ def call(method, path, token=None, body=None, raw=False):
     except Exception: return s, t[:200]
 PW = "e2e-throwaway-1"
 def user(n):
-    s, b = call("POST", "/api/signup", body=dict(username=n, name=n.title(), password=PW)); assert s == 201, (s, b); return b["token"]
+    for _ in range(30):
+        s, b = call("POST", "/api/signup", body=dict(username=n, name=n.title(), password=PW))
+        if s != 429: break
+        time.sleep(b["retryAfterSeconds"] % 60 + 1)
+    assert s == 201, (s, b); return b["token"]
 def submit(tok, pid, code, lang=None): return call("POST", "/api/submit-code", tok, dict(code=code, problemId=pid, **({"language": lang} if lang else {})))
 def wait(tok, sid, limit=150):
     t = time.time()

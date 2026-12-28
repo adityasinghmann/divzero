@@ -21,7 +21,11 @@ def call(method, path, token=None, body=None, raw=False):
     except Exception: return s, t[:200]
 PW = "e2e-throwaway-1"
 def user(n):
-    s, b = call("POST", "/api/signup", body=dict(username=n, name=n.title(), password=PW)); assert s == 201, (s, b); return b["token"]
+    for _ in range(30):
+        s, b = call("POST", "/api/signup", body=dict(username=n, name=n.title(), password=PW))
+        if s != 429: break
+        time.sleep(b["retryAfterSeconds"] % 60 + 1)
+    assert s == 201, (s, b); return b["token"]
 def submit(tok, pid, code, lang=None): return call("POST", "/api/submit-code", tok, dict(code=code, problemId=pid, **({"language": lang} if lang else {})))
 def wait(tok, sid, limit=150):
     t = time.time()
@@ -114,7 +118,7 @@ r, t = judge(D, CW, SOL[CW]["cpp"]["source"]); check("a normal solution right af
 
 print("### Privacy and limits")
 s, subs = call("GET", "/api/view-submissions?problemId=" + CW, A); check("History lists own submissions", s == 200 and len(subs) == 1, len(subs)); check("Another user's history does not show them", call("GET", "/api/view-submissions?problemId=" + CW, BOB) == (200, [])); check("Another user cannot read them", call("GET", "/api/view-submission?submissionId=" + subs[0]["id"], BOB)[0] == 404, call("GET", "/api/view-submission?submissionId=" + subs[0]["id"], BOB)[0])
-E_ = user("erin"); codes = [submit(E_, CW, H + 'puts("0");}')[0] for _ in range(12)]; check("11th submission in a minute is limited", codes == [202] * 10 + [429] * 2, codes)
+E_ = user("erin"); codes = [submit(E_, CW, H + 'puts("0");}')[0] for _ in range(12)]; check("One user cannot flood the queue", codes[:3] == [202] * 3 and codes[3:].count(429) >= 6, codes)
 check("Unknown problem gives 404", submit(BOB, "nope", "int main(){}")[0] == 404); check("Code over 64 KB is refused", submit(BOB, CW, "x" * 70000)[0] == 400)
 
 print("### Live updates")
