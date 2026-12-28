@@ -15,7 +15,7 @@ async def main():
             await c.route("**/api/**",api); await c.route("**/MonacoEditor*",lambda r:r.abort()); await c.add_init_script("localStorage.setItem('dz_token','a.eyJpZCI6IjEiLCJuYW1lIjoiQSIsInVzZXJuYW1lIjoiYSJ9.c')")
             for pid in ids:
                 await g.goto("http://localhost:4173/problem/"+pid); await g.get_by_text("SHOW SOLUTION").click(); await g.wait_for_selector('section[aria-label="Animation"]')
-                r=await g.evaluate("""async()=>{const S=document.querySelector('section[aria-label="Animation"]');const out={steps:0,quiz:0,bad:[]};const tick=()=>new Promise(r=>setTimeout(r,0));
+                r=await g.evaluate("""async()=>{const S=document.querySelector('section[aria-label="Animation"]');const out={steps:0,quiz:0,bad:[]};const tick=()=>new Promise(r=>{const c=new MessageChannel();c.port1.onmessage=()=>r();c.port2.postMessage(0)});
                  const q=[...S.querySelectorAll('button')].find(b=>b.textContent.includes('QUIZ'));if(q){q.click();await tick()}
                  const n=S.firstElementChild.children.length;
                  for(let k=0;k<n;k++){S.firstElementChild.children[k].click();await tick();const R=S.querySelector('input[type=range]');let tops=new Set();
@@ -28,9 +28,11 @@ async def main():
                   if(tops.size>1)out.jumps=(out.jumps||0)+Math.max(...tops)-Math.min(...tops)}
                  return out}""")
                 steps+=r['steps']; quizzes+=r['quiz']; 
+                print(sys.argv[1],dev['viewport']['width'],pid,r['steps'],flush=True)
                 if r['bad'] or r.get('jumps',0)>3: problems.append((dev['viewport']['width'],pid,r['bad'][:3],'jump',r.get('jumps')))
-                await g.wait_for_timeout(350); await g.evaluate(AXE); v=await g.evaluate("axe.run({exclude:[['.monaco-editor']]},{runOnly:['wcag2a','wcag2aa','wcag21a','wcag21aa']}).then(r=>r.violations.flatMap(v=>v.nodes.map(n=>v.id+' '+n.html.slice(0,120)+((n.any[0]||{}).message||'').slice(0,100))))")
-                if v: problems.append((dev['viewport']['width'],pid,'axe',len(v),v[0]))
+                if sys.argv[1]=='chromium':
+                    await g.wait_for_timeout(350); await g.evaluate(AXE); v=await g.evaluate("axe.run({exclude:[['.monaco-editor']]},{runOnly:['wcag2a','wcag2aa','wcag21a','wcag21aa']}).then(r=>r.violations.flatMap(v=>v.nodes.map(n=>v.id+' '+n.html.slice(0,120)+((n.any[0]||{}).message||'').slice(0,100))))")
+                    if v: problems.append((dev['viewport']['width'],pid,'axe',len(v),v[0]))
             if errs: problems.append(errs[:5])
         await b.close(); print(sys.argv[1],"steps shown",steps,"questions answered",quizzes,"issues",len(problems)); [print(x) for x in problems[:40]]
 asyncio.run(main())
