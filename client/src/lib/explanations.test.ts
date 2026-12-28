@@ -3,12 +3,19 @@ import { LANGUAGES } from './languages';
 import {
   blocksInLines,
   describePicture,
+  gridsWithArcs,
   hasExplanation,
   indexRange,
+  isArc,
+  legendOf,
+  linesOfBlock,
   loadExplanation,
   nextStepOf,
   stepDuration,
   tokenize,
+  type BoardLayout,
+  type BoardState,
+  type BoardTone,
   type Explanation,
   type Step,
 } from './explanations';
@@ -106,8 +113,11 @@ describe('tokenize', () => {
 describe.each(all)('%s', (path, x) => {
   it('is stored under its own id, in the shape this client reads', () => {
     expect(path).toBe(`../explanations/${x.id}.json`);
-    expect(x.schema).toBe(1);
-    expect(['cells', 'bars']).toContain(x.view);
+    expect(x.schema).toBe(2);
+    expect(['cells', 'bars', 'board']).toContain(x.view);
+    expect(x.plain).toBeTruthy();
+    // A dynamic programming solution answers the same five questions every time.
+    if (x.view === 'board') expect(x.recipe).toHaveLength(5);
     expect(x.cases.length).toBeGreaterThanOrEqual(3);
   });
 
@@ -120,10 +130,15 @@ describe.each(all)('%s', (path, x) => {
   });
 
   it('has steps that point at real blocks and cells', () => {
-    for (const { steps } of x.cases) {
+    for (const [n, { steps, layout }] of x.cases.entries()) {
       expect(new Set(steps.map((s) => s.state.cells.length)).size).toBe(1);
       for (const { block, also = [], state } of steps) {
-        for (const b of [block, ...also]) expect(x.blocks[b]).toBeDefined();
+        // Only the opening case, which comes before the code, may belong to no block.
+        if (block === -1) expect([n, x.view]).toEqual([0, 'board']);
+        else for (const b of [block, ...also]) expect(x.blocks[b]).toBeDefined();
+        if (x.view === 'board') {
+          expect(state.board!.grids.map((g) => [g.rows.length, g.rows[0].length])).toEqual((layout!.grids ?? []).map((g) => g.size));
+        }
         const order = state.cells.map((_, i) => i);
         expect([...(state.ids ?? order)].sort((a, b) => a - b)).toEqual(order);
         for (const i of Object.values(state.pointers)) {
@@ -131,6 +146,70 @@ describe.each(all)('%s', (path, x) => {
           expect(i).toBeLessThanOrEqual(state.cells.length);
         }
       }
+    }
+  });
+});
+
+describe('boards', () => {
+  const step = (links: BoardState['links'], tones: Record<string, BoardTone> = {}): Step => ({
+    block: 0,
+    text: '',
+    state: { cells: [], pointers: {}, values: {}, board: { grids: [{ rows: [[1, 2, 3]], tones }], links, now: ['dp', 0, 2] } },
+  });
+  const layout: BoardLayout = { grids: [{ id: 'dp', title: 'ways', size: [1, 3] }] };
+
+  it('draws an arc along a single row, and a straight arrow between neighbours of a table', () => {
+    expect(isArc([['dp', 0, 0], ['dp', 0, 1], 'a'], 1)).toBe(true);
+    expect(isArc([['dp', 0, 0], ['dp', 0, 1], 'a'], 4)).toBe(false);
+    expect(isArc([['dp', 1, 0], ['dp', 1, 2], 'a'], 4)).toBe(true);
+    expect(isArc([['dp', 0, 0], ['other', 0, 2], 'a'], 1)).toBe(false);
+  });
+
+  it('makes room only above grids that have an arc in their first row', () => {
+    expect([...gridsWithArcs([step([[['dp', 0, 0], ['dp', 0, 2], 'a']])], layout)]).toEqual(['dp']);
+    expect(gridsWithArcs([step([])], layout).size).toBe(0);
+  });
+
+  it('explains only the colours in use, and puts the ones that mean the same together', () => {
+    expect(legendOf([step([], { '0,0': 'a', '0,1': 'b', '0,2': 'now' })])).toEqual([
+      { tones: ['now'], text: 'being filled' },
+      { tones: ['a', 'b'], text: 'read' },
+    ]);
+  });
+
+  it('does not give the answer away to a screen reader while a question is open', () => {
+    const { state } = step([]);
+    expect(describePicture(state, layout)).toBe('ways: 1, 2, 3');
+    expect(describePicture(state, layout, true)).toBe('ways: 1, 2, ?');
+  });
+
+  it('shows the lines of a block without their common indentation', () => {
+    const solution = { source: 'a\n    if x:\n        y\nb', blocks: [0, 1, 1, 2] };
+    expect(linesOfBlock(solution, 1)).toEqual(['if x:', '    y']);
+  });
+});
+
+describe('questions', () => {
+  const asked = all.flatMap(([, x]) => x.cases.flatMap((c) => c.steps.filter((s) => s.ask).map((s) => [x.title, c, s] as const)));
+
+  it('have one right answer, no doubles, and a reason for every wrong one', () => {
+    expect(asked.length).toBeGreaterThan(300);
+    for (const [title, , s] of asked) {
+      const { options, right } = s.ask!;
+      expect(new Set(options.map(([o]) => o)).size, title).toBe(options.length);
+      expect(options[right], title).toBeDefined();
+      options.forEach(([, reason], i) => i !== right && expect(reason, `${title}: ${s.ask!.q}`).not.toBe(''));
+    }
+  });
+
+  it('agree with the box they are about', () => {
+    for (const [title, c, s] of asked) {
+      const board = s.state.board;
+      if (!board?.now) continue;
+      const [grid, r, k] = board.now;
+      const value = String(board.grids[c.layout!.grids!.findIndex((g) => g.id === grid)].rows[r][k]);
+      const { options, right } = s.ask!;
+      if (options.every(([o]) => /^(-?\d+|T|F|∞)$/.test(o))) expect(options[right][0], `${title}: ${s.ask!.q}`).toBe(value);
     }
   });
 });

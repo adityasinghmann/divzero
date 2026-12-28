@@ -1,0 +1,385 @@
+import {
+  isArc,
+  type BoardGrid,
+  type BoardLayout,
+  type BoardState,
+  type BoardTone,
+  type GraphLayout,
+  type GraphState,
+  type GridLayout,
+} from '../../lib/explanations';
+
+const WIDTH = 360;
+const BAR_ROOM = 62;
+const ROOF = 9;
+
+const FILL: Record<BoardTone, string> = {
+  now: 'fill-yellow-400/35 stroke-yellow-300',
+  a: 'fill-sky-500/35 stroke-sky-300',
+  b: 'fill-fuchsia-500/35 stroke-fuchsia-300',
+  c: 'fill-orange-500/35 stroke-orange-300',
+  good: 'fill-green-500/35 stroke-green-300',
+  bad: 'fill-red-500/30 stroke-red-300',
+  base: 'fill-white/20 stroke-white/60',
+  out: 'fill-white/5 stroke-white/10',
+  hide: 'invisible',
+};
+const LINE: Partial<Record<BoardTone, string>> = {
+  now: 'stroke-yellow-300 fill-yellow-300',
+  a: 'stroke-sky-300 fill-sky-300',
+  b: 'stroke-fuchsia-300 fill-fuchsia-300',
+  c: 'stroke-orange-300 fill-orange-300',
+  good: 'stroke-green-300 fill-green-300',
+  bad: 'stroke-red-300 fill-red-300',
+};
+const PLAIN = 'fill-white/5 stroke-white/30';
+
+/** The size at which a text of this length fits the width, in a monospaced font. */
+const fit = (text: string | number, width: number, largest: number) =>
+  Math.min(largest, width / (Math.max(1, String(text).length) * 0.62));
+
+interface Placed extends GridLayout {
+  y: number; // top of the first row
+  titleY: number;
+  titleLines: string[];
+  row: number;
+  rise: number;
+  /** Column headings stand below a single row with arrows, which would otherwise cross them. */
+  below: boolean;
+}
+
+/** Puts the grids below each other, with room for what stands above their first row. */
+function stack(layout: BoardLayout, arcs: Set<string>): { placed: Placed[]; height: number } {
+  let y = layout.graph ? layout.graph.height + 6 : 2;
+  const placed: Placed[] = [];
+  for (const g of layout.grids ?? []) {
+    const row = g.size[0] > 7 ? 24 : 28;
+    const rise = g.look === 'stairs' ? Math.min(9, 72 / g.size[1]) : 0;
+    const titleY = y + 11;
+    const lines = g.title ? titleLines(g.title) : [];
+    if (g.title) y += 4 + 13 * lines.length;
+    if (arcs.has(g.id)) y += 24;
+    const below = g.cols !== undefined && g.size[0] === 1 && arcs.has(g.id);
+    if (g.cols && !below) y += 12;
+    if (g.look === 'house') y += ROOF;
+    if (g.look === 'bars') y += BAR_ROOM - row;
+    y += rise * (g.size[1] - 1);
+    placed.push({ ...g, y, titleY, titleLines: lines, row, rise, below });
+    y += row * g.size[0] + (below ? 21 : 9);
+  }
+  return { placed, height: y };
+}
+
+/** A long title takes a second line rather than smaller letters. */
+function titleLines(title: string, most = 54): string[] {
+  if (title.length <= most) return [title];
+  const cut = title.lastIndexOf(' ', Math.max(most, title.length / 2));
+  return [title.slice(0, cut), title.slice(cut + 1)];
+}
+
+interface BoardProps {
+  layout: BoardLayout;
+  board: BoardState;
+  /** Names of the grids that have an arrow within one row somewhere in this case. */
+  arcs: Set<string>;
+  /** Shows a question mark instead of the value being filled. */
+  hidden?: boolean;
+  label: string;
+}
+
+/** Draws tables, the graph above them, and arrows from the boxes that are read to the one being filled. */
+export default function Board({ layout, board, arcs, hidden, label }: BoardProps) {
+  const layouts = layout.grids ?? [];
+  const columns = Math.max(1, ...layouts.map((g) => g.size[1]));
+  const headWidth = Math.min(116, Math.max(0, ...layouts.flatMap((g) => g.heads ?? []).map((h) => h.length * 6.1 + 8)));
+  const cell = Math.min(42, (WIDTH - headWidth - 4) / columns);
+  const left = headWidth + (WIDTH - headWidth - cell * columns) / 2;
+
+  const { placed, height } = stack(layout, arcs);
+
+  const byName = new Map(placed.map((g) => [g.id, g]));
+  const topOf = (g: Placed, r: number, c: number) => g.y + r * g.row - c * g.rise;
+  const centre = ([name, r, c]: [string, number, number]) => {
+    const g = byName.get(name)!;
+    return { x: left + c * cell + cell / 2, y: topOf(g, r, c) + g.row / 2, top: topOf(g, r, c) + 1 };
+  };
+
+  return (
+    <svg
+      viewBox={`0 0 ${WIDTH} ${Math.ceil(height)}`}
+      role="img"
+      aria-label={label}
+      className="w-full max-w-xl mx-auto block font-mono select-none"
+    >
+      {layout.graph && board.graph && <Graph layout={layout.graph} state={board.graph} />}
+      {placed.map((g, i) => (
+        <Grid
+          key={g.id}
+          grid={g}
+          state={board.grids[i]}
+          left={left}
+          cell={cell}
+          now={board.now?.[0] === g.id ? [board.now[1], board.now[2]] : undefined}
+          hidden={hidden}
+          topOf={topOf}
+        />
+      ))}
+      {board.links.map((link) => {
+        const [from, to, tone] = link;
+        const a = centre(from);
+        const b = centre(to);
+        const arc = isArc(link, byName.get(from[0])!.size[0]);
+        const sameGrid = from[0] === to[0];
+        const near = sameGrid && Math.abs(from[1] - to[1]) < 2 && Math.abs(from[2] - to[2]) < 2;
+        return <Arrow key={`${from}>${to}>${board.now ?? ''}`} a={a} b={b} arc={arc} near={near} faint={!sameGrid} tone={tone} />;
+      })}
+    </svg>
+  );
+}
+
+type Point = { x: number; y: number; top: number };
+
+interface ArrowProps {
+  a: Point;
+  b: Point;
+  arc: boolean;
+  /** Between touching boxes: a short arrow across their border, clear of the values. */
+  near: boolean;
+  /** Between two grids: it passes over other things, so it stays in the background. */
+  faint: boolean;
+  tone: BoardTone;
+}
+
+function Arrow({ a, b, arc, near, faint, tone }: ArrowProps) {
+  let path: string;
+  let end: { x: number; y: number };
+  let angle: number;
+  if (arc) {
+    const middle = { x: (a.x + b.x) / 2, y: Math.min(a.top, b.top) - Math.min(38, 10 + Math.abs(b.x - a.x) * 0.22) };
+    end = { x: b.x, y: b.top - 1 };
+    path = `M${a.x} ${a.top} Q${middle.x} ${middle.y} ${end.x} ${end.y}`;
+    angle = Math.atan2(end.y - middle.y, end.x - middle.x);
+  } else if (near) {
+    angle = Math.atan2(b.y - a.y, b.x - a.x);
+    const middle = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+    const reach = 7.5;
+    end = { x: middle.x + Math.cos(angle) * reach, y: middle.y + Math.sin(angle) * reach };
+    path = `M${middle.x - Math.cos(angle) * reach} ${middle.y - Math.sin(angle) * reach} L${end.x} ${end.y}`;
+  } else {
+    angle = Math.atan2(b.y - a.y, b.x - a.x);
+    // Kept further from the middle sideways than up and down, because the values are wider than tall.
+    const start = { x: a.x + Math.cos(angle) * 13, y: a.y + Math.sin(angle) * 8.5 };
+    end = { x: b.x - Math.cos(angle) * 13, y: b.y - Math.sin(angle) * 8.5 };
+    path = `M${start.x} ${start.y} L${end.x} ${end.y}`;
+  }
+  const wing = (turn: number) =>
+    `${(end.x - Math.cos(angle + turn) * 6.5).toFixed(1)},${(end.y - Math.sin(angle + turn) * 6.5).toFixed(1)}`;
+  const colour = LINE[tone] ?? 'stroke-white/60 fill-white/60';
+  return (
+    <g className={`${colour} ${faint ? 'opacity-50' : ''}`}>
+      <path d={path} fill="none" strokeWidth={1.8} pathLength={1} className="arrow-draw" />
+      <polygon points={`${end.x},${end.y} ${wing(0.5)} ${wing(-0.5)}`} stroke="none" className="arrow-head" />
+    </g>
+  );
+}
+
+interface GridProps {
+  grid: Placed;
+  state: BoardGrid;
+  left: number;
+  cell: number;
+  now?: [number, number];
+  hidden?: boolean;
+  topOf: (g: Placed, r: number, c: number) => number;
+}
+
+function Grid({ grid, state, left, cell, now, hidden, topOf }: GridProps) {
+  const { look, row, cols, heads } = grid;
+  const gaps = new Set(grid.gaps?.map(([r, c]) => `${r},${c}`));
+  const emptyRow = (r: number) => state.rows[r].every((_, c) => gaps.has(`${r},${c}`));
+  const emptyColumn = (c: number) => state.rows.every((_, r) => gaps.has(`${r},${c}`));
+  const longestHead = Math.max(1, ...(cols ?? []).map((c) => c.length));
+  const highest = look === 'bars' ? Math.max(1, ...state.rows[0].map((v) => Math.abs(Number(v)) || 0)) : 1;
+
+  return (
+    <g>
+      {grid.titleLines.map((line, i) => (
+        <text key={i} x={2} y={grid.titleY + i * 13} fontSize={fit(line, WIDTH - 4, 10.5)} className="fill-white/70">
+          {line}
+        </text>
+      ))}
+      {cols?.map((name, c) => emptyColumn(c) ? null : (
+        <text
+          key={c}
+          x={left + c * cell + cell / 2}
+          y={grid.below ? grid.y + row + 11 : grid.y - 4 - (look === 'house' ? ROOF : 0) - (look === 'bars' ? BAR_ROOM - row : 0)}
+          textAnchor="middle"
+          fontSize={Math.min(10, (cell - 2) / (longestHead * 0.62))}
+          className={now?.[1] === c ? 'fill-yellow-300' : 'fill-white/60'}
+        >
+          {name}
+        </text>
+      ))}
+      {heads?.map((name, r) => emptyRow(r) ? null : (
+        <text
+          key={r}
+          x={left - 5}
+          y={topOf(grid, r, 0) + row / 2 + 3.5}
+          textAnchor="end"
+          fontSize={fit(name, 110, 10)}
+          className={now?.[0] === r ? 'fill-yellow-300' : 'fill-white/60'}
+        >
+          {name}
+        </text>
+      ))}
+      {state.rows.map((values, r) =>
+        values.map((value, c) => {
+          if (gaps.has(`${r},${c}`)) return null;
+          const x = left + c * cell;
+          const top = topOf(grid, r, c);
+          const tone = state.tones[`${r},${c}`];
+          const fill = tone ? FILL[tone] : PLAIN;
+          const isNow = now?.[0] === r && now[1] === c;
+          const shown = isNow && hidden ? '?' : value;
+          const dim = tone === 'out' ? 'fill-white/40' : 'fill-white';
+          if (look === 'bars') {
+            const ground = top + row;
+            const height = Math.max(2, (Math.abs(Number(value)) / highest) * (BAR_ROOM - 16));
+            return (
+              <g key={`${r},${c}`}>
+                <rect x={x + cell * 0.18} width={cell * 0.64} y={ground - height} height={height} className={fill} />
+                <text x={x + cell / 2} y={ground - height - 4} textAnchor="middle" fontSize={fit(value, cell, 11)} className={dim}>
+                  {value}
+                </text>
+              </g>
+            );
+          }
+          return (
+            <g key={`${r},${c}`}>
+              {look === 'stairs' && c > 0 && (
+                <rect x={x + 1} y={top + row - 1} width={cell - 2} height={c * grid.rise} className="fill-white/10" />
+              )}
+              {look === 'house' && (
+                <polygon points={`${x + 1},${top + 1} ${x + cell / 2},${top - ROOF + 1} ${x + cell - 1},${top + 1}`} className={fill} />
+              )}
+              {look === 'round' ? (
+                <ellipse cx={x + cell / 2} cy={top + row / 2} rx={Math.min(cell, 38) / 2 - 1.5} ry={row / 2 - 1.5} className={fill} />
+              ) : (
+                <rect x={x + 1} y={top + 1} width={cell - 2} height={row - 2} className={fill} />
+              )}
+              <text
+                key={String(shown)}
+                x={x + cell / 2}
+                y={top + row / 2 + 4.2}
+                textAnchor="middle"
+                fontSize={fit(shown, cell - 5, 13)}
+                className={`${dim} ${isNow ? 'box-pop font-bold' : ''}`}
+              >
+                {shown}
+              </text>
+            </g>
+          );
+        }),
+      )}
+    </g>
+  );
+}
+
+function Head({ from, to, back, tone }: { from: { x: number; y: number }; to: { x: number; y: number }; back: number; tone: BoardTone }) {
+  const angle = Math.atan2(to.y - from.y, to.x - from.x);
+  const at = (far: number, turn: number) =>
+    `${(to.x - Math.cos(angle) * back - Math.cos(angle + turn) * far).toFixed(1)},${(to.y - Math.sin(angle) * back - Math.sin(angle + turn) * far).toFixed(1)}`;
+  return <polygon points={`${at(0, 0)} ${at(9, 0.45)} ${at(9, -0.45)}`} stroke="none" className={LINE[tone] ?? 'fill-white/60'} />;
+}
+
+function Graph({ layout, state }: { layout: GraphLayout; state: GraphState }) {
+  const { nodes, edges, height } = layout;
+  // The closest two nodes on one level decide how wide a node may be.
+  const levels = new Map<number, number[]>();
+  for (const [x, y] of nodes) levels.set(y, [...(levels.get(y) ?? []), x].sort((p, q) => p - q));
+  const longest = Math.max(1, ...nodes.map(([, , label]) => label.length));
+  const wanted = Math.max(26, longest * 6.6 + 10);
+  const side = Math.min(wanted, 60) / 2 + 3;
+  const usable = WIDTH - 2 * side;
+  let gap = WIDTH;
+  for (const xs of levels.values()) for (let i = 1; i < xs.length; i++) gap = Math.min(gap, (xs[i] - xs[i - 1]) * usable);
+  const width = Math.min(wanted, Math.max(14, gap - 2));
+  const tall = Math.min(26, Math.max(18, width));
+  const hasSubs = Object.keys(state.subs).length > 0;
+  const at = (i: number) => ({
+    x: side + nodes[i][0] * usable,
+    y: tall / 2 + 2 + nodes[i][1] * (height - tall - 6 - (hasSubs ? 12 : 0)),
+  });
+
+  return (
+    <g>
+      {edges.map(([from, to], i) => {
+        const a = at(from);
+        const b = at(to);
+        const tone = state.edgeTones[i];
+        if (tone === 'hide') return null;
+        return (
+          <g key={i}>
+            <line
+              x1={a.x}
+              y1={a.y}
+              x2={b.x}
+              y2={b.y}
+              strokeWidth={tone && tone !== 'out' ? 2.4 : 1}
+              className={tone === 'out' ? 'stroke-white/10' : (tone && LINE[tone]) || 'stroke-white/30'}
+            />
+            {layout.directed && tone && tone !== 'out' && <Head from={a} to={b} back={tall / 2 + 1} tone={tone} />}
+          </g>
+        );
+      })}
+      {/* After every line, so that no line crosses a label. */}
+      {edges.map(([from, to, text], i) => {
+        if (!text) return null;
+        const a = at(from);
+        const b = at(to);
+        // A little off the middle, so that the labels of crossing edges do not cover each other.
+        const label = { x: a.x + (b.x - a.x) * 0.42, y: a.y + (b.y - a.y) * 0.42 };
+        return (
+          <g key={i}>
+            <rect x={label.x - text.length * 3.3 - 2} y={label.y - 7} width={text.length * 6.6 + 4} height={13} className="fill-black" />
+            <text x={label.x} y={label.y + 3.5} textAnchor="middle" fontSize={10} className="fill-white/80">
+              {text}
+            </text>
+          </g>
+        );
+      })}
+      {nodes.map(([, , label], i) => {
+        const { x, y } = at(i);
+        const tone = state.tones[i];
+        if (tone === 'hide') return null;
+        return (
+          <g key={i} className={tone === 'now' ? 'box-pop' : ''}>
+            <rect x={x - width / 2} y={y - tall / 2} width={width} height={tall} rx={tall / 2} className="fill-black" />
+            <rect
+              x={x - width / 2}
+              y={y - tall / 2}
+              width={width}
+              height={tall}
+              rx={tall / 2}
+              className={tone ? FILL[tone] : 'fill-white/10 stroke-white/50'}
+            />
+            <text
+              x={x}
+              y={y + 4}
+              textAnchor="middle"
+              fontSize={fit(label, width - 6, 12)}
+              className={tone === 'out' ? 'fill-white/40' : 'fill-white'}
+            >
+              {label}
+            </text>
+            {state.subs[i] && (
+              <text x={x} y={y + tall / 2 + 11} textAnchor="middle" fontSize={9.5} className="fill-white/80">
+                {state.subs[i]}
+              </text>
+            )}
+          </g>
+        );
+      })}
+    </g>
+  );
+}

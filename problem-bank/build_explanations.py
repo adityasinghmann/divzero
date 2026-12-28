@@ -3,6 +3,7 @@
     python3 problem-bank/build_explanations.py            check everything and write the JSON files
     python3 problem-bank/build_explanations.py --check    fail if the committed JSON is out of date
     ... --only container-with-most-water                  one problem (nothing stale is removed)
+    ... --fast                                            without the judge's tests, while writing
 
 Needs g++, a JDK and Python 3 (CI uses 3.13): every C++, Java and Python solution that is shown has to
 pass the same tests the judge uses. See explanations/engine.py for how an explanation is declared.
@@ -24,10 +25,19 @@ from build import copy, text_of, tests_of  # noqa: E402  (also fills core.PROBLE
 from core import PROBLEMS, render, segments  # noqa: E402
 import engine  # noqa: E402
 
+from board import formula  # noqa: E402
+
 import two_pointers  # noqa: E402,F401  (topic files fill engine.EXPLANATIONS)
+import dp_lines  # noqa: E402,F401
+import dp_knapsack  # noqa: E402,F401
+import dp_lis  # noqa: E402,F401
+import dp_grids  # noqa: E402,F401
+import dp_strings  # noqa: E402,F401
+import dp_intervals  # noqa: E402,F401
+import dp_states  # noqa: E402,F401
 
 OUT = ROOT.parent / "client/src/explanations"
-SCHEMA = 1
+SCHEMA = 2
 TIME_LIMIT_FACTOR = {"cpp": 1, "java": 2, "python": 4}
 
 
@@ -78,6 +88,10 @@ def explanation(p, x, solutions):
 
     source, blocks = solutions["python"]
     cases, shown = [], set()
+    if x["why"]:
+        steps = engine.opening(x["why"], f"{p['title']}, why")
+        cases.append(dict(label=x["why"]["label"], note=x["why"]["note"], input="", output="", steps=steps,
+                          layout=engine.lay_out(steps, f"{p['title']}, why")))
     for c in x["cases"]:
         where = f"{p['title']}, case {c['label']}"
         stdin = text_of(segments(p["spec"], c["args"]))
@@ -87,7 +101,8 @@ def explanation(p, x, solutions):
         for step in steps:
             shown |= {step["block"], *step.get("also", [])}
         cases.append(dict(label=c["label"], note=c["note"], input=input_line(p["spec"], c["args"]),
-                          output=expected, steps=steps))
+                          output=expected, steps=steps,
+                          **({"layout": engine.lay_out(steps, where)} if x["view"] == "board" else {})))
     assert cases[0]["steps"], p["title"]
 
     out = []
@@ -96,9 +111,14 @@ def explanation(p, x, solutions):
         assert fixed != (i in shown), f"{p['title']}: block {name} is {'' if fixed else 'never '}shown by the cases"
         out.append({"title": b["title"], "does": b["does"], **({"why": b["why"]} if b["why"] else {}),
                     **({"without": b["without"]} if b["without"] else {}), **({"fixed": True} if fixed else {})})
+    if x["recipe"]:
+        assert list(x["recipe"]) == list(engine.RECIPE), f"{p['title']}: recipe"
+    extra = dict(plain=x["plain"], slow=x["slow"], smaller=x["smaller"],
+                 rule=x["rule"] and formula(x["rule"]),
+                 recipe=x["recipe"] and [[engine.RECIPE[k], v] for k, v in x["recipe"].items()])
     return dict(
         schema=SCHEMA, id=p["id"], title=p["title"], view=x["view"], idea=x["idea"], time=x["time"], space=x["space"],
-        blocks=out,
+        **{k: v for k, v in extra.items() if v}, blocks=out,
         code={language: dict(source=source.rstrip("\n"), blocks=[-1 if b is None else names.index(b) for b in lines],
                              **({"note": x["notes"][language]} if language in x["notes"] else {}))
               for language, (source, lines) in solutions.items()},
@@ -121,7 +141,7 @@ def main():
         started = time.time()
         solutions = {language: engine.read_solution(p["slug"], language) for language in engine.FILES}
         done = explanation(p, x, solutions)
-        count = judge(p, solutions)
+        count = 0 if "--fast" in sys.argv else judge(p, solutions)
         body = json.dumps(done, ensure_ascii=False, separators=(",", ":")) + "\n"
         assert p["id"] + ".json" not in files, f"{p['title']} is explained twice"
         files[p["id"] + ".json"] = body

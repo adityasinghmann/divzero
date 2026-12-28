@@ -1,6 +1,7 @@
 """Explanations for the topic Two Pointers."""
 from types import SimpleNamespace
 
+from board import ask, formula
 from engine import MERGE, case, explain, picture, text
 
 
@@ -14,6 +15,22 @@ def paint(tones, tone, *cells):
     for i in cells:
         tones[i] = tone
     return tones
+
+
+def asking(frame, question):
+    """Adds a question to a step. question(e) gives (picture to look at, question) or None."""
+    def with_question(e):
+        step = frame(e)
+        extra = question(e) if isinstance(step, tuple) else None
+        if not extra or not extra[1]:
+            return step
+        return (*step, {**extra[1], "state": extra[0]})
+    return with_question
+
+
+def which(question, left, wrong, right="left", other="right"):
+    """A question with two answers. left: is the first one right? wrong: the mistake behind the other."""
+    return ask(question, right if left else other, (other if left else right, wrong))
 
 
 READ_ARRAY = text("Read the input",
@@ -45,6 +62,18 @@ def pal_skip(side):
     return frame
 
 
+def pal_question(e):
+    a, b = e.b.text[e.b.left], e.b.text[e.b.right]
+    skip = "a letter or digit" if a.isalnum() else "no letter or digit"
+    options = {"move left only": "'%s' at left counts, so it may not be skipped." % a,
+               "move right only": "'%s' at right counts, or left has to be settled first." % b,
+               "move both inward": "That is only right if both count and are equal.",
+               "stop: false": "That is only right if both count and differ."}
+    right = ("move left only" if not a.isalnum() else "move right only" if not b.isalnum() else
+             "move both inward" if a.lower() == b.lower() else "stop: false")
+    return ask(f"left is at '{a}' ({skip}), right is at '{b}'. What happens next?", right, *((o, w) for o, w in options.items() if o != right))
+
+
 def pal_done(e):
     v = e.b
     where = "The pointers have met" if v.left == v.right else "The pointers have crossed"
@@ -55,6 +84,8 @@ def pal_done(e):
 
 explain(
     "Valid Palindrome", "cells", "is_palindrome",
+    plain="A palindrome reads the same forwards and backwards. Decide whether a text is one, if you ignore spaces, punctuation, and capital letters.",
+    slow="Copy the letters into a new text, turn it around and compare. That is correct, but it needs room for two more copies of the text.",
     idea="Read the text from both ends at once. Step over anything that is not a letter or digit, and compare "
          "what is left in pairs. One pair that differs settles it.",
     time="O(n)", space="O(1)",
@@ -87,14 +118,16 @@ explain(
     frames={
         "init": lambda e: (f"Start with left at index 0 and right at index {e.a.right}.", pal(e.a)),
         "loop": lambda e: MERGE if e.b.left < e.b.right else None,
-        "skip-left": pal_skip("left"),
-        "skip-right": pal_skip("right"),
-        "mismatch": lambda e: (f"'{e.b.text[e.b.left]}' and '{e.b.text[e.b.right]}' differ, so this is not a "
+        "skip-left": asking(pal_skip("left"), lambda e: (pal(e.b), pal_question(e))),
+        "skip-right": asking(pal_skip("right"), lambda e: (pal(e.b), pal_question(e))),
+        "mismatch": asking(lambda e: (f"'{e.b.text[e.b.left]}' and '{e.b.text[e.b.right]}' differ, so this is not a "
                                "palindrome. Return false without checking the rest.",
                                {**pal(e.b, "bad"), "values": {"answer": "false"}}) if e.returned else None,
-        "match": lambda e: (f"'{e.b.text[e.b.left]}' and '{e.b.text[e.b.right]}' match"
+                           lambda e: (pal(e.b), pal_question(e))),
+        "match": asking(lambda e: (f"'{e.b.text[e.b.left]}' and '{e.b.text[e.b.right]}' match"
                             + (", ignoring case" if e.b.text[e.b.left] != e.b.text[e.b.right] else "")
                             + ". Move both pointers inward.", pal(e.b, "good")),
+                        lambda e: (pal(e.b), pal_question(e))),
         "done": pal_done,
     },
     cases=[
@@ -115,7 +148,19 @@ def pair_sum(e, tone=None, **values):
     if tone:
         tones = paint(tones, tone, v.left, v.right)
     return picture(v.nums, dict(left=v.left, right=v.right),
-                   dict(target=v.target, **({"sum": v.total} if hasattr(v, "total") else {}), **values), tones)
+                   dict(target=v.target, **values), tones,
+                   **({"formula": formula(f"{signed(v.nums[v.left], v.nums[v.right])} = {v.total}@now "
+                                          f"{'<' if v.total < v.target else '>' if v.total > v.target else '='} {v.target}")} if hasattr(v, "total") else {}))
+
+
+def pair_question(e):
+    v = e.b
+    if v.total == v.target:
+        return None
+    small = v.total < v.target
+    return pair_sum(SimpleNamespace(b=v)), which(
+        f"{signed(v.nums[v.left], v.nums[v.right])} = {v.total}, and the target is {v.target}. Which pointer moves?", small,
+        "The sum is too small. Moving right would make it even smaller." if small else "The sum is too large. Moving left would make it even larger.")
 
 
 def signed(*xs):
@@ -125,6 +170,8 @@ def signed(*xs):
 
 explain(
     "Two Sum in a Sorted Array", "cells", "two_sum",
+    plain="The numbers are sorted. Find the two that add up to the target, and say where they stand.",
+    slow="Try every pair. With 100,000 numbers those are about 5 billion pairs. Two pointers need at most 100,000 steps.",
     idea="Start with the smallest and the largest value. The order tells you which end to give up: a sum that is too "
          "small can only grow by moving left, and one that is too large can only shrink by moving right.",
     time="O(n)", space="O(1)",
@@ -160,12 +207,12 @@ explain(
         "found": lambda e: (f"{signed(e.b.nums[e.b.left], e.b.nums[e.b.right])} = {e.b.total}, exactly the target. "
                             f"Counted from 1, the positions are {e.result[0]} and {e.result[1]}.",
                             pair_sum(e, "good", answer=f"{e.result[0]} {e.result[1]}")) if e.returned else None,
-        "need-more": lambda e: (f"{signed(e.b.nums[e.b.left], e.b.nums[e.b.right])} = {e.b.total}, below {e.b.target}. "
+        "need-more": asking(lambda e: (f"{signed(e.b.nums[e.b.left], e.b.nums[e.b.right])} = {e.b.total}, below {e.b.target}. "
                                 f"{e.b.nums[e.b.left]} is too small even with the largest partner, so move left.",
-                                pair_sum(e, "active")) if e.a.left != e.b.left else None,
-        "need-less": lambda e: (f"{signed(e.b.nums[e.b.left], e.b.nums[e.b.right])} = {e.b.total}, above {e.b.target}. "
+                                pair_sum(e, "active")) if e.a.left != e.b.left else None, pair_question),
+        "need-less": asking(lambda e: (f"{signed(e.b.nums[e.b.left], e.b.nums[e.b.right])} = {e.b.total}, above {e.b.target}. "
                                 f"{e.b.nums[e.b.right]} is too large even with the smallest partner, so move right.",
-                                pair_sum(e, "active")),
+                                pair_sum(e, "active")), pair_question),
         "no-pair": lambda e: None,
     },
     cases=[
@@ -197,12 +244,22 @@ def triple(v, tone=None, only_i=False, bad=()):
     return picture(v.nums, pointers, {}, tones, out=[" ".join(map(str, t)) for t in getattr(v, "triples", [])])
 
 
+def triple_question(e):
+    v = e.b
+    small = v.total < 0
+    return triple(v), which(f"{three_values(v)} = {v.total}. It should be 0. Which pointer moves?", small,
+                            "The sum is too small, so a larger value is needed. Larger values are to the right of left." if small else
+                            "The sum is too large, so a smaller value is needed. Smaller values are to the left of right.")
+
+
 def three_values(v):
     return signed(v.nums[v.i], v.nums[v.left], v.nums[v.right])
 
 
 explain(
     "3Sum", "cells", "three_sum",
+    plain="Find all groups of three numbers that add up to 0. The same three values may appear only once in the answer.",
+    slow="Try every group of three. With 2000 numbers those are about 1.3 billion groups. This solution needs about 2 million steps.",
     idea="Sort the array. Fix the smallest value of the triple, and the rest is Two Sum in a sorted array. Because equal "
          "values now stand side by side, repeated triples can be skipped instead of removed afterwards.",
     time="O(n²)", space="O(1) besides the answer and the sort",
@@ -261,10 +318,10 @@ explain(
         if e.b.total == 0 else None,
         "skip-second": lambda e: (f"The next value is {e.b.nums[e.b.left]} again and would give the same triple. Move left past it.",
                                   triple(e.b, bad=(e.b.left,))) if e.a.left != e.b.left else None,
-        "need-more": lambda e: (f"{three_values(e.b)} = {e.b.total}, below 0. A larger value is needed, so move left.",
-                                triple(e.b)) if e.a.left != e.b.left else None,
-        "need-less": lambda e: (f"{three_values(e.b)} = {e.b.total}, above 0. A smaller value is needed, so move right.",
-                                triple(e.b)),
+        "need-more": asking(lambda e: (f"{three_values(e.b)} = {e.b.total}, below 0. A larger value is needed, so move left.",
+                                triple(e.b)) if e.a.left != e.b.left else None, triple_question),
+        "need-less": asking(lambda e: (f"{three_values(e.b)} = {e.b.total}, above 0. A smaller value is needed, so move right.",
+                                triple(e.b)), triple_question),
         "done": lambda e: ((f"Finished. {len(e.b.triples)} distinct triple{'s' if len(e.b.triples) != 1 else ''} found."
                             if e.b.triples else "Finished without finding a triple, so print EMPTY."),
                            picture(e.b.nums, {}, {}, None, out=[" ".join(map(str, t)) for t in e.b.triples] or ["EMPTY"])),
@@ -285,8 +342,10 @@ def walls(v, water=False, tone="active", drop=None):
     tones = paint(inside(len(v.height), v.left, v.right), tone, v.left, v.right)
     if drop is not None:
         tones = paint(tones, "bad", drop)
-    values = {"area": v.area} if water else {}
-    extra = {"span": [v.left, v.right, min(v.height[v.left], v.height[v.right])]} if water else {}
+    values = {}
+    low = min(v.height[v.left], v.height[v.right])
+    extra = dict(span=[v.left, v.right, low], formula=formula(f"{v.right - v.left} × min({v.height[v.left]},~{v.height[v.right]}) = {v.right - v.left} × {low} = {v.area}@now")
+                 ) if water else {}
     return picture(v.height, dict(left=v.left, right=v.right), dict(**values, best=v.best), tones, **extra)
 
 
@@ -301,6 +360,17 @@ def measure(e):
     else:
         said += f", so best stays {v.best}."
     return said, walls(v, water=True)
+
+
+def wall_question(e):
+    a, b = e.b.height[e.b.left], e.b.height[e.b.right]
+    if a == b:
+        return None
+    low, high = min(a, b), max(a, b)
+    return walls(e.b, water=True), which(
+        f"The walls are {a} and {b}. Which one can be given up?", a < b,
+        f"The wall of {high} may still find a better partner. The wall of {low} limits every container it is part of.",
+        "the left one", "the right one")
 
 
 def drop_left(e):
@@ -321,6 +391,8 @@ def drop_right(e):
 
 explain(
     "Container With Most Water", "bars", "max_area",
+    plain="Vertical walls stand in a row. Pick two of them so that the space between holds as much water as possible.",
+    slow="Measure every pair of walls. With 100,000 walls those are about 5 billion pairs. Two pointers measure at most 99,999.",
     idea="Start with the widest container. The lower wall decides how much it holds, so keeping that wall while the "
          "container gets narrower can never help. Drop it and look again.",
     time="O(n)", space="O(1)",
@@ -352,8 +424,8 @@ explain(
         "loop": lambda e: MERGE if e.b.left < e.b.right else (
             "The pointers have met. One wall cannot hold water, so the loop ends.", walls(e.b)),
         "area": measure,
-        "move-left": drop_left,
-        "move-right": drop_right,
+        "move-left": asking(drop_left, wall_question),
+        "move-right": asking(drop_right, wall_question),
         "done": lambda e: (f"Every wall was dropped only after its best container was measured. The answer is {e.b.best}.",
                            picture(e.b.height, {}, {"answer": e.b.best})),
     },
@@ -388,6 +460,20 @@ def pools(v, left, right):
     return [w if i < left or i > right else 0 for i, w in enumerate(settled)]
 
 
+def water_question(side):
+    def question(e):
+        b, a = e.b, e.a
+        i = getattr(b, side)
+        added, top = a.water - b.water, getattr(a, f"{side}_max")
+        if not added:
+            return None
+        return ({**terrain(b, pools(b, b.left, b.right), active=i)},
+                ask(f"The highest bar so far on the {side} is {top}, and the other side has a higher one. How much water stands on index {i}, height {b.height[i]}?", added,
+                    (top, f"The bar itself fills {b.height[i]} of that height.") if b.height[i] else (top + 1, "The water reaches up to the lower side and no further."),
+                    (max(b.height) - b.height[i], "The water runs over the lower side. The higher one does not count.")))
+    return question
+
+
 def settle(side):
     def frame(e):
         b, a = e.b, e.a
@@ -414,6 +500,8 @@ def settle(side):
 
 explain(
     "Trapping Rain Water", "bars", "trap",
+    plain="Bars of different heights stand side by side, and it rains. How much water stays between them?",
+    slow="For every bar, look left and right for the highest bar. With 100,000 bars that is about 10 billion looks. Two pointers look at each bar once.",
     idea="The water above a bar reaches the lower of the highest bars on its two sides. Working inward from the lower "
          "end, one of those two is always known already, so a single pass is enough.",
     time="O(n)", space="O(1)",
@@ -440,8 +528,8 @@ explain(
         "init": lambda e: ("Start at both ends. No water is counted yet.",
                            terrain(e.a, [0] * len(e.a.height))),
         "loop": lambda e: MERGE,
-        "left-side": settle("left"),
-        "right-side": settle("right"),
+        "left-side": asking(settle("left"), water_question("left")),
+        "right-side": asking(settle("right"), water_question("right")),
         "done": lambda e: (f"The pointers have met at the highest bar, which holds nothing. In total {e.b.water} "
                            f"unit{'s' if e.b.water != 1 else ''} of water stay.",
                            terrain(e.b, pools(e.b, 0, -1), final=True)),
@@ -475,6 +563,14 @@ def zero_seen(e):
     return f"read finds a 0. Leave it, and leave write at index {e.a.write}, where the next kept value will go.", packed(e.a, read, "bad")
 
 
+def keep_question(e):
+    x, r, w = e.b.nums[e.b.read], e.b.read, e.b.write
+    if x == 0 or r == w:
+        return None
+    return packed(e.b, r), ask(f"read finds {x}. Where does it go?", f"index {w}", (f"index {r}", "Then the zeros before it would stay in front."),
+                               ("the end", "The end is for the zeros. Kept values go to the front, in their order."))
+
+
 def keep(e):
     if e.a.write == e.b.write:
         return None
@@ -487,6 +583,8 @@ def keep(e):
 
 explain(
     "Move Zeroes", "cells", "move_zeroes",
+    plain="Move all zeros to the end of the array. The other numbers must keep their order, and no second array may be used.",
+    slow="Whenever a zero is found, shift everything after it by one place. With many zeros that is billions of moves. Two pointers go through the array once.",
     idea="Let one pointer read every value and another mark where the next kept value belongs. Everything before write "
          "is finished, and everything between write and read is 0.",
     time="O(n)", space="O(1)",
@@ -510,7 +608,7 @@ explain(
         "init": lambda e: ("write starts at index 0. The first value that is not 0 belongs there.",
                            picture(e.a.nums, dict(write=0))),
         "scan": zero_seen,
-        "keep": keep,
+        "keep": asking(keep, keep_question),
     },
     final=("output", lambda e: ("read has passed the end. All kept values are in front, in their original order.",
                                 picture(e.a.nums, {}, {}, ["good" if x else "done" for x in e.a.nums]))),
@@ -532,6 +630,17 @@ def flag(v):
     return picture(v.nums, dict(low=v.low, mid=v.mid, high=v.high), {}, tones)
 
 
+def flag_question(e):
+    if e.a.mid == e.b.mid and e.a.high == e.b.high:
+        return None
+    x = e.b.nums[e.b.mid]
+    options = {0: "low and mid", 1: "only mid", 2: "only high"}
+    mistakes = {0: "That is what happens for a 0.", 1: "That is what happens for a 1.", 2: "That is what happens for a 2."}
+    if x == 2:
+        mistakes[0], mistakes[1] = "The value coming back from the end is unchecked, so mid must stay and look at it.", "The 2 has to go to the back first."
+    return flag(e.b), ask(f"mid finds a {x}. Which pointers move?", options[x], *((options[k], mistakes[k]) for k in options if k != x))
+
+
 def two_found(e):
     if e.b.mid == e.b.high:
         return f"mid finds a 2. It is already at index {e.b.high}, so only high moves back. Nothing is left to check.", flag(e.a)
@@ -548,6 +657,8 @@ def zero_found(e):
 
 explain(
     "Sort Colors", "cells", "sort_colors",
+    plain="An array contains only 0s, 1s and 2s. Sort it in a single pass, without a second array.",
+    slow="Count the 0s, 1s and 2s, then write them back. That works, but it goes through the array twice.",
     idea="Keep three finished regions: 0s at the front, 1s after them, 2s at the back. mid looks at the first value that "
          "is not sorted yet and sends it to its region.",
     time="O(n), one pass", space="O(1)",
@@ -575,10 +686,10 @@ explain(
     frames={
         "init": lambda e: ("low and mid start at the front, high at the back. Nothing is sorted yet.", flag(e.a)),
         "loop": lambda e: MERGE,
-        "zero": zero_found,
-        "one": lambda e: ("mid finds a 1. It belongs in the middle, so only mid moves on.", flag(e.a))
-        if e.a.mid != e.b.mid else None,
-        "two": two_found,
+        "zero": asking(zero_found, flag_question),
+        "one": asking(lambda e: ("mid finds a 1. It belongs in the middle, so only mid moves on.", flag(e.a))
+                      if e.a.mid != e.b.mid else None, flag_question),
+        "two": asking(two_found, flag_question),
     },
     final=("output", lambda e: ("mid has passed high, so every value is in its region. The array is sorted.",
                                 picture(e.a.nums, {}, {}, [("zero", "one", "two")[x] for x in e.a.nums]))),
