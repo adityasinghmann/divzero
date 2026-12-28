@@ -28,7 +28,7 @@ jobs:
           done; exit 1
       - name: Use the API as real users
         if: always()
-        run: python3 .e2e/lag.py 2>&1 | tee .e2e/out/lag.txt
+        run: pip -q install playwright && playwright install --with-deps chromium >/dev/null 2>&1; python3 .e2e/first.py 2>&1 | tee .e2e/out/first.txt; docker compose -f docker-compose.prod.yml --env-file .env.production logs --no-color judge api | grep -E 'queued submissionId|Consumed SubmissionCreated|Compilation finished|Submission completed|Consumed SubmissionCompleted' | cut -d' ' -f1-4,14- | cut -c1-200 | tee .e2e/out/firstlog.txt >/dev/null
       - name: Logs and leftovers
         if: always()
         run: |
