@@ -1,0 +1,49 @@
+name: Temporary full-stack check
+on:
+  push:
+    branches: ["e2e/**"]
+permissions:
+  contents: write
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure throwaway secrets
+        run: |
+          s() { openssl rand -base64 48 | tr -d '/+=' | cut -c1-48; }
+          printf 'DOMAIN=localhost\nPOSTGRES_PASSWORD=%s\nREDIS_PASSWORD=%s\nJWT_SECRET=%s\nJUDGE_CONCURRENCY=2\n' "$(s)" "$(s)" "$(s)" > .env.production
+          mkdir -p .e2e/out; (nproc; free -m | sed -n 2p) | tee .e2e/out/machine.txt
+      - name: Deploy with the project's own script
+        run: |
+          # localhost gets a certificate from Caddy's own CA; trust it as a browser trusts Let's Encrypt.
+          ( for i in $(seq 1 600); do
+              if docker compose -f docker-compose.prod.yml --env-file .env.production exec -T caddy cat /data/caddy/pki/authorities/local/root.crt > /tmp/root.crt 2>/dev/null && [ -s /tmp/root.crt ]; then
+                sudo cp /tmp/root.crt /usr/local/share/ca-certificates/caddy.crt; sudo update-ca-certificates; break; fi; sleep 2; done ) &
+          for n in 1 2 3; do
+            start=$(date +%s)
+            if bash deploy/deploy.sh --no-pull; then echo "deploy attempt $n ok in $(( $(date +%s) - start )) s" | tee .e2e/out/deploy.txt; exit 0; fi
+            echo "deploy attempt $n failed" | tee -a .e2e/out/deploy-failures.txt; sleep 60
+          done; exit 1
+      - name: Use the API as real users
+        if: always()
+        run: python3 .e2e/api.py 2>&1 | tee .e2e/out/api.txt
+      - name: Use the site in a browser
+        if: always()
+        run: |
+          pip -q install playwright && playwright install --with-deps chromium >/dev/null 2>&1
+          python3 .e2e/ui.py 2>&1 | tee .e2e/out/ui.txt
+      - name: Logs and leftovers
+        if: always()
+        run: |
+          C="docker compose -f docker-compose.prod.yml --env-file .env.production"
+          { $C ps -a; echo; echo "containers left by the judge: $(docker ps -aq --filter ancestor=frolvlad/alpine-gxx | wc -l)"; echo "workspaces left: $(sudo ls /var/lib/divzero-workspaces | wc -l)"
+            echo "restarts:"; docker inspect -f '{{.Name}} {{.RestartCount}} oom={{.State.OOMKilled}}' $($C ps -aq); docker system df; } > .e2e/out/state.txt 2>&1
+          for s in api judge kafka postgres redis client caddy; do echo "== $s: $($C logs --no-color $s 2>&1 | wc -l) lines"; $C logs --no-color $s 2>&1 | grep -E " (ERROR|WARN) |ERROR:|FATAL|level\":\"error|Exception" | cut -c1-260 | sed -E 's/[0-9]{4}-[0-9]{2}-[0-9]{2}T?[ 0-9:.]*Z?//' | sort | uniq -c | sort -rn | head -12; done > .e2e/out/logs.txt 2>&1
+          cat .e2e/out/state.txt .e2e/out/logs.txt
+      - name: Store the results on this temporary branch
+        if: always()
+        run: |
+          git config user.name e2e; git config user.email e2e@localhost
+          git add -f .e2e/out && git commit -q -m "Results" && git push -q origin HEAD:${GITHUB_REF_NAME}
