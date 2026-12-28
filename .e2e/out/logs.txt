@@ -1,0 +1,19 @@
+== api: 1691 lines
+     10 api-1  |   INFO 1 --- [divzero-api] [ntainer#2-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-divzero-dead-letter-handler-1, groupId=divzero-dead-letter-handler] Request joining group due to: rebalance fai
+     10 api-1  |   INFO 1 --- [divzero-api] [ntainer#1-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-divzero-dead-letter-handler-3, groupId=divzero-dead-letter-handler] Request joining group due to: rebalance fai
+      9 api-1  |   INFO 1 --- [divzero-api] [ntainer#0-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-divzero-submission-completion-7462ca8c-103a-42d6-b7f5-8eee65519d53-2, groupId=divzero-submission-completion-746
+== judge: 2140 lines
+      6 judge-1  |   INFO 1 --- [divzero-api] [ntainer#2-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-divzero-dead-letter-handler-1, groupId=divzero-dead-letter-handler] Request joining group due to: rebalance f
+      5 judge-1  |   INFO 1 --- [divzero-api] [ntainer#3-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-divzero-dead-letter-handler-2, groupId=divzero-dead-letter-handler] Request joining group due to: rebalance f
+      5 judge-1  |   INFO 1 --- [divzero-api] [ntainer#1-1-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-divzero-judge-workers-5, groupId=divzero-judge-workers] Request joining group due to: rebalance failed due to
+      4 judge-1  |   INFO 1 --- [divzero-api] [ntainer#1-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-divzero-judge-workers-4, groupId=divzero-judge-workers] Request joining group due to: rebalance failed due to
+      4 judge-1  |   INFO 1 --- [divzero-api] [ntainer#0-0-C-1] o.a.k.c.c.internals.ConsumerCoordinator  : [Consumer clientId=consumer-divzero-submission-completion-9f6abbc2-c555-48d8-b3d8-265278eb98ac-3, groupId=divzero-submission-completion-9
+== kafka: 876 lines
+== postgres: 58 lines
+== redis: 10 lines
+== client: 19 lines
+== caddy: 74 lines
+      1 caddy-1  | {"level":"error","ts":1798443280.6601892,"logger":"http.log.error","msg":"dial tcp 172.18.0.6:3000: connect: connection refused","request":{"remote_ip":"172.18.0.1","remote_port":"43342","client_ip":"172.18.0.1","proto":"HTTP/2.0","method":"GET","ho
+      1 caddy-1  | {"level":"error","ts":1798443275.6254654,"logger":"http.log.error","msg":"dial tcp 172.18.0.6:3000: connect: connection refused","request":{"remote_ip":"172.18.0.1","remote_port":"43336","client_ip":"172.18.0.1","proto":"HTTP/2.0","method":"GET","ho
+      1 caddy-1  | {"level":"error","ts":1798443270.5781057,"logger":"http.log.error","msg":"dial tcp 172.18.0.6:3000: connect: connection refused","request":{"remote_ip":"172.18.0.1","remote_port":"42244","client_ip":"172.18.0.1","proto":"HTTP/2.0","method":"GET","ho
+      1 caddy-1  | {"level":"error","ts":1798443265.5448914,"logger":"http.log.error","msg":"dial tcp 172.18.0.6:3000: connect: connection refused","request":{"remote_ip":"172.18.0.1","remote_port":"42238","client_ip":"172.18.0.1","proto":"HTTP/2.0","method":"GET","ho
