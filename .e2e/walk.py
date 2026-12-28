@@ -14,7 +14,7 @@ async def main():
                 await r.fulfill(json=j)
             await c.route("**/api/**",api); await c.add_init_script("localStorage.setItem('dz_token','a.eyJpZCI6IjEiLCJuYW1lIjoiQSIsInVzZXJuYW1lIjoiYSJ9.c')")
             for pid in ids:
-                await g.goto("http://localhost:4173/problem/"+pid); await g.get_by_text("SHOW SOLUTION").click(); await g.wait_for_selector('section[aria-label="Animation"]')
+                await g.goto("http://localhost:4173/problem/"+pid); await g.get_by_text("SHOW SOLUTION").click(); await g.wait_for_selector('.monaco-editor',state='attached',timeout=60000); await g.wait_for_selector('section[aria-label="Animation"]')
                 r=await g.evaluate("""async()=>{const S=document.querySelector('section[aria-label="Animation"]');const out={steps:0,quiz:0,bad:[]};const tick=()=>new Promise(r=>{const c=new MessageChannel();c.port1.onmessage=()=>r();c.port2.postMessage(0)});
                  const q=[...S.querySelectorAll('button')].find(b=>b.textContent.includes('QUIZ'));if(q){q.click();await tick()}
                  const n=S.firstElementChild.children.length;
