@@ -26,7 +26,9 @@ FILES = {"cpp": "main.cpp", "java": "Main.java", "python": "main.py"}
 # Limits that keep a picture readable on a phone and a file small.
 MAX_CELLS = 18
 MAX_STEPS = 60
-MAX_CAPTION = 190
+MAX_CAPTION = 230
+MAX_COLS, MAX_ROWS = 13, 10
+MAX_QUESTIONS = 5
 MAX_LINE = 88
 
 EXPLANATIONS = []
@@ -54,16 +56,26 @@ def case(label, note, *args):
     return dict(label=label, note=note, args=args)
 
 
-def explain(title, view, function, idea, time, space, blocks, frames, cases, notes=None, final=None):
+def explain(title, view, function, idea, time, space, blocks, frames, cases, notes=None, final=None,
+            plain=None, slow=None, recipe=None, rule=None, smaller=None, why=None):
     """
-    view: "cells" or "bars". function: the function in main.py whose run is recorded.
+    plain: the task in everyday words. slow: what the obvious solution costs.
+    recipe: the five answers of a dynamic programming solution (see RECIPE). rule: its formula, for
+    board.formula. smaller: how to save memory. why: an opening case from board.why_tree or board.intro.
+    view: "cells", "bars" or "board" (see board.py). function: the function in main.py whose run is recorded.
     frames: {block: f(e)}, where e has the variables before (e.b) and after (e.a) the block, whether
-    it returned from the function (e.returned) and with what (e.result). f returns (caption, picture),
-    a list of those, None to show nothing, or MERGE.
+    it returned from the function (e.returned) and with what (e.result). f returns (caption, picture)
+    or (caption, picture, question from board.ask), a list of those, None to show nothing, or MERGE.
     final: (block, f(e)) adds a last step after the function has finished.
     """
     EXPLANATIONS.append(dict(title=title, view=view, function=function, idea=idea, time=time, space=space,
-                             blocks=blocks, frames=frames, cases=cases, notes=notes or {}, final=final))
+                             blocks=blocks, frames=frames, cases=cases, notes=notes or {}, final=final,
+                             plain=plain, slow=slow, recipe=recipe, rule=rule, smaller=smaller, why=why))
+
+
+# The questions every dynamic programming solution answers, in this order.
+RECIPE = dict(box="What does one box mean?", choice="What is the last choice?", start="What is known at the start?",
+              order="In which order are the boxes filled?", answer="Where is the answer?")
 
 
 # ── Solutions ────────────────────────────────────────────────────────────────
@@ -94,7 +106,7 @@ def snapshot(frame):
 def record(source, blocks, function, stdin):
     """Runs the program and returns (its output, [(block, event)]) for the traced function."""
     code = compile(source, "<solution>", "exec")
-    events, group = [], None
+    events, group, last = [], None, None
 
     def close(after, returned=False, result=None):
         nonlocal group
@@ -104,13 +116,16 @@ def record(source, blocks, function, stdin):
         group = None
 
     def trace(frame, event, arg):
-        nonlocal group
+        nonlocal group, last
         if frame.f_code.co_filename != "<solution>" or frame.f_code.co_name != function:
             return None
         if event == "line":
             line, block = frame.f_lineno, blocks[frame.f_lineno - 1]
-            # A line seen again means the loop came round: that is a new step.
-            if group is None or block != group["block"] or line in group["lines"]:
+            # A line seen again means the loop came round: that is a new step. The same line twice in
+            # a row is only a comprehension at work.
+            again = line in group["lines"] and line != last if group else True
+            last = line
+            if again or block != group["block"]:
                 now = snapshot(frame)
                 close(now)
                 group = dict(block=block, before=now, lines=set())
@@ -159,7 +174,7 @@ def steps_of(x, source, blocks, stdin, where):
     steps, merged = [], []
 
     def add(block, frame):
-        caption, state = frame
+        caption, state = frame[:2]
         assert len(caption) <= MAX_CAPTION, f"{where}: caption of {len(caption)} characters: {caption}"
         assert len(state["cells"]) <= MAX_CELLS, f"{where}: {len(state['cells'])} cells"
         for name, index in state["pointers"].items():
@@ -167,6 +182,8 @@ def steps_of(x, source, blocks, stdin, where):
         for key in ("tones", "pool"):
             assert key not in state or len(state[key]) == len(state["cells"]), f"{where}: {key}"
         steps.append(dict(block=order[block], text=caption, state=state))
+        if len(frame) > 2 and frame[2]:
+            steps[-1]["ask"] = frame[2]
         also = sorted({order[b] for b in merged if b != block})
         if also:
             steps[-1]["also"] = also
@@ -181,6 +198,71 @@ def steps_of(x, source, blocks, stdin, where):
                 add(block, one)
     if x["final"]:
         merged.clear()
-        add(x["final"][0], x["final"][1](events[-1][1]))
+        frame = x["final"][1](events[-1][1])
+        for one in frame if isinstance(frame, list) else [frame]:
+            add(x["final"][0], one)
     assert 2 <= len(steps) <= MAX_STEPS, f"{where}: {len(steps)} steps"
-    return output, with_ids(steps)
+    few_questions(steps)
+    return output, steps if x["view"] == "board" else with_ids(steps)
+
+
+def few_questions(steps):
+    """Keeps a handful of questions, spread over the case. The first box is a poor place to ask."""
+    asking = [i for i, s in enumerate(steps) if "ask" in s]
+    if len(asking) > MAX_QUESTIONS:
+        gap = (len(asking) - 1) / MAX_QUESTIONS
+        keep = {asking[round((k + 1) * gap)] for k in range(MAX_QUESTIONS)}
+        for i in asking:
+            if i not in keep:
+                del steps[i]["ask"]
+
+
+# ── Boards ───────────────────────────────────────────────────────────────────
+
+def lay_out(steps, where):
+    """Checks the boards of one case and moves what never changes into a layout, which it returns."""
+    from board import NO, TONES
+    layout = None
+    for n, step in enumerate(steps):
+        b = step["state"]["board"]
+        fixed, drawn = {}, dict(links=b["links"], grids=[])
+        for g in b["grids"]:
+            rows, width = g["rows"], len(g["rows"][0])
+            assert all(len(r) == width for r in rows), f"{where}, step {n}: {g['id']} is not a rectangle"
+            assert width <= MAX_COLS and len(rows) <= MAX_ROWS, f"{where}: {g['id']} is {len(rows)} x {width}"
+            assert g["cols"] is None or len(g["cols"]) == width, f"{where}: columns of {g['id']}"
+            assert g["heads"] is None or len(g["heads"]) == len(rows), f"{where}: row headings of {g['id']}"
+            for (r, c), tone in g["tones"].items():
+                assert tone in TONES and 0 <= r < len(rows) and 0 <= c < width, f"{where}, step {n}: {g['id']} {r, c} {tone}"
+            fixed.setdefault("grids", []).append(
+                {k: v for k, v in dict(id=g["id"], title=g["title"], cols=g["cols"], heads=g["heads"],
+                                       look=None if g["look"] == "cells" else g["look"], size=[len(rows), width],
+                                       gaps=[[r, c] for r, row in enumerate(rows) for c, v in enumerate(row) if v is NO] or None,
+                                       ).items() if v is not None})
+            drawn["grids"].append(dict(rows=[["" if v is NO else v for v in row] for row in rows],
+                                       tones={f"{r},{c}": t for (r, c), t in g["tones"].items()}))
+        sizes = {g["id"]: g["size"] for g in fixed.get("grids", [])}
+        for name, r, c in [p for a, z, _ in b["links"] for p in (a, z)] + ([b["now"]] if "now" in b else []):
+            assert 0 <= r < sizes[name][0] and 0 <= c < sizes[name][1], f"{where}, step {n}: no box {name} {r, c}"
+        if "now" in b:
+            drawn["now"] = b["now"]
+        if "graph" in b:
+            g = b["graph"]
+            fixed["graph"] = dict(nodes=g["nodes"], edges=g["edges"], height=g["height"],
+                                  **({"directed": True} if g["directed"] else {}))
+            drawn["graph"] = {k: {str(i): v for i, v in g[k].items() if v} for k in ("tones", "edgeTones", "subs")}
+        step["state"]["board"] = drawn
+        assert layout in (None, fixed), f"{where}, step {n}: the layout changes:\n{layout}\n{fixed}"
+        layout = fixed
+    return layout
+
+
+def opening(why, where):
+    """The case built by board.why_tree or board.intro: steps that belong to no line of code."""
+    steps = []
+    for frame in why["steps"]:
+        assert len(frame[0]) <= MAX_CAPTION, f"{where}: caption of {len(frame[0])} characters: {frame[0]}"
+        steps.append(dict(block=-1, text=frame[0], state=frame[1]))
+        if len(frame) > 2 and frame[2]:
+            steps[-1]["ask"] = frame[2]
+    return steps
