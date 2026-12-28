@@ -18,11 +18,11 @@ export default function Landing() {
       {/* Hero */}
       <main className="flex-1 max-w-7xl mx-auto px-4 py-20 w-full">
         <div className="border border-white/20 p-10 mb-12">
-          <p className="font-mono text-xs text-white/40 tracking-widest mb-4">
+          <p className="font-mono text-xs text-white/60 tracking-widest mb-4">
             COMPETITIVE PROGRAMMING PLATFORM
           </p>
           <h1 className="font-mono text-5xl font-bold tracking-tight mb-4">
-            DIV<span className="text-white/30">/</span>ZERO
+            DIV<span className="text-white/50">/</span>ZERO
           </h1>
           <p className="text-white/50 text-sm max-w-md mb-8 leading-relaxed">
             A no-frills arena for competitive programming. Read the problem,
@@ -63,7 +63,7 @@ export default function Landing() {
               <p className="font-mono text-xs font-bold tracking-widest text-white mb-2">
                 {s.label}
               </p>
-              <p className="text-white/40 text-xs leading-relaxed">{s.desc}</p>
+              <p className="text-white/60 text-xs leading-relaxed">{s.desc}</p>
             </div>
           ))}
         </div>

@@ -35,12 +35,12 @@ export default function Navbar() {
         <div className="flex items-center gap-2 sm:gap-4 shrink-0">
           <Link
             to="/"
-            className="font-mono text-base font-bold tracking-tight text-white hover:text-white/70 transition-colors"
+            className="font-mono text-base font-bold tracking-tight text-white hover:text-white/90 transition-colors"
           >
-            DIV<span className="text-white/40">/</span>ZERO
+            DIV<span className="text-white/60">/</span>ZERO
           </Link>
           {/* On a phone only the dot is shown; the text stays available to screen readers. */}
-          <div className="flex items-center gap-1.5 font-mono text-[9px] tracking-widest text-white/40 select-none whitespace-nowrap sm:border border-white/10 sm:px-2 sm:py-0.5 rounded sm:bg-white/5">
+          <div className="flex items-center gap-1.5 font-mono text-[9px] tracking-widest text-white/60 select-none whitespace-nowrap sm:border border-white/10 sm:px-2 sm:py-0.5 rounded sm:bg-white/5">
             <span
               className={`h-1.5 w-1.5 rounded-full transition-all duration-300 ${
                 isOnline === null
@@ -95,9 +95,9 @@ export default function Navbar() {
                 </NavLink>
               )}
 
-              <span className="hidden sm:inline text-white/30">|</span>
+              <span className="hidden sm:inline text-white/50">|</span>
 
-              <span className="hidden sm:inline text-white/40 truncate max-w-40">{user.username}</span>
+              <span className="hidden sm:inline text-white/60 truncate max-w-40">{user.username}</span>
 
               <button
                 onClick={handleLogout}

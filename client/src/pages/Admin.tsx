@@ -38,9 +38,9 @@ export default function Admin() {
       <main className="flex-1 max-w-4xl mx-auto px-4 py-10 w-full flex flex-col gap-10">
         {/* Page header */}
         <div>
-          <p className="font-mono text-xs text-white/30 tracking-widest mb-1">DASHBOARD</p>
+          <p className="font-mono text-xs text-white/50 tracking-widest mb-1">DASHBOARD</p>
           <h1 className="font-mono text-lg font-bold">ADMIN</h1>
-          <p className="font-mono text-xs text-white/30 mt-1">{user?.username}</p>
+          <p className="font-mono text-xs text-white/50 mt-1">{user?.username}</p>
         </div>
 
         {/* ── Form 1: Create Problem ── */}
@@ -122,7 +122,7 @@ function CreateProblemForm({
     <section>
       {/* Section header */}
       <div className="border border-white/20 border-b-0 px-5 pt-5 pb-3">
-        <p className="font-mono text-xs text-white/30 tracking-widest mb-0.5">FORM 01</p>
+        <p className="font-mono text-xs text-white/50 tracking-widest mb-0.5">FORM 01</p>
         <h2 className="font-mono text-sm font-bold">CREATE PROBLEM</h2>
       </div>
 
@@ -136,7 +136,7 @@ function CreateProblemForm({
         />
 
         <div className="flex flex-col gap-1.5">
-          <label htmlFor="prob-desc" className="font-mono text-xs text-white/40 tracking-widest">
+          <label htmlFor="prob-desc" className="font-mono text-xs text-white/60 tracking-widest">
             DESCRIPTION
           </label>
           <textarea
@@ -164,7 +164,7 @@ function CreateProblemForm({
         {/* Judging limits */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="prob-time" className="font-mono text-xs text-white/40 tracking-widest">
+            <label htmlFor="prob-time" className="font-mono text-xs text-white/60 tracking-widest">
               TIME LIMIT (MS)
             </label>
             <input
@@ -178,11 +178,11 @@ function CreateProblemForm({
               required
               className="bg-black border border-white/20 focus:border-white/60 outline-none px-3 py-2 text-sm font-mono text-white transition-colors"
             />
-            <span className="font-mono text-[10px] text-white/25">100 – 15000</span>
+            <span className="font-mono text-[10px] text-white/50">100 – 15000</span>
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="prob-mem" className="font-mono text-xs text-white/40 tracking-widest">
+            <label htmlFor="prob-mem" className="font-mono text-xs text-white/60 tracking-widest">
               MEMORY LIMIT (MB)
             </label>
             <input
@@ -196,11 +196,11 @@ function CreateProblemForm({
               required
               className="bg-black border border-white/20 focus:border-white/60 outline-none px-3 py-2 text-sm font-mono text-white transition-colors"
             />
-            <span className="font-mono text-[10px] text-white/25">16 – 1024</span>
+            <span className="font-mono text-[10px] text-white/50">16 – 1024</span>
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="prob-diff" className="font-mono text-xs text-white/40 tracking-widest">
+            <label htmlFor="prob-diff" className="font-mono text-xs text-white/60 tracking-widest">
               DIFFICULTY
             </label>
             <select
@@ -276,18 +276,18 @@ function CreateTestForm({
     <section>
       {/* Section header */}
       <div className="border border-white/20 border-b-0 px-5 pt-5 pb-3">
-        <p className="font-mono text-xs text-white/30 tracking-widest mb-0.5">FORM 02</p>
+        <p className="font-mono text-xs text-white/50 tracking-widest mb-0.5">FORM 02</p>
         <h2 className="font-mono text-sm font-bold">CREATE TEST CASE</h2>
       </div>
 
       <form onSubmit={handleSubmit} className="border border-white/20 px-5 py-5 flex flex-col gap-5">
         {/* Problem selector */}
         <div className="flex flex-col gap-1.5">
-          <label htmlFor="test-problem" className="font-mono text-xs text-white/40 tracking-widest">
+          <label htmlFor="test-problem" className="font-mono text-xs text-white/60 tracking-widest">
             PROBLEM
           </label>
           {problems.length === 0 ? (
-            <p className="font-mono text-xs text-white/30 italic">No problems yet — create one first.</p>
+            <p className="font-mono text-xs text-white/50 italic">No problems yet — create one first.</p>
           ) : (
             <select
               id="test-problem"
@@ -308,7 +308,7 @@ function CreateTestForm({
         {/* Input / Output side by side */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="test-input" className="font-mono text-xs text-white/40 tracking-widest">
+            <label htmlFor="test-input" className="font-mono text-xs text-white/60 tracking-widest">
               INPUT
             </label>
             <textarea
@@ -322,7 +322,7 @@ function CreateTestForm({
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="test-output" className="font-mono text-xs text-white/40 tracking-widest">
+            <label htmlFor="test-output" className="font-mono text-xs text-white/60 tracking-widest">
               EXPECTED OUTPUT
             </label>
             <textarea
@@ -346,7 +346,7 @@ function CreateTestForm({
           />
           <span>
             SAMPLE TEST
-            <span className="block text-[10px] text-white/30 mt-0.5">
+            <span className="block text-[10px] text-white/50 mt-0.5">
               Shown to every user on the problem page. Leave unchecked to keep the test hidden.
             </span>
           </span>
@@ -385,7 +385,7 @@ function Field({
 }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="font-mono text-xs text-white/40 tracking-widest">
+      <label htmlFor={id} className="font-mono text-xs text-white/60 tracking-widest">
         {label}
       </label>
       <input
@@ -448,13 +448,13 @@ function UserList({ token }: { token: string | null }) {
   return (
     <section className="mb-10">
       <div className="border border-white/20 border-b-0 px-5 pt-5 pb-3">
-        <p className="font-mono text-xs text-white/30 tracking-widest mb-0.5">DASHBOARD 03</p>
+        <p className="font-mono text-xs text-white/50 tracking-widest mb-0.5">DASHBOARD 03</p>
         <h2 className="font-mono text-sm font-bold">REGISTERED USERS</h2>
       </div>
 
       <div className="border border-white/20 px-5 py-5 flex flex-col gap-4">
         {loading && (
-          <p className="font-mono text-xs text-white/30 animate-pulse">LOADING USERS...</p>
+          <p className="font-mono text-xs text-white/50 animate-pulse">LOADING USERS...</p>
         )}
 
         {error && (
@@ -468,16 +468,16 @@ function UserList({ token }: { token: string | null }) {
             <table className="w-full text-left border-collapse font-mono text-xs">
               <thead>
                 <tr className="bg-white/5 border-b border-white/10">
-                  <th className="px-4 py-2 text-white/40 font-bold border-r border-white/10">ID</th>
-                  <th className="px-4 py-2 text-white/40 font-bold border-r border-white/10">NAME</th>
-                  <th className="px-4 py-2 text-white/40 font-bold border-r border-white/10">USERNAME</th>
-                  <th className="px-4 py-2 text-white/40 font-bold">ROLE</th>
+                  <th className="px-4 py-2 text-white/60 font-bold border-r border-white/10">ID</th>
+                  <th className="px-4 py-2 text-white/60 font-bold border-r border-white/10">NAME</th>
+                  <th className="px-4 py-2 text-white/60 font-bold border-r border-white/10">USERNAME</th>
+                  <th className="px-4 py-2 text-white/60 font-bold">ROLE</th>
                 </tr>
               </thead>
               <tbody>
                 {users.length === 0 ? (
                   <tr>
-                    <td colSpan={4} className="px-4 py-4 text-center text-white/20">
+                    <td colSpan={4} className="px-4 py-4 text-center text-white/50">
                       NO USERS REGISTERED
                     </td>
                   </tr>

@@ -1,6 +1,7 @@
 import { useEffect, useState, useRef, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import Editor, { type OnMount } from '@monaco-editor/react';
+import type { OnMount } from '@monaco-editor/react';
+import CodeEditor from '../components/editor/CodeEditor';
 import Navbar from '../components/Navbar';
 import SolutionPanel from '../components/explanation/SolutionPanel';
 import { api, submissionWatchDeps } from '../lib/api';
@@ -76,6 +77,8 @@ function ProblemView() {
   const [connection, setConnection] = useState<ConnectionState>('live');
 
   const [language, setLanguage] = useState<Language>(savedLanguage);
+  // Until the editor is up there is no code of the user's to submit, only the starter.
+  const [editorReady, setEditorReady] = useState(false);
   const editorRef = useRef<Parameters<OnMount>[0] | null>(null);
   // Cleared on unmount so a submit response that arrives late does not update a dead page.
   const mountedRef = useRef(true);
@@ -233,7 +236,7 @@ function ProblemView() {
 
       {loadingProblem ? (
         <div className="flex-1 flex items-center justify-center">
-          <p className="font-mono text-xs text-white/30 animate-pulse">LOADING...</p>
+          <p className="font-mono text-xs text-white/50 animate-pulse">LOADING...</p>
         </div>
       ) : loadError ? (
         <div className="flex-1 flex items-center justify-center px-4">
@@ -248,7 +251,7 @@ function ProblemView() {
           <div className="lg:w-[42%] border-r border-white/20 overflow-y-auto flex flex-col">
             {/* Title */}
             <div className="border-b border-white/20 px-5 py-4">
-              <p className="font-mono text-xs text-white/30 tracking-widest mb-1">PROBLEM</p>
+              <p className="font-mono text-xs text-white/50 tracking-widest mb-1">PROBLEM</p>
               <h2 className="font-mono text-base font-bold">{problem?.title}</h2>
               {problem && (
                 <div className="flex flex-wrap items-center gap-2 mt-3">
@@ -259,10 +262,10 @@ function ProblemView() {
                   >
                     {problem.difficulty}
                   </span>
-                  <span className="font-mono text-[10px] text-white/40 border border-white/15 px-1.5 py-0.5">
+                  <span className="font-mono text-[10px] text-white/60 border border-white/15 px-1.5 py-0.5">
                     {problem.timeLimitMs} MS
                   </span>
-                  <span className="font-mono text-[10px] text-white/40 border border-white/15 px-1.5 py-0.5">
+                  <span className="font-mono text-[10px] text-white/60 border border-white/15 px-1.5 py-0.5">
                     {problem.memoryLimitMb} MB
                   </span>
                 </div>
@@ -284,7 +287,7 @@ function ProblemView() {
             <div className={showSolution ? 'hidden' : 'flex-1 flex flex-col'}>
               {/* Description */}
               <div className="px-5 py-4 border-b border-white/20">
-                <p className="font-mono text-xs text-white/40 tracking-widest mb-3">DESCRIPTION</p>
+                <p className="font-mono text-xs text-white/60 tracking-widest mb-3">DESCRIPTION</p>
                 <p className="text-sm text-white/70 leading-relaxed whitespace-pre-wrap">
                   {problem?.description}
                 </p>
@@ -293,22 +296,22 @@ function ProblemView() {
               {/* Sample test cases */}
               {sampleTests.length > 0 && (
                 <div className="px-5 py-4">
-                  <p className="font-mono text-xs text-white/40 tracking-widest mb-4">SAMPLE TESTS</p>
+                  <p className="font-mono text-xs text-white/60 tracking-widest mb-4">SAMPLE TESTS</p>
                   <div className="flex flex-col gap-4">
                     {sampleTests.map((t, i) => (
                       <div key={t.id} className="border border-white/15">
-                        <div className="font-mono text-xs text-white/30 px-3 py-1.5 border-b border-white/15 bg-white/5">
+                        <div className="font-mono text-xs text-white/50 px-3 py-1.5 border-b border-white/15 bg-white/5">
                           SAMPLE {i + 1}
                         </div>
                         <div className="grid grid-cols-2 divide-x divide-white/15">
                           <div className="p-3">
-                            <p className="font-mono text-xs text-white/30 mb-1">INPUT</p>
+                            <p className="font-mono text-xs text-white/50 mb-1">INPUT</p>
                             <pre className="font-mono text-xs text-white/80 whitespace-pre-wrap break-all">
                               {t.input}
                             </pre>
                           </div>
                           <div className="p-3">
-                            <p className="font-mono text-xs text-white/30 mb-1">OUTPUT</p>
+                            <p className="font-mono text-xs text-white/50 mb-1">OUTPUT</p>
                             <pre className="font-mono text-xs text-white/80 whitespace-pre-wrap break-all">
                               {t.correctOutput}
                             </pre>
@@ -323,28 +326,28 @@ function ProblemView() {
               {/* Admin-only view of all test cases */}
               {user?.isAdmin && tests.length > 0 && (
                 <div className="px-5 py-4 border-t border-white/20">
-                  <p className="font-mono text-xs text-white/40 tracking-widest mb-4">
+                  <p className="font-mono text-xs text-white/60 tracking-widest mb-4">
                     TEST SUITE (ADMIN ONLY — {tests.length} CASES)
                   </p>
                   <div className="flex flex-col gap-4">
                     {tests.map((t, i) => (
                       <details key={t.id} className="border border-white/15 group">
-                        <summary className="font-mono text-xs text-white/30 px-3 py-2 bg-white/5 cursor-pointer hover:bg-white/10 transition-colors flex items-center justify-between">
+                        <summary className="font-mono text-xs text-white/50 px-3 py-2 bg-white/5 cursor-pointer hover:bg-white/10 transition-colors flex items-center justify-between">
                           <span>
                             TEST CASE #{i + 1} ({t.id}) · {t.sample ? 'SAMPLE' : 'HIDDEN'}
                           </span>
-                          <span className="text-[10px] text-white/20 group-open:hidden">▶ SHOW</span>
-                          <span className="text-[10px] text-white/20 hidden group-open:inline">▼ HIDE</span>
+                          <span className="text-[10px] text-white/50 group-open:hidden">▶ SHOW</span>
+                          <span className="text-[10px] text-white/50 hidden group-open:inline">▼ HIDE</span>
                         </summary>
                         <div className="grid grid-cols-2 divide-x divide-white/15 border-t border-white/15">
                           <div className="p-3">
-                            <p className="font-mono text-xs text-white/30 mb-1">INPUT</p>
+                            <p className="font-mono text-xs text-white/50 mb-1">INPUT</p>
                             <pre className="font-mono text-xs text-white/80 whitespace-pre-wrap break-all">
                               {t.input || '(empty)'}
                             </pre>
                           </div>
                           <div className="p-3">
-                            <p className="font-mono text-xs text-white/30 mb-1">OUTPUT</p>
+                            <p className="font-mono text-xs text-white/50 mb-1">OUTPUT</p>
                             <pre className="font-mono text-xs text-white/80 whitespace-pre-wrap break-all">
                               {t.correctOutput || '(empty)'}
                             </pre>
@@ -358,9 +361,9 @@ function ProblemView() {
 
               {/* Submissions history */}
               <div className="px-5 py-4 border-t border-white/20 mt-auto">
-                <p className="font-mono text-xs text-white/40 tracking-widest mb-3">MY SUBMISSIONS</p>
+                <p className="font-mono text-xs text-white/60 tracking-widest mb-3">MY SUBMISSIONS</p>
                 {submissions.length === 0 ? (
-                  <p className="font-mono text-xs text-white/20">No submissions yet.</p>
+                  <p className="font-mono text-xs text-white/50">No submissions yet.</p>
                 ) : (
                   <div className="flex flex-col gap-1">
                     {submissions.map((s) => (
@@ -368,7 +371,7 @@ function ProblemView() {
                         <span className={`font-mono text-xs font-bold ${verdictColor(s.verdict)}`}>
                           {s.verdict.toUpperCase()}
                         </span>
-                        <span className="font-mono text-xs text-white/30 text-right">
+                        <span className="font-mono text-xs text-white/50 text-right">
                           {languageLabel(s.language)} · {new Date(s.time).toLocaleString()}
                         </span>
                       </div>
@@ -407,7 +410,7 @@ function ProblemView() {
               </div>
               <button
                 onClick={handleSubmitClick}
-                disabled={verdict.status === 'submitting' || verdict.status === 'queued'}
+                disabled={!editorReady || verdict.status === 'submitting' || verdict.status === 'queued'}
                 className="font-mono text-xs bg-white text-black px-4 py-1.5 hover:bg-white/80 transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
               >
                 {verdict.status === 'submitting' || verdict.status === 'queued'
@@ -420,14 +423,14 @@ function ProblemView() {
             <div className="h-[70vh] lg:h-auto lg:flex-1 lg:min-h-0">
               {/* One model per problem and language, kept until the page is reloaded: switching
                   languages or visiting another problem never loses code. */}
-              <Editor
+              <CodeEditor
                 height="100%"
                 path={`${id}/${languageInfo(language).file}`}
                 defaultLanguage={language}
                 defaultValue={languageInfo(language).starter}
                 keepCurrentModel
                 theme="vs-dark"
-                onMount={(editor) => { editorRef.current = editor; }}
+                onMount={(editor) => { editorRef.current = editor; setEditorReady(true); }}
                 options={{
                   fontSize: 13,
                   fontFamily: '"Cascadia Code", "Fira Code", monospace',
@@ -482,11 +485,11 @@ function VerdictDialog({
       >
         {/* Header */}
         <div className="flex items-center justify-between border-b border-white/20 px-5 py-3">
-          <span className="font-mono text-xs text-white/40 tracking-widest">SUBMISSION RESULT</span>
+          <span className="font-mono text-xs text-white/60 tracking-widest">SUBMISSION RESULT</span>
           {!isRunning && (
             <button
               onClick={onClose}
-              className="font-mono text-xs text-white/30 hover:text-white transition-colors cursor-pointer"
+              className="font-mono text-xs text-white/50 hover:text-white transition-colors cursor-pointer"
             >
               [ESC] CLOSE
             </button>
@@ -504,7 +507,7 @@ function VerdictDialog({
               <p className="font-mono text-sm text-white/50 animate-pulse">
                 {verdict.current.toUpperCase()}...
               </p>
-              <p className="font-mono text-xs text-white/30">
+              <p className="font-mono text-xs text-white/50">
                 {connection === 'live'
                   ? 'The verdict will appear here as soon as the judge finishes.'
                   : connection === 'reconnecting'
@@ -536,7 +539,7 @@ function VerdictDialog({
                   <IOBlock label="YOUR OUTPUT" value={verdict.io.got} accent />
                 </div>
               ) : (
-                <p className="font-mono text-xs text-white/40">
+                <p className="font-mono text-xs text-white/60">
                   This is a hidden test, so its input and expected output are not shown.
                 </p>
               )}
@@ -564,7 +567,7 @@ function VerdictDialog({
           {verdict.status === 'compile_error' && (
             <div className="flex flex-col gap-3">
               <p className="font-mono text-sm font-bold text-yellow-400">✗ COMPILATION ERROR</p>
-              <pre className="font-mono text-xs text-yellow-400/70 whitespace-pre-wrap max-h-48 overflow-y-auto border border-yellow-400/20 bg-yellow-400/5 px-3 py-2">
+              <pre className="font-mono text-xs text-yellow-400 whitespace-pre-wrap max-h-48 overflow-y-auto border border-yellow-400/20 bg-yellow-400/5 px-3 py-2">
                 {verdict.details}
               </pre>
             </div>
@@ -599,7 +602,7 @@ function VerdictDialog({
 function IOBlock({ label, value, accent }: { label: string; value: string; accent?: boolean }) {
   return (
     <div className="border border-white/15">
-      <div className="px-2 py-1 border-b border-white/15 bg-white/5 text-white/30">{label}</div>
+      <div className="px-2 py-1 border-b border-white/15 bg-white/5 text-white/50">{label}</div>
       <pre
         className={`px-2 py-1.5 whitespace-pre-wrap break-all max-h-20 overflow-y-auto ${
           accent ? 'text-red-300' : 'text-white/60'
