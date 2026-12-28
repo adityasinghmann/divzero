@@ -25,7 +25,7 @@ void capture(vector<string>& board) {
         auto [r, c] = waiting.front();
         waiting.pop();
         //@ spread
-        for (auto [dr, dc] : STEPS) {
+        for (auto& [dr, dc] : STEPS) {
             int y = r + dr, x = c + dc;
             if (y < 0 || x < 0 || y == rows || x == cols) continue;
             if (board[y][x] == 'X' || safe[y][x]) continue;
