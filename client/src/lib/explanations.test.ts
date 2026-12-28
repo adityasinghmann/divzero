@@ -113,8 +113,11 @@ describe('tokenize', () => {
 describe.each(all)('%s', (path, x) => {
   it('is stored under its own id, in the shape this client reads', () => {
     expect(path).toBe(`../explanations/${x.id}.json`);
-    expect(x.schema).toBe(1);
-    expect(['cells', 'bars']).toContain(x.view);
+    expect(x.schema).toBe(2);
+    expect(['cells', 'bars', 'board']).toContain(x.view);
+    expect(x.plain).toBeTruthy();
+    // A dynamic programming solution answers the same five questions every time.
+    if (x.view === 'board') expect(x.recipe).toHaveLength(5);
     expect(x.cases.length).toBeGreaterThanOrEqual(3);
   });
 
@@ -127,10 +130,15 @@ describe.each(all)('%s', (path, x) => {
   });
 
   it('has steps that point at real blocks and cells', () => {
-    for (const { steps } of x.cases) {
+    for (const [n, { steps, layout }] of x.cases.entries()) {
       expect(new Set(steps.map((s) => s.state.cells.length)).size).toBe(1);
       for (const { block, also = [], state } of steps) {
-        for (const b of [block, ...also]) expect(x.blocks[b]).toBeDefined();
+        // Only the opening case, which comes before the code, may belong to no block.
+        if (block === -1) expect([n, x.view]).toEqual([0, 'board']);
+        else for (const b of [block, ...also]) expect(x.blocks[b]).toBeDefined();
+        if (x.view === 'board') {
+          expect(state.board!.grids.map((g) => [g.rows.length, g.rows[0].length])).toEqual((layout!.grids ?? []).map((g) => g.size));
+        }
         const order = state.cells.map((_, i) => i);
         expect([...(state.ids ?? order)].sort((a, b) => a - b)).toEqual(order);
         for (const i of Object.values(state.pointers)) {
