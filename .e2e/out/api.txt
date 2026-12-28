@@ -1,0 +1,119 @@
+### Server and access
+MEMORY idle after start: 1381 MiB in containers (caddy 17, client 7, api 487, judge 456, postgres 63, redis 4, kafka 347); host used 2981 MiB
+PASS API is healthy over HTTPS  [{'status': 'healthy'}]
+PASS HTTP redirects to HTTPS  [308 https://localhost/]
+PASS /actuator is not exposed  [404]
+PASS /actuator/env is not exposed  [404]
+PASS /api/actuator/health is not exposed  [401]
+PASS API port 3000 is closed from outside
+PASS Postgres port 5432 is closed from outside
+PASS Redis port 6379 is closed from outside
+PASS Kafka port 9092 is closed from outside
+PASS Deep link serves the site  [HSTS=max-age=31536000 nosniff=nosniff]
+PASS Assets are cached for a long time  [max-age=31536000]
+PASS A missing asset gives 404, not a page
+### Accounts
+PASS Duplicate username is refused
+PASS Short password is refused
+PASS Wrong password gives 401  [401]
+PASS Right password signs in
+PASS /api/view-problems needs a login
+PASS /api/submit-code needs a login
+PASS /api/me needs a login
+PASS A forged token is refused
+PASS A normal user cannot list users or create problems  [(403, 403)]
+### Problems
+PASS All 192 problems are listed  [192]
+PASS Every problem opens with a statement and samples  [median 10 ms, slowest 35 ms []]
+PASS Hidden tests never reach a normal user
+PASS All 7 animated problems exist in the database
+### Correct solutions (the ones the site shows)
+PASS valid-palindrome is accepted  [ACCEPTED, verdict after 1.1 s, compile 547 ms, run 49 ms, 5012 KB]
+PASS two-sum-in-a-sorted-array is accepted  [ACCEPTED, verdict after 1.1 s, compile 518 ms, run 40 ms, 4200 KB]
+PASS 3sum is accepted  [ACCEPTED, verdict after 0.9 s, compile 607 ms, run 43 ms, 4764 KB]
+PASS container-with-most-water is accepted  [ACCEPTED, verdict after 0.6 s, compile 500 ms, run 44 ms, 4552 KB]
+PASS trapping-rain-water is accepted  [ACCEPTED, verdict after 0.6 s, compile 487 ms, run 43 ms, 4760 KB]
+PASS move-zeroes is accepted  [ACCEPTED, verdict after 0.6 s, compile 487 ms, run 34 ms, 4760 KB]
+PASS sort-colors is accepted  [ACCEPTED, verdict after 0.6 s, compile 469 ms, run 40 ms, 4756 KB]
+### The same 7 in java
+PASS valid-palindrome in java is accepted  [ACCEPTED, verdict after 2.4 s, compile 693 ms, all tests 1608 ms, 18 MB]
+PASS two-sum-in-a-sorted-array in java is accepted  [ACCEPTED, verdict after 3.0 s, compile 776 ms, all tests 1929 ms, 19 MB]
+PASS 3sum in java is accepted  [ACCEPTED, verdict after 3.2 s, compile 823 ms, all tests 2077 ms, 21 MB]
+PASS container-with-most-water in java is accepted  [ACCEPTED, verdict after 2.5 s, compile 683 ms, all tests 1583 ms, 22 MB]
+PASS trapping-rain-water in java is accepted  [ACCEPTED, verdict after 2.5 s, compile 724 ms, all tests 1653 ms, 22 MB]
+PASS move-zeroes in java is accepted  [ACCEPTED, verdict after 2.3 s, compile 731 ms, all tests 1401 ms, 18 MB]
+PASS sort-colors in java is accepted  [ACCEPTED, verdict after 2.5 s, compile 773 ms, all tests 1580 ms, 18 MB]
+### The same 7 in python
+PASS valid-palindrome in python is accepted  [ACCEPTED, verdict after 1.1 s, compile 291 ms, all tests 603 ms, 5 MB]
+PASS two-sum-in-a-sorted-array in python is accepted  [ACCEPTED, verdict after 1.1 s, compile 311 ms, all tests 519 ms, 5 MB]
+PASS 3sum in python is accepted  [ACCEPTED, verdict after 1.1 s, compile 350 ms, all tests 592 ms, 5 MB]
+PASS container-with-most-water in python is accepted  [ACCEPTED, verdict after 1.1 s, compile 303 ms, all tests 616 ms, 6 MB]
+PASS trapping-rain-water in python is accepted  [ACCEPTED, verdict after 1.1 s, compile 290 ms, all tests 571 ms, 6 MB]
+PASS move-zeroes in python is accepted  [ACCEPTED, verdict after 1.1 s, compile 334 ms, all tests 663 ms, 4 MB]
+PASS sort-colors in python is accepted  [ACCEPTED, verdict after 1.1 s, compile 368 ms, all tests 619 ms, 5 MB]
+### Every other verdict in Java and Python
+PASS java: wrong answer -> WRONG_ANSWER  [WRONG_ANSWER after 0.8 s]
+PASS java: syntax error -> COMPILATION_ERROR  [COMPILATION_ERROR after 0.6 s]
+PASS java: class Solution -> COMPILATION_ERROR  [COMPILATION_ERROR after 0.8 s]
+PASS java: exception -> RUNTIME_ERROR  [RUNTIME_ERROR after 0.9 s]
+PASS java: endless loop -> TIME_LIMIT_EXCEEDED  [TIME_LIMIT_EXCEEDED after 4.8 s]
+PASS java: endless memory -> MEMORY_LIMIT_EXCEEDED  [MEMORY_LIMIT_EXCEEDED after 1.3 s]
+PASS java: endless output -> OUTPUT_LIMIT_EXCEEDED  [OUTPUT_LIMIT_EXCEEDED after 5.0 s]
+PASS java: thread bomb -> TIME_LIMIT_EXCEEDED  [TIME_LIMIT_EXCEEDED after 8.1 s]
+PASS python: wrong answer -> WRONG_ANSWER  [WRONG_ANSWER after 0.4 s]
+PASS python: syntax error -> COMPILATION_ERROR  [COMPILATION_ERROR after 0.8 s]
+PASS python: exception -> RUNTIME_ERROR  [RUNTIME_ERROR after 0.6 s]
+PASS python: endless loop -> TIME_LIMIT_EXCEEDED  [TIME_LIMIT_EXCEEDED after 6.4 s]
+PASS python: endless memory -> MEMORY_LIMIT_EXCEEDED  [MEMORY_LIMIT_EXCEEDED after 0.6 s]
+PASS python: endless output -> OUTPUT_LIMIT_EXCEEDED  [OUTPUT_LIMIT_EXCEEDED after 0.9 s]
+PASS python: fork bomb -> TIME_LIMIT_EXCEEDED  [TIME_LIMIT_EXCEEDED after 7.5 s]
+PASS An unknown language is refused  [{'message': 'Validation failed', 'errors': {'language': 'must be cpp, java or python'}}]
+PASS The history shows the language  [7]
+### Every other verdict
+PASS wrong answer -> WRONG_ANSWER  [WRONG_ANSWER after 1.5 s]
+PASS syntax error -> COMPILATION_ERROR  [COMPILATION_ERROR after 0.2 s]
+PASS Python code -> COMPILATION_ERROR  [COMPILATION_ERROR after 0.6 s]
+PASS Java code -> COMPILATION_ERROR  [COMPILATION_ERROR after 0.2 s]
+PASS crash -> RUNTIME_ERROR  [RUNTIME_ERROR after 1.5 s]
+PASS endless loop -> TIME_LIMIT_EXCEEDED  [TIME_LIMIT_EXCEEDED after 3.8 s]
+PASS 1 GB of memory -> MEMORY_LIMIT_EXCEEDED  [MEMORY_LIMIT_EXCEEDED after 1.7 s]
+PASS endless output -> OUTPUT_LIMIT_EXCEEDED  [OUTPUT_LIMIT_EXCEEDED after 1.5 s]
+### Attacks on the judge
+PASS fork bomb 1 gets a verdict  [TIME_LIMIT_EXCEEDED after 3.9 s]
+PASS fork bomb 2 gets a verdict  [TIME_LIMIT_EXCEEDED after 5.0 s]
+PASS fork bomb 3 gets a verdict  [TIME_LIMIT_EXCEEDED after 4.6 s]
+PASS fork bomb 4 gets a verdict  [TIME_LIMIT_EXCEEDED after 4.0 s]
+PASS fork bomb 5 gets a verdict  [TIME_LIMIT_EXCEEDED after 4.4 s]
+PASS fork bomb 6 gets a verdict  [TIME_LIMIT_EXCEEDED after 4.1 s]
+PASS submitted code has no network  [NET-CLOSED]
+INFO  what submitted code can see: uid=65534 w=0 input_0.txt main main.cpp supervisor.sh
+PASS a normal solution right after the attacks is accepted  [0.6 s]
+### Privacy and limits
+PASS History lists own submissions  [1]
+PASS Another user's history does not show them
+PASS Another user cannot read them  [404]
+PASS 11th submission in a minute is limited  [[202, 202, 202, 202, 202, 202, 202, 202, 202, 202, 429, 429]]
+PASS Unknown problem gives 404
+PASS Code over 64 KB is refused
+### Live updates
+PASS Status is streamed until the verdict  [['QUEUED@0.1s', 'ACCEPTED@8.0s']]
+PASS endless output is reported live, not 15 s late  [['QUEUED@0.0s', 'OUTPUT_LIMIT_EXCEEDED@1.8s']]
+INFO  endless output: stream ['QUEUED@0.0s', 'OUTPUT_LIMIT_EXCEEDED@1.8s'] | stored verdict OUTPUT_LIMIT_EXCEEDED | Output Limit Exceeded on test dsa-container-with-most-water-01 | stderr: None
+### 30 users submit at the same moment, 10 in each language
+MEMORY while judging: 1560 MiB in containers (caddy 21, client 7, api 568, judge 552, postgres 76, redis 4, kafka 315, divzero_run_cmy72fc247arm3x40u4s22xne5p25zafch_2c03464b 16, divzero_run_cmy72fc4w29bzdg2bihb1a9w9xcrb61k39_d37bb239 2); host used 2869 MiB
+PASS All 30 are accepted  [done in 30 s = 60 per minute; first 1.4 s, median 15.9 s, last 29.7 s]
+### The judge is killed while work is queued
+PASS The site keeps accepting code while the judge is down  [(200, 202)]
+PASS No submission is lost  [10/10 judged within 52 s of the restart ['ACCEPTED']]
+### Restart of the whole server
+PASS The site comes back by itself  [32 s]
+PASS Accounts, sessions and scores survive  [50 on the leaderboard, first: alice with 7]
+PASS Judging works after the restart  [ACCEPTED after 1.3 s]
+### Admin and backup
+PASS make-admin.sh works  [UPDATE 1
+Sign out and back in as alice to pick up the new ro]
+PASS An admin sees hidden tests  [15 tests]
+PASS backup.sh works  [2026-12-28T09:21:14+00:00 wrote /home/runner/divzero-backups/divzero-20261228-092114.sql.gz]
+MEMORY at the end: 1398 MiB in containers (caddy 13, client 5, api 503, judge 493, postgres 61, redis 5, kafka 318); host used 2628 MiB
+
+TOTAL 96 passed, 0 failed

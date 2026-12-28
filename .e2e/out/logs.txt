@@ -1,0 +1,19 @@
+== api: 590 lines
+== judge: 849 lines
+== kafka: 1002 lines
+== postgres: 9 lines
+== redis: 18 lines
+== client: 25 lines
+== caddy: 41 lines
+      1 caddy-1  | {"level":"error","ts":1798449670.3556755,"logger":"http.log.error","msg":"dial tcp 172.18.0.6:3000: connect: connection refused","request":{"remote_ip":"172.18.0.1","remote_port":"33228","client_ip":"172.18.0.1","proto":"HTTP/1.1","method":"GET","ho
+      1 caddy-1  | {"level":"error","ts":1798449669.3503437,"logger":"http.log.error","msg":"dial tcp 172.18.0.6:3000: connect: connection refused","request":{"remote_ip":"172.18.0.1","remote_port":"33218","client_ip":"172.18.0.1","proto":"HTTP/1.1","method":"GET","ho
+      1 caddy-1  | {"level":"error","ts":1798449668.3440285,"logger":"http.log.error","msg":"dial tcp 172.18.0.6:3000: connect: connection refused","request":{"remote_ip":"172.18.0.1","remote_port":"33210","client_ip":"172.18.0.1","proto":"HTTP/1.1","method":"GET","ho
+      1 caddy-1  | {"level":"error","ts":1798449667.3370657,"logger":"http.log.error","msg":"dial tcp 172.18.0.6:3000: connect: connection refused","request":{"remote_ip":"172.18.0.1","remote_port":"33204","client_ip":"172.18.0.1","proto":"HTTP/1.1","method":"GET","ho
+      1 caddy-1  | {"level":"error","ts":1798449666.3297095,"logger":"http.log.error","msg":"dial tcp 172.18.0.6:3000: connect: connection refused","request":{"remote_ip":"172.18.0.1","remote_port":"33194","client_ip":"172.18.0.1","proto":"HTTP/1.1","method":"GET","ho
+      1 caddy-1  | {"level":"error","ts":1798449665.3238244,"logger":"http.log.error","msg":"dial tcp 172.18.0.6:3000: connect: connection refused","request":{"remote_ip":"172.18.0.1","remote_port":"33190","client_ip":"172.18.0.1","proto":"HTTP/1.1","method":"GET","ho
+      1 caddy-1  | {"level":"error","ts":1798449664.3167853,"logger":"http.log.error","msg":"dial tcp 172.18.0.6:3000: connect: connection refused","request":{"remote_ip":"172.18.0.1","remote_port":"33174","client_ip":"172.18.0.1","proto":"HTTP/1.1","method":"GET","ho
+      1 caddy-1  | {"level":"error","ts":1798449663.3103375,"logger":"http.log.error","msg":"dial tcp 172.18.0.6:3000: connect: connection refused","request":{"remote_ip":"172.18.0.1","remote_port":"35748","client_ip":"172.18.0.1","proto":"HTTP/1.1","method":"GET","ho
+      1 caddy-1  | {"level":"error","ts":1798449662.3043272,"logger":"http.log.error","msg":"dial tcp 172.18.0.6:3000: connect: connection refused","request":{"remote_ip":"172.18.0.1","remote_port":"35740","client_ip":"172.18.0.1","proto":"HTTP/1.1","method":"GET","ho
+      1 caddy-1  | {"level":"error","ts":1798449661.297733,"logger":"http.log.error","msg":"dial tcp 172.18.0.6:3000: connect: connection refused","request":{"remote_ip":"172.18.0.1","remote_port":"35730","client_ip":"172.18.0.1","proto":"HTTP/1.1","method":"GET","hos
+      1 caddy-1  | {"level":"error","ts":1798449660.2910564,"logger":"http.log.error","msg":"dial tcp 172.18.0.6:3000: connect: connection refused","request":{"remote_ip":"172.18.0.1","remote_port":"35724","client_ip":"172.18.0.1","proto":"HTTP/1.1","method":"GET","ho
+      1 caddy-1  | {"level":"error","ts":1798449659.2835732,"logger":"http.log.error","msg":"dial tcp 172.18.0.6:3000: connect: connection refused","request":{"remote_ip":"172.18.0.1","remote_port":"35708","client_ip":"172.18.0.1","proto":"HTTP/1.1","method":"GET","ho

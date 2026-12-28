@@ -1,0 +1,24 @@
+NAME                 IMAGE                  COMMAND                  SERVICE    CREATED              STATUS                    PORTS
+divzero-api-1        divzero-api:local      "java -jar /app/app.…"   api        About a minute ago   Up 48 seconds             3000/tcp
+divzero-caddy-1      caddy:2-alpine         "caddy run --config …"   caddy      About a minute ago   Up 47 seconds             0.0.0.0:80->80/tcp, [::]:80->80/tcp, 0.0.0.0:443->443/tcp, [::]:443->443/tcp, 0.0.0.0:443->443/udp, [::]:443->443/udp, 2019/tcp
+divzero-client-1     divzero-client:local   "/docker-entrypoint.…"   client     About a minute ago   Up 47 seconds             80/tcp
+divzero-judge-1      divzero-api:local      "java -jar /app/app.…"   judge      About a minute ago   Up 48 seconds             3000/tcp
+divzero-kafka-1      apache/kafka:3.7.0     "/__cacert_entrypoin…"   kafka      About a minute ago   Up 59 seconds (healthy)   9092/tcp
+divzero-postgres-1   postgres:16-alpine     "docker-entrypoint.s…"   postgres   About a minute ago   Up 59 seconds (healthy)   5432/tcp
+divzero-redis-1      redis:7-alpine         "docker-entrypoint.s…"   redis      About a minute ago   Up 59 seconds (healthy)   6379/tcp
+
+containers left by the judge: 0
+workspaces left: 2
+restarts:
+/divzero-api-1 0 oom=false
+/divzero-caddy-1 0 oom=false
+/divzero-client-1 0 oom=false
+/divzero-judge-1 0 oom=false
+/divzero-kafka-1 0 oom=false
+/divzero-postgres-1 0 oom=false
+/divzero-redis-1 0 oom=false
+TYPE            TOTAL     ACTIVE    SIZE      RECLAIMABLE
+Images          15        6         8.851GB   4.715GB (53%)
+Containers      7         7         888.8kB   0B (0%)
+Local Volumes   9         7         1.391GB   0B (0%)
+Build Cache     48        0         2.862GB   2.862GB
