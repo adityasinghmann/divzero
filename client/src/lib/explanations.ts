@@ -18,14 +18,76 @@ export interface PictureState {
   /** Water standing on each bar. */
   pool?: number[];
   out?: string[];
+  /** Tables and a graph, instead of cells or bars. */
+  board?: BoardState;
+  /** The rule with this step's numbers in it: [text, tone of the box it comes from]. */
+  formula?: [string, BoardTone | ''][];
+}
+
+export type BoardTone = 'now' | 'a' | 'b' | 'c' | 'good' | 'bad' | 'base' | 'out' | 'hide';
+type Place = [grid: string, row: number, column: number];
+
+export interface BoardGrid {
+  rows: (string | number)[][];
+  /** By "row,column". */
+  tones: Record<string, BoardTone>;
+}
+
+export interface GraphState {
+  tones: Record<string, BoardTone>;
+  edgeTones: Record<string, BoardTone>;
+  subs: Record<string, string>;
+}
+
+export interface BoardState {
+  grids: BoardGrid[];
+  links: [from: Place, to: Place, tone: BoardTone][];
+  /** The box being filled. The quiz hides its value. */
+  now?: Place;
+  graph?: GraphState;
+}
+
+/** The parts of a board that stay the same during a case. */
+export interface GridLayout {
+  id: string;
+  title?: string;
+  cols?: string[];
+  heads?: string[];
+  look?: 'bars' | 'stairs' | 'house' | 'round';
+  size: [rows: number, columns: number];
+  gaps?: [number, number][];
+}
+
+export interface GraphLayout {
+  nodes: [x: number, y: number, label: string][];
+  edges: [from: number, to: number, label: string][];
+  height: number;
+  /** Edges with a tone get an arrow head. */
+  directed?: boolean;
+}
+
+export interface BoardLayout {
+  grids?: GridLayout[];
+  graph?: GraphLayout;
+}
+
+export interface Question {
+  q: string;
+  /** [answer, the mistake behind it, or for the right one why it is right]. */
+  options: [string, string][];
+  right: number;
+  /** What to look at while answering. Without it: the table with the new box covered, or the step before. */
+  state?: PictureState;
 }
 
 export interface Step {
+  /** -1 for a step that belongs to no line of code, such as the opening case. */
   block: number;
   /** Blocks that ran just before this one and are part of the same step. */
   also?: number[];
   text: string;
   state: PictureState;
+  ask?: Question;
 }
 
 export interface ExplanationCase {
@@ -34,6 +96,7 @@ export interface ExplanationCase {
   input: string;
   output: string;
   steps: Step[];
+  layout?: BoardLayout;
 }
 
 export interface CodeBlock {
@@ -56,8 +119,17 @@ export interface Explanation {
   schema: number;
   id: string;
   title: string;
-  view: 'cells' | 'bars';
+  view: 'cells' | 'bars' | 'board';
   idea: string;
+  /** The task in everyday words. */
+  plain?: string;
+  /** What the obvious solution costs. */
+  slow?: string;
+  /** The formula of a dynamic programming solution, and the five questions it answers. */
+  rule?: [string, BoardTone | ''][];
+  recipe?: [question: string, answer: string][];
+  /** How to use less memory. */
+  smaller?: string;
   time: string;
   space: string;
   blocks: CodeBlock[];
@@ -110,7 +182,66 @@ export function indexRange(steps: Step[]): [number, number] {
   return [low, high];
 }
 
-export function describePicture({ cells, pointers, values }: PictureState): string {
+/** An arrow along a row is an arc, so that it does not run through the boxes between its ends. */
+export const isArc = ([a, b]: BoardState['links'][number], rows: number): boolean =>
+  a[0] === b[0] && a[1] === b[1] && (rows === 1 || Math.abs(a[2] - b[2]) > 1);
+
+/** The grids with an arc over their first row, in any step: those need room above. */
+export function gridsWithArcs(steps: Step[], layout?: BoardLayout): Set<string> {
+  const rows = new Map(layout?.grids?.map((g) => [g.id, g.size[0]]));
+  return new Set(
+    steps.flatMap(({ state }) =>
+      (state.board?.links ?? []).filter((l) => l[0][1] === 0 && isArc(l, rows.get(l[0][0]) ?? 1)).map(([a]) => a[0]),
+    ),
+  );
+}
+
+const LEGEND: [BoardTone, string][] = [
+  ['now', 'being filled'],
+  ['a', 'read'],
+  ['b', 'read'],
+  ['c', 'read'],
+  ['base', 'known from the start'],
+  ['good', 'answer or best way'],
+  ['bad', 'not possible'],
+];
+
+/** The colours a case uses, with their meaning. */
+export function legendOf(steps: Step[]): { tones: BoardTone[]; text: string }[] {
+  const used = new Set(steps.flatMap(({ state }) => (state.board?.grids ?? []).flatMap((g) => Object.values(g.tones))));
+  const legend: { tones: BoardTone[]; text: string }[] = [];
+  for (const [tone, text] of LEGEND) {
+    if (!used.has(tone)) continue;
+    const same = legend.find((l) => l.text === text);
+    if (same) same.tones.push(tone);
+    else legend.push({ tones: [tone], text });
+  }
+  return legend;
+}
+
+/** The lines of one block, without the indentation they share. */
+export function linesOfBlock({ source, blocks }: Solution, block: number, most = 6): string[] {
+  const lines = source.split('\n').filter((_, i) => blocks[i] === block);
+  const indent = Math.min(...lines.map((l) => l.search(/\S/)));
+  return lines.slice(0, most).map((l) => l.slice(indent));
+}
+
+const describeBoard = (board: BoardState, layout?: BoardLayout, hidden = false): string =>
+  board.grids
+    .map((g, i) => {
+      const { id, title } = layout?.grids?.[i] ?? { id: '', title: '' };
+      const rows = g.rows.map((row, r) =>
+        row.map((v, c) => (hidden && board.now?.[0] === id && board.now[1] === r && board.now[2] === c ? '?' : v)).join(', '),
+      );
+      return `${title ?? id}: ${rows.join('; ')}`;
+    })
+    .join('. ');
+
+export function describePicture({ cells, pointers, values, board }: PictureState, layout?: BoardLayout, hidden = false): string {
+  if (board) {
+    const named = hidden ? [] : Object.entries(values).map(([name, value]) => `${name} ${value}`);
+    return [describeBoard(board, layout, hidden) || 'A tree of questions', ...named].join('. ');
+  }
   const at = Object.entries(pointers).map(([name, i]) =>
     i in cells ? `${name} at index ${i}, value ${cells[i]}` : `${name} past the end`,
   );

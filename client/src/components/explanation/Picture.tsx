@@ -27,10 +27,12 @@ interface PictureProps {
   state: PictureState;
   /** First and last index that needs a place, over the whole animation. */
   range: [number, number];
+  /** The most pointers any step has, so that the picture keeps its height. */
+  pointerRows?: number;
 }
 
 /** Draws one step. Everything it needs is in the step, so steps can be shown in any order. */
-export default function Picture({ view, state, range }: PictureProps) {
+export default function Picture({ view, state, range, pointerRows = 1 }: PictureProps) {
   const { cells, pointers, tones, span, pool } = state;
   const slots = range[1] - range[0] + 1;
   const slot = Math.min(view === 'bars' ? 40 : 46, (WIDTH - 2 * SIDE) / slots);
@@ -57,7 +59,7 @@ export default function Picture({ view, state, range }: PictureProps) {
 
   return (
     <svg
-      viewBox={`0 0 ${WIDTH} ${top + 24 + Math.max(1, names.length) * POINTER_ROW}`}
+      viewBox={`0 0 ${WIDTH} ${top + 24 + Math.max(pointerRows, names.length) * POINTER_ROW}`}
       role="img"
       aria-label={describePicture(state)}
       className="w-full max-w-xl mx-auto block font-mono select-none"
