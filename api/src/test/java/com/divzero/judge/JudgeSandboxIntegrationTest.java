@@ -535,6 +535,10 @@ class JudgeSandboxIntegrationTest {
 
         properties.getJudge().setDockerCommand("no-such-docker-binary");
         assertThatThrownBy(() -> judge(SUM)).isInstanceOf(JudgeInfrastructureException.class);
+
+        // Newer versions of the docker command exit with 1 when Docker is down, just as a compiler does.
+        properties.getJudge().setDockerCommand("docker --host unix:///no-such-socket");
+        assertThatThrownBy(() -> judge(SUM)).isInstanceOf(JudgeInfrastructureException.class);
         properties.getJudge().setDockerCommand("docker");
     }
 }

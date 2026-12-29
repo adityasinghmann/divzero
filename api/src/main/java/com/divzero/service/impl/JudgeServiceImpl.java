@@ -122,6 +122,9 @@ public class JudgeServiceImpl implements JudgeService {
             sandbox = executionService.open(workspace, memoryLimit);
             compileResult = compilerService.compile(workspace);
             if (!compileResult.successful()) {
+                // The docker command also exits with 1 when it cannot reach Docker, like a compiler
+                // that found an error. The code is only to blame if Docker is there.
+                sandbox.confirmAlive();
                 return verdictService.compilationError(compileResult);
             }
 

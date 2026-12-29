@@ -151,6 +151,16 @@ class DockerExecutionSandbox implements ExecutionSandbox {
     }
 
     @Override
+    public void confirmAlive() throws InterruptedException {
+        awaitReady();
+        if (!process.isAlive()) {
+            throw new JudgeInfrastructureException(
+                "Execution sandbox was lost container=" + containerName + " docker: " + diagnosticText()
+            );
+        }
+    }
+
+    @Override
     public void close() {
         try {
             toSandbox.close();

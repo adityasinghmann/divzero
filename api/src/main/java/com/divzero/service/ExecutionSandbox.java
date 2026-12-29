@@ -16,6 +16,9 @@ public interface ExecutionSandbox extends AutoCloseable {
     ExecutionResult execute(TestCaseEntity testCase, int testIndex, long timeLimitMs)
         throws IOException, InterruptedException;
 
+    /** @throws com.divzero.exception.JudgeInfrastructureException unless the container came up and is still there */
+    void confirmAlive() throws InterruptedException;
+
     /** Stops the container and waits until it is gone. Never throws. */
     @Override
     void close();
