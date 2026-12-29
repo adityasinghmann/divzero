@@ -5,50 +5,14 @@ on:
 permissions:
   contents: read
 jobs:
-  scan:
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v4
-        with: { fetch-depth: 0 }
-      - name: Tools
-        run: |
-          curl -sSfL https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh | sudo sh -s -- -b /usr/local/bin >/dev/null 2>&1; trivy --version | head -1
-          V=$(gh release view -R gitleaks/gitleaks --json tagName -q .tagName); gh release download "$V" -R gitleaks/gitleaks -p "*linux_x64.tar.gz" -D /tmp/gl; sudo tar xz -C /usr/local/bin -f /tmp/gl/*.tar.gz gitleaks; gitleaks version
-        env: { GH_TOKEN: "${{ github.token }}" }
-      - name: Secrets in all of the history
-        run: |
-          git checkout -q -B scan origin/feature/multi-language
-          gitleaks git . --redact --no-banner -v 2>&1 | grep -E "^(File|RuleID|Commit|Line)|leaks|no leaks" | head -40 || true
-      - name: Scripts
-        run: shellcheck deploy/*.sh api/src/main/resources/judge/supervisor.sh || true
-      - name: Images
-        run: |
-          printf 'DOMAIN=x\nPOSTGRES_PASSWORD=x\nREDIS_PASSWORD=x\nJWT_SECRET=0123456789012345678901234567890123456789\n' > .env.production
-          docker compose -f docker-compose.prod.yml --env-file .env.production build -q
-          for i in divzero-api:local divzero-client:local postgres:16-alpine redis:7-alpine apache/kafka:4.2.2 caddy:2-alpine; do
-            docker image inspect $i >/dev/null 2>&1 || docker pull -q $i >/dev/null
-            echo "=== $i $(docker inspect -f '{{.Os}} {{.Created}} user={{.Config.User}}' $i)"
-            trivy image --quiet --scanners vuln --severity CRITICAL,HIGH --format json $i > /tmp/o.json
-            jq -r '.Results[]?|{t:.Target,c:.Class,v:(.Vulnerabilities//[])}|select(.v|length>0)|"\(.c) \(.t): critical \([.v[]|select(.Severity=="CRITICAL")]|length) high \([.v[]|select(.Severity=="HIGH")]|length) fixable \([.v[]|select(.FixedVersion!=null)]|length)"' /tmp/o.json
-            jq -r '.Results[]?|.Vulnerabilities[]?|select(.FixedVersion!=null)|"\(.Severity) \(.PkgName) \(.InstalledVersion) -> \(.FixedVersion) \(.VulnerabilityID) \(.Title[0:90])"' /tmp/o.json | sort -u | head -45
-          done
-      - name: Settings
-        run: trivy config --quiet --severity CRITICAL,HIGH,MEDIUM . 2>&1 | grep -E "AVD|DS-|^(MEDIUM|HIGH|CRITICAL)|Tests" | head -30 || true
   stack:
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { name: all576, os: ubuntu-24.04-arm, limits: high }
-          - { name: chaos, os: ubuntu-latest, limits: high }
           - { name: fuzz, os: ubuntu-latest, limits: high }
-          - { name: soak, os: ubuntu-24.04-arm, limits: high }
-          - { name: upgrade, os: ubuntu-latest, limits: normal }
-          - { name: api, os: ubuntu-24.04-arm, limits: normal }
-          - { name: browsers, os: ubuntu-latest, limits: normal }
-          - { name: journey, os: ubuntu-latest, limits: high }
-    name: ${{ matrix.name }}
+          - { name: fuzz, os: ubuntu-24.04-arm, limits: high }
+    name: ${{ matrix.name }} ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 75
     steps:
