@@ -127,13 +127,19 @@ def statements(source):
 
 
 def number_nodes(values, known):
-    """Gives every tree node (an object with left and right) an id in level order, so that its copies can be recognized."""
+    """Gives every node of a tree (level by level) or of a linked list an id, so that its copies can be recognized."""
     todo = list(values)
     for o in todo:
         if isinstance(o, dict):
             todo += [*o.keys(), *o.values()]
         elif isinstance(o, (list, tuple, set, deque)):
             todo += o
+        elif hasattr(o, "next") and hasattr(o, "val"):
+            # The nodes of a linked list, in the order of the list.
+            while o is not None and not hasattr(o, "id"):
+                o.id = len(known)
+                known.append(o)
+                o = o.next
         elif hasattr(o, "left") and hasattr(o, "right") and hasattr(o, "val"):
             if not hasattr(o, "id"):
                 o.id = len(known)
@@ -293,6 +299,12 @@ def lay_out(steps, where):
     """Checks the boards of one case and moves what never changes into a layout, which it returns."""
     from board import NO, TONES
     layout = None
+    chains = [s["state"]["board"]["graph"] for s in steps if "chain" in s["state"]["board"].get("graph", {})]
+    # In a linked list the arrows change. The layout knows all of them, and each step hides those it does not have.
+    arrows = list(dict.fromkeys(link for g in chains for link in g["links"]))
+    for g in chains:
+        g["edges"] = [[a, b, ""] for a, b in arrows]
+        g["edgeTones"] = {i: g["links"][link] if link in g["links"] else "hide" for i, link in enumerate(arrows)}
     for n, step in enumerate(steps):
         b = step["state"]["board"]
         fixed, drawn = {}, dict(links=b["links"], grids=[])
@@ -312,8 +324,10 @@ def lay_out(steps, where):
                                        gaps=[[r, c] for r, row in enumerate(rows) for c, v in enumerate(row) if v is NO] or None,
                                        ).items() if v is not None})
             drawn["grids"].append(dict(rows=[["" if v is NO else v for v in row] for row in rows],
-                                       tones={f"{r},{c}": t for (r, c), t in g["tones"].items()},
-                                       **({"moves": {f"{r},{c}": list(p) for (r, c), p in g["moves"].items()}} if g["moves"] else {})))
+                                       # The colour of a name is no colour with a meaning of its own.
+                                       **{"tones": {}, "ink" if g["look"] == "marks" else "tones": {f"{r},{c}": t for (r, c), t in g["tones"].items()}},
+                                       **({"moves": {f"{r},{c}": list(p) for (r, c), p in g["moves"].items()}} if g["moves"] else {}),
+                                       **({"area": list(g["area"])} if g["area"] else {})))
         sizes = {g["id"]: g["size"] for g in fixed.get("grids", [])}
         for name, r, c in [p for a, z, _ in b["links"] for p in (a, z)] + ([b["now"]] if "now" in b else []):
             assert 0 <= r < sizes[name][0] and 0 <= c < sizes[name][1], f"{where}, step {n}: no box {name} {r, c}"
@@ -322,7 +336,7 @@ def lay_out(steps, where):
         if "graph" in b:
             g = b["graph"]
             fixed["graph"] = dict(nodes=g["nodes"], edges=g["edges"], height=g["height"],
-                                  **({"directed": g["directed"]} if g["directed"] else {}))
+                                  **({"directed": g["directed"]} if g["directed"] else {}), **({"chain": g["chain"]} if "chain" in g else {}))
             drawn["graph"] = {k: {str(i): v for i, v in g[k].items() if v} for k in ("tones", "edgeTones", "subs")}
             drawn["graph"].update({k: {str(i): v for i, v in g[k].items()} for k in ("at", "labels") if g[k]})
         step["state"]["board"] = drawn

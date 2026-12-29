@@ -48,6 +48,13 @@ import tree_search  # noqa: E402,F401
 import array_maps  # noqa: E402,F401
 import array_sums  # noqa: E402,F401
 import array_moves  # noqa: E402,F401
+import search_halves  # noqa: E402,F401
+import search_answers  # noqa: E402,F401
+import list_turns  # noqa: E402,F401
+import list_races  # noqa: E402,F401
+import list_joins  # noqa: E402,F401
+import stack_reading  # noqa: E402,F401
+import stack_waiting  # noqa: E402,F401
 
 OUT = ROOT.parent / "client/src/explanations"
 SCHEMA = 2

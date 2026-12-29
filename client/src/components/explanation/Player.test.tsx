@@ -3,7 +3,7 @@ import { expect, it } from 'vitest';
 import Board from './Board';
 import Picture from './Picture';
 import Player from './Player';
-import { gridsWithArcs, indexRange, type BoardState, type Explanation } from '../../lib/explanations';
+import { gridsWithArcs, indexRange, type BoardState, type BoardTone, type Explanation, type GraphLayout } from '../../lib/explanations';
 
 const all = Object.values(
   import.meta.glob<Explanation>('../../explanations/*.json', { import: 'default', eager: true }),
@@ -50,4 +50,41 @@ it('lets boxes and nodes start where they come from', () => {
   const still = { tones: {}, edgeTones: {}, subs: {} };
   expect(draw({ ...still, labels: { 0: 'new' } })).toContain('new');
   expect(draw({ ...still, at: { 0: [1, 0.5] } })).not.toBe(draw(still));
+});
+
+it('draws linked lists: hidden arrows, bows over other nodes, and several names under one node', () => {
+  const graph: GraphLayout = {
+    nodes: [[0, 0, 'A'], [0, 0, 'B'], [0, 0, 'C']],
+    edges: [[0, 1, ''], [0, 2, ''], [1, 0, '']],
+    height: 120,
+    directed: 'all',
+    chain: { slots: 3, lines: 2 },
+  };
+  const at: Record<string, [number, number]> = { 0: [0, 0.5], 1: [0.5, 0.5], 2: [1, 0.5] };
+  const draw = (edgeTones: Record<string, BoardTone>, subs = {}) =>
+    renderToStaticMarkup(
+      <Board layout={{ grids: [], graph }} board={{ grids: [], links: [], graph: { tones: {}, edgeTones, subs, at } }} arcs={new Set()} label="" />,
+    );
+  const straight = draw({ 1: 'hide', 2: 'hide' });
+  expect(straight).toContain('<line');
+  expect(straight).not.toContain(' Q');
+  const bow = draw({ 0: 'hide', 2: 'hide' }, { 0: 'slow\nfast' });
+  expect(bow).toContain(' Q');
+  expect(bow).not.toContain('<line');
+  expect(bow.match(/<tspan/g)).toHaveLength(2);
+});
+
+it('draws names without boxes, and a rectangle over bars', () => {
+  const html = renderToStaticMarkup(
+    <Board
+      layout={{ grids: [{ id: 'h', look: 'bars', size: [1, 3] }, { id: 'm', look: 'marks', size: [1, 3] }] }}
+      board={{ grids: [{ rows: [[1, 4, 2]], tones: {}, area: [1, 2, 2] }, { rows: [['', 'mid', '']], tones: {}, ink: { '0,1': 'now' } }], links: [] }}
+      arcs={new Set()}
+      label=""
+    />,
+  );
+  expect(html).toContain('stroke-dasharray');
+  expect(html).toContain('mid');
+  // Three bars and the rectangle, but no boxes around the names.
+  expect(html.match(/<rect/g)).toHaveLength(4);
 });
