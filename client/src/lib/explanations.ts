@@ -37,6 +37,10 @@ export interface BoardGrid {
   moves?: Record<string, [row: number, column: number]>;
   /** A rectangle over bars, as high as this value. */
   area?: [first: number, last: number, height: number];
+  /** A dashed line at this place of the number line. */
+  at?: number;
+  /** The outline of a city: every place where the height changes, with the new height. */
+  path?: [x: number, height: number][];
 }
 
 export interface GraphState {
@@ -62,8 +66,13 @@ export interface GridLayout {
   title?: string;
   cols?: string[];
   heads?: string[];
-  /** marks: small words without boxes, such as the names of the borders under a row. */
-  look?: 'bars' | 'stairs' | 'house' | 'round' | 'marks' | 'sudoku';
+  /**
+   * marks: small words without boxes, such as the names of the borders under a row.
+   * spans: every row [start, end] is a bar over a number line. city: every row [left, right, height] is a building.
+   */
+  look?: 'bars' | 'stairs' | 'house' | 'round' | 'marks' | 'sudoku' | 'spans' | 'city';
+  /** The numbers written on the number line of spans and city. */
+  axis?: number[];
   size: [rows: number, columns: number];
   gaps?: [number, number][];
 }

@@ -12,6 +12,11 @@
   .box-glide {
     animation: box-glide 0.55s ease-in-out backwards;
   }
+  .span-bar {
+    transition:
+      x 0.45s ease-in-out,
+      width 0.45s ease-in-out;
+  }
   .box-pop {
     transform-box: fill-box;
     transform-origin: center;
