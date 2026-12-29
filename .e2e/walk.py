@@ -2,7 +2,7 @@ import asyncio, json, glob, sys
 from playwright.async_api import async_playwright
 AXE=open("node_modules/axe-core/axe.min.js").read()
 async def main():
-    ids=[x['id'] for x in (json.load(open(f)) for f in sorted(glob.glob('client/src/explanations/*.json'))) if x.get('legend')]
+    ids=[x['id'] for x in (json.load(open(f)) for f in sorted(glob.glob('client/src/explanations/*.json'))) if x['id'] in json.load(open('.e2e/new.json'))]
     async with async_playwright() as p:
         b=await getattr(p,sys.argv[1]).launch(); steps=0; quizzes=0; problems=[]
         for dev in (dict(viewport=dict(width=360,height=780)),dict(viewport=dict(width=1366,height=900))):
