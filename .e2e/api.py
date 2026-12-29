@@ -46,7 +46,9 @@ CW = "dsa-container-with-most-water"
 def stats(label):
     o = sh("docker stats --no-stream --format '{{.Name}}|{{.MemUsage}}|{{.CPUPerc}}'").stdout.strip().splitlines(); total = 0; row = []
     for l in o:
-        n, m, c = l.split("|"); v = m.split("/")[0].strip(); x = float(v[:-3]) * {"GiB": 1024, "MiB": 1, "KiB": 1/1024}.get(v[-3:], 0); total += x; row.append(f"{n.split('-')[-2] if '-' in n else n} {x:.0f}")
+        n, m, c = l.split("|")
+        if not m.split("/")[0].strip()[:-3]: continue
+        v = m.split("/")[0].strip(); x = float(v[:-3]) * {"GiB": 1024, "MiB": 1, "KiB": 1/1024}.get(v[-3:], 0); total += x; row.append(f"{n.split('-')[-2] if '-' in n else n} {x:.0f}")
     print(f"MEMORY {label}: {total:.0f} MiB in containers ({', '.join(row)}); host used {sh('free -m').stdout.splitlines()[1].split()[2]} MiB", flush=True)
 
 print("### Server and access"); stats("idle after start")

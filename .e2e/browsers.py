@@ -24,7 +24,7 @@ async def main():
                         if path in ("/login", "/signup"): cc = await b.new_context(ignore_https_errors=True, **dev); await cc.add_init_script("window.MonacoEnvironment={globalAPI:true}"); q = await cc.new_page()
                         await q.goto(U + path); await q.wait_for_timeout(1500)
                         if "problem/" in path: await q.get_by_text("SHOW SOLUTION").click(); await q.wait_for_selector("text=IDEA")
-                        await q.evaluate(AXE); r = await q.evaluate("axe.run({exclude:[['.monaco-editor']]},{runOnly:['wcag2a','wcag2aa']}).then(r=>r.violations.map(v=>[v.id,v.impact,v.nodes.length,v.nodes[0].html.slice(0,110),(v.nodes[0].any[0]||{}).message||'']))")
+                        await q.mouse.move(0, 0); await q.wait_for_timeout(500); await q.evaluate(AXE); r = await q.evaluate("axe.run({exclude:[['.monaco-editor']]},{runOnly:['wcag2a','wcag2aa']}).then(r=>r.violations.map(v=>[v.id,v.impact,v.nodes.length,v.nodes[0].html.slice(0,110),(v.nodes[0].any[0]||{}).message||'']))")
                         for x in r: tot.setdefault(x[0], [x[1], 0, [], x[3], x[4]]); tot[x[0]][1] += x[2]; tot[x[0]][2].append(path)
                     check(f"{name}: no accessibility violations (WCAG A and AA)", not tot, f"{len(tot)} kinds"); [print("     ", k, v[0], f"{v[1]} places", v[2], v[3], "|", v[4][:140]) for k, v in tot.items()]
             except Exception as e: check(f"{name}: completed", False, str(e)[:400]); await g.screenshot(path=f".e2e/out/{tag}-failed.png")
