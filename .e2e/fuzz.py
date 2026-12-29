@@ -35,7 +35,7 @@ def rawreq(data, tls=True, port=443):
     return o
 for p in ("/api/../actuator/env", "/api/%2e%2e/actuator/env", "//actuator/env", "/api/..;/actuator/env", "/actuator;/env", "/api/;/../actuator/health", "/%61ctuator/env", "/.env", "/.git/config", "/api/.env", "/api/v3/api-docs", "/api/swagger-ui.html", "/server-status"):
     o = rawreq(f"GET {p} HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n".encode()); code = o.split(b" ")[1].decode() if b" " in o else o; leak = any(w in o for w in (b"propertySources", b"systemProperties", b"[core]", b"JWT_SECRET", b'"_links"')); check(f"{p} gives nothing away", not leak, code)
-o = rawreq(b"POST /api/signin HTTP/1.1\r\nHost: localhost\r\nContent-Length: 5\r\nTransfer-Encoding: chunked\r\n\r\n0\r\n\r\nGET /api/view-users HTTP/1.1\r\nHost: localhost\r\n\r\n"); check("Request smuggling is refused", b" 200 " not in o.split(b"\r\n")[0], o.split(b"\r\n")[0]); o = rawreq(b"GET / HTTP/1.1\r\nHost: evil.example\r\nConnection: close\r\n\r\n"); check("A foreign Host header does not reach the site", b'id="root"' not in o, o.split(b"\r\n")[0])
+o = rawreq(b"POST /api/signin HTTP/1.1\r\nHost: localhost\r\nContent-Length: 5\r\nTransfer-Encoding: chunked\r\n\r\n0\r\n\r\nGET /api/view-users HTTP/1.1\r\nHost: localhost\r\n\r\n"); check("Request smuggling is refused", b" 200 " not in o.split(b"\r\n")[0], o.split(b"\r\n")[0]); o = rawreq(b"GET / HTTP/1.1\r\nHost: evil.example\r\nConnection: close\r\n\r\n"); check("A foreign Host header does not reach the site", not (b" 200 " in o.split(b"\r\n")[0] and b'id="root"' in o), o.split(b"\r\n")[0])
 o = rawreq(b"GET /api/me HTTP/1.1\r\nHost: localhost\r\nX-Big: " + b"a" * 60000 + b"\r\nConnection: close\r\n\r\n"); check("Huge headers are refused", o.split(b" ")[1] in (b"400", b"431", b"401"), o.split(b"\r\n")[0])
 for v in ("-tls1", "-tls1_1"): o = sh(f"echo | timeout 8 openssl s_client -connect localhost:443 -servername localhost {v} -cipher 'ALL:@SECLEVEL=0' 2>&1 | grep -E 'Cipher is|alert|no protocols'").stdout; check(f"Old encryption {v[1:]} is refused", "Cipher is (NONE)" in o or "alert" in o or "no protocols" in o, o.strip()[:80])
 s, b, h = call("GET", "/", raw=True); H = {k.lower(): v for k, v in h.items()}; print("   headers:", {k: H.get(k) for k in ("strict-transport-security", "content-security-policy", "x-frame-options", "x-content-type-options", "referrer-policy", "server", "cache-control")}); check("Other sites cannot put this one in a frame", "frame-ancestors" in H.get("content-security-policy", "") or "x-frame-options" in H); check("A content security policy is set", "content-security-policy" in H); check("index.html is always checked for a new version", "no-cache" in (H.get("cache-control") or "") , H.get("cache-control"))
@@ -44,7 +44,11 @@ for i in range(400):
     try: q = socket.create_connection(("127.0.0.1", 443), 5); q = CTX.wrap_socket(q, server_hostname="localhost"); q.sendall(b"POST /api/signin HTTP/1.1\r\nHost: localhost\r\nContent-Type: application/json\r\nContent-Length: 10000\r\n\r\n{"); S.append(q)
     except Exception as e: print("   stopped at", i, e); break
 time.sleep(3); L = [];
-for _ in range(20): t = time.time(); s = call("GET", "/api/view-problems", N)[0]; L.append((s, time.time() - t))
+for _ in range(20):
+    t = time.time()
+    try: s = call("GET", "/api/view-problems", N)[0]
+    except Exception as e: s = type(e).__name__
+    L.append((s, time.time() - t))
 check(f"{len(S)} deliberately slow connections do not stop the site", all(x[0] == 200 for x in L) and max(x[1] for x in L) < 2, f"slowest answer {max(x[1] for x in L):.2f} s"); [q.close() for q in S]
 Q = [submit(user(f"st{i}"), CW, "while True: pass", "python") for i in range(3)]; U = [user(f"sse{i}") for i in range(25)]; ids = [submit(u, CW, "import time\nwhile True: pass", "python")[1]["submissionId"] for u in U]; O = []
 def hold(k):

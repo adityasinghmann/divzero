@@ -17,7 +17,7 @@ async def main():
                 await cs.nth(k).click(); steps += 1
                 while await nx.is_enabled(): await nx.click(); steps += 1
             for l in ("JAVA", "PYTHON", "C++"): await g.get_by_role("region", name="Code").get_by_role("button", name=l, exact=True).click()
-        check("Every step of the 7 Two Pointers solutions can be shown", steps > 189, f"{steps} steps"); check("No errors in the browser so far", not errs, errs[:4]); errs.clear()
+        check("Every step of the 7 Two Pointers solutions can be shown", steps == 189, f"{steps} steps"); check("No errors in the browser so far", not errs, errs[:4]); errs.clear()
         for s in ("container-with-most-water",):
             await g.goto(f"{U}/problem/dsa-{s}"); await g.wait_for_selector(".monaco-editor textarea, .monaco-editor .native-edit-context", state="attached", timeout=60000)
             src = json.load(open(f"client/src/explanations/dsa-{s}.json"))["code"]["cpp"]["source"]

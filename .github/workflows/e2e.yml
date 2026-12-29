@@ -64,7 +64,7 @@ jobs:
               if docker compose -f docker-compose.prod.yml --env-file .env.production exec -T caddy cat /data/caddy/pki/authorities/local/root.crt > /tmp/root.crt 2>/dev/null && [ -s /tmp/root.crt ] && ! cmp -s /tmp/root.crt /usr/local/share/ca-certificates/caddy.crt; then
                 sudo cp /tmp/root.crt /usr/local/share/ca-certificates/caddy.crt; sudo update-ca-certificates >/dev/null 2>&1; fi; sleep 3; done ) > /dev/null 2>&1 &
           cat > /tmp/deploy.sh <<'X'
-          for n in 1 2 3; do start=$(date +%s); if bash deploy/deploy.sh --no-pull > /tmp/deploy.log 2>&1; then echo "deployed $(git log -1 --format=%h) in $(( $(date +%s) - start )) s (attempt $n)"; exit 0; fi; tail -25 /tmp/deploy.log; sleep 60; done; exit 1
+          for n in 1 2 3; do start=$(date +%s); if bash deploy/deploy.sh --no-pull > /tmp/deploy.log 2>&1; then echo "deployed $(git log -1 --format=%h) in $(( $(date +%s) - start )) s (attempt $n)"; exit 0; fi; tail -25 /tmp/deploy.log; sudo ss -ltnp | grep -E ':(80|443) '; sleep 60; done; exit 1
           X
       - name: Set up the server as the guide says, twice
         if: matrix.name == 'soak'
