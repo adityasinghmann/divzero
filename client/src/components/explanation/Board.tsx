@@ -349,13 +349,15 @@ function Head({ from, to, width, tall }: { from: Spot; to: Spot; width: number; 
 
 const GLIDE_MS = 450;
 
+type Glider = Spot & { hidden: boolean };
+
 /** Nodes that got a new place move there, and their lines with them. */
-function useGlide(target: Spot[]): Spot[] {
+function useGlide(target: Glider[]): Spot[] {
   const [shown, setShown] = useState(target);
   const last = useRef(target);
   const goal = JSON.stringify(target);
   useEffect(() => {
-    const to: Spot[] = JSON.parse(goal);
+    const to: Glider[] = JSON.parse(goal);
     const from = last.current;
     if (JSON.stringify(from) === goal) return;
     const still = from.length !== to.length || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches !== false;
@@ -365,7 +367,7 @@ function useGlide(target: Spot[]): Spot[] {
       const t = still ? 1 : Math.min(1, Math.max(0, (now - start) / GLIDE_MS));
       const eased = t * t * (3 - 2 * t);
       last.current = to.map((spot, i) =>
-        t === 1 ? spot : { x: from[i].x + (spot.x - from[i].x) * eased, y: from[i].y + (spot.y - from[i].y) * eased },
+        t === 1 || from[i].hidden ? spot : { ...spot, x: from[i].x + (spot.x - from[i].x) * eased, y: from[i].y + (spot.y - from[i].y) * eased },
       );
       setShown(last.current);
       if (t < 1) frame = requestAnimationFrame(move);
@@ -373,7 +375,8 @@ function useGlide(target: Spot[]): Spot[] {
     frame = requestAnimationFrame(move);
     return () => cancelAnimationFrame(frame);
   }, [goal]);
-  return shown.length === target.length ? shown : target;
+  // What was hidden appears in its place at once. It has no way to go.
+  return shown.length === target.length ? shown.map((spot, i) => (spot.hidden ? target[i] : spot)) : target;
 }
 
 function Graph({ layout, state }: { layout: GraphLayout; state: GraphState }) {
@@ -397,7 +400,7 @@ function Graph({ layout, state }: { layout: GraphLayout; state: GraphState }) {
   const width = Math.min(wanted, Math.max(14, chain ? usable / Math.max(1, chain.slots - 1) - 15 : gap - 2));
   const tall = Math.min(26, Math.max(18, width));
   const subLines = chain ? chain.lines : Object.keys(state.subs).length > 0 ? 1 : 0;
-  const goal = nodes.map(([x, y]) => ({ x: side + x * usable, y: tall / 2 + 2 + y * (height - tall - 6 - subLines * 12) }));
+  const goal = nodes.map(([x, y], i) => ({ x: side + x * usable, y: tall / 2 + 2 + y * (height - tall - 6 - subLines * 12), hidden: state.tones[i] === 'hide' }));
   const spots = useGlide(goal);
   const at = (i: number) => spots[i];
   // In a linked list, an arrow that would run through other nodes goes over them in a bow.

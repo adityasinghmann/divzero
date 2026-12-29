@@ -71,7 +71,7 @@ explain(
               ("Front and tail only ever move forward. Each number comes in once and goes out at most once. That makes 2 · n steps instead of n · n.", board(sketch([2, 3, 1, 2, 4, 3], {4: "good", 5: "good"}, title="nums"), sum=7),
                ask("Why does this need positive numbers?", "taking one out always lowers the sum", ("negative numbers cannot be added", "They can, but then a longer window might have a smaller sum."), ("the sum would overflow", "That has nothing to do with the sign."))),
               label="The key insight"),
-    notes={"cpp": "The sum can reach 10^9 or more, so it is a long long.", "java": "The sum can reach 10^9 or more, so it is a long.", "python": "best starts one larger than any possible length. If it is still that at the end, nothing was found."},
+    notes={"cpp": "The largest possible sum is 100,000 · 10,000 = 10^9. That still fits into an int.", "java": "The largest possible sum is 100,000 · 10,000 = 10^9. That still fits into an int.", "python": "best starts one larger than any possible length. If it is still that at the end, nothing was found."},
     blocks={
         "start": text("An empty window", "best begins larger than any possible length."),
         "enter": text("Grow on the right", "The next number comes in."),
@@ -239,7 +239,6 @@ def kinds_subtract(e):
     most, fewer = memory["results"]
     k = memory["first"]
     v = e.b
-    n = len(v.nums)
     kinds = memory["kinds"]
     memory["borders"] = {}
     return (f"{most} blocks have at most {k} different, {fewer} have at most {k - 1}. The difference has exactly {k}: {most} - {fewer} = {e.result}.",
@@ -257,7 +256,7 @@ def split(tone_a, tone_b, title):
 explain(
     "Subarrays with K Different Integers", "board", ("exactly", "at_most"),
     plain="How many blocks of neighbours contain exactly k different numbers?",
-    slow="Testing every beginning and every end: 200 million blocks for 20,000 numbers, and each needs counting.",
+    slow="Testing every beginning and every end: 5 billion blocks for 100,000 numbers, and each needs counting.",
     idea="Exactly k is awkward for a window: if you make it shorter, it may still have k. But at MOST k is easy, because every shorter block is fine, too. And exactly k is just: at most k, minus at most k - 1.",
     recipe=dict(keep="The longest window ending here with at most k different numbers.", start="Count once with k, once with k - 1.", step="Take in a number. While there are too many different ones: take out on the left. Then add the length of the window.",
                 why="If the window from left to right is fine, so is each block that begins later and ends at the same place. There are as many of them as the window is long.", answer="The first count minus the second."),

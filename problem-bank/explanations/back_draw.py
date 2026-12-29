@@ -1,5 +1,5 @@
 """What the backtracking explanations share: the tree of all decisions, which appears step by step as the program walks it."""
-from board import board, graph, grid, line_up
+from board import board, graph, line_up
 from graph_draw import memory
 
 LEGEND = {"now": "we stand here", "a": "the choices that lead here", "good": "an answer", "out": "finished", "bad": "not allowed"}

@@ -1,5 +1,5 @@
 """Backtracking that builds a list choice by choice."""
-from board import ask, board, graph, grid, intro, line_up
+from board import ask, board, graph, grid, intro
 from dp_lines import plural
 from engine import MERGE, case, explain, text
 from graph_draw import memory, names
@@ -76,7 +76,7 @@ def subset_undo(e):
     path = tuple(v.chosen)
     gone = e.b.chosen[-1]
     more = memory["nums"][v.i + 1:]
-    then = f"Next, try {more[0]} in its place." if more else f"No number is left for this place" + (", so go back one more step." if path else ", so we are done.")
+    then = f"Next, try {more[0]} in its place." if more else "No number is left for this place" + (", so go back one more step." if path else ", so we are done.")
     return (f"Everything with {said(path + (gone,))} is done. Take the {gone} back. {then}", scene(path),
             ask(f"Everything that begins with {said(path + (gone,))} is done. What now?", f"take the {gone} back", ("stop", "There are more subsets without it."), ("begin again with nothing", f"Only the last choice is undone{', the ' + said(path) + ' stays' if path else ''}.")) if len(path) else None)
 
@@ -267,7 +267,7 @@ def coin_choose(e):
     x, left = path[-1], v.rest - path[-1]
     same = len(path) > 1 and path[-2] == x
     return (f"Take {x}{' again' if same else ''}" + (f": {' + '.join(map(str, path))} = {sum(path)}" if len(path) > 1 else "") + f". {left} still missing.", scene(path, still_missing=left),
-            ask(f"{v.rest} was missing. We take {x}. How much is missing now?", left, (v.rest + x, f"The {x} is subtracted."), (x, f"That is what we took.")) if len(path) < 3 else None)
+            ask(f"{v.rest} was missing. We take {x}. How much is missing now?", left, (v.rest + x, f"The {x} is subtracted."), (x, "That is what we took.")) if len(path) < 3 else None)
 
 
 def coin_found(e):
@@ -449,7 +449,7 @@ def pair_full(e):
         then = "No opening one is left, so only a ) can follow."
     right = "( or )" if can_open and can_close else "only (" if can_open else "only )"
     return (f"{v.text} so far. {then}", scene(path, opened=v.opened, closed=v.closed),
-            ask(f"{v.text} so far, with n = {v.n}. What can come next?", right, *[(o, w) for o, w in (("( or )", f"A ) would close something that is not open." if not can_close else "No opening one is left."), ("only (", f"Something is open, so a ) is allowed, too." if can_open else "No opening one is left."), ("only )", "There are opening ones left.")) if o != right]))
+            ask(f"{v.text} so far, with n = {v.n}. What can come next?", right, *[(o, w) for o, w in (("( or )", "A ) would close something that is not open." if not can_close else "No opening one is left."), ("only (", "Something is open, so a ) is allowed, too." if can_open else "No opening one is left."), ("only )", "There are opening ones left.")) if o != right]))
 
 
 explain(

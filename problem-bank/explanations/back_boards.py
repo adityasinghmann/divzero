@@ -104,10 +104,10 @@ def scrap(tones, links=(), **values):
 explain(
     "Word Search", "board", ("exists", "spell"),
     plain="Can you spell a word on a board of letters by moving from cell to neighbouring cell, without using a cell twice?",
-    slow="Listing all ways on the board and comparing them with the word: a 6 × 6 board has many millions of ways with 15 cells.",
+    slow="Listing all ways on the board and comparing them with the word: a 6 × 6 board has almost 2 million ways with 15 cells.",
     idea="Follow the word letter by letter. From each cell, only a neighbour with the RIGHT next letter is interesting. Mark the cells on the way as used. When it goes no further, unmark the last cell, step back, and try another direction.",
     recipe=dict(keep="The way so far, marked on the board itself, and the number of the next letter.", start="Try every cell as the beginning.", step="Does the cell hold the right letter? Mark it, ask the four neighbours, unmark it.",
-                why="A wrong letter ends a way at once, so almost all of the millions of ways are never walked.", answer="true, as soon as the last letter is found. false, if no beginning works."),
+                why="A wrong letter ends a way at once, so hardly any of the 2 million ways is walked to its end.", answer="true, as soon as the last letter is found. false, if no beginning works."),
     time="O(cells · 3^length) in the worst case, much less in practice", space="O(length)", legend={"now": "we stand here", "a": "the way so far", "bad": "does not fit, or a dead end", "good": "the word", "out": "found letters"},
     why=intro("Like a finger on the board.",
               ("Look for ABCCED. Put your finger on an A. The next letter must be B, right beside it. Only one of the neighbours has it, so go there.", scrap({(0, 0): "a", (0, 1): "now", (1, 0): "bad"}, [((0, 0), (0, 1))])),
@@ -117,7 +117,7 @@ explain(
               label="The key insight"),
     notes={"cpp": "|| stops at the first true. So the other directions are not even tried once the word is found.", "java": "|| stops at the first true. So the other directions are not even tried once the word is found.", "python": "or stops at the first True. So the other directions are not even tried once the word is found."},
     blocks={
-        "rare": text("Begin with the rarer end", "A word can be followed from either end. The end whose letter is rarer has fewer places to begin.", None, "Without this, a board full of A and the word AAAAAAAAAAAAAAB would take many seconds."),
+        "rare": text("Begin with the rarer end", "A word can be followed from either end. The end whose letter is rarer has fewer places to begin.", None, "A board full of A and the word AAAAAAAAAAAAAAB: from the front, that is a million ways that all fail at the last letter. From the back, it is clear at once."),
         "start": text("Every cell as the beginning", "Tries the cells row by row, until one of them works."),
         "fits": text("The right letter?", "Outside the board, a wrong letter, or a used cell (marked with #): this way ends here."),
         "last": text("The last letter?", "Then the word is complete."),

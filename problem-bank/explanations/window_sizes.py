@@ -2,7 +2,7 @@
 from board import ask, board, grid, intro
 from dp_lines import plural
 from engine import MERGE, case, explain, text
-from graph_draw import memory, names, opening
+from graph_draw import memory, opening
 from window_draw import begin, sketch, window
 
 SLIDE = {"now": "comes in", "a": "in the window", "bad": "goes out", "good": "the best window"}

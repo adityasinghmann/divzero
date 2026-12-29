@@ -469,9 +469,9 @@ problem's title when editing it: its id is derived from the title.
 A problem can have an animated solution: the optimal program in C++, Java and Python, an explanation
 for every block of lines, and an animation for a normal example and its edge cases. The Problems page
 marks these problems, and "Show solution" on the problem page opens the player. So far this covers
-128 of the 192 problems: all 29 in Dynamic Programming, 23 in Graphs, 17 in Arrays & Hashing, 15 in
-Binary Trees, 11 in Binary Search, 11 in Linked List, 10 in Stack, 7 in Two Pointers and 5 in Binary
-Search Trees.
+152 of the 192 problems: all 29 in Dynamic Programming, 23 in Graphs, 17 in Arrays & Hashing, 15 in
+Binary Trees, 11 in Binary Search, 11 in Linked List, 10 in Backtracking, 10 in Stack, 8 in Sliding
+Window, 7 in Two Pointers, 6 in Heap & Priority Queue and 5 in Binary Search Trees.
 
 A dynamic programming solution opens with "Why DP?": the plain recursion as a tree, with the questions
 it asks again and again. Then come the five parts of the recipe (what a box means, the choice, the

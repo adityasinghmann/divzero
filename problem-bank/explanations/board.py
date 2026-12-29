@@ -68,10 +68,11 @@ def graph(nodes, edges, tones=None, edge_tones=None, subs=None, height=None, dir
                 at={i: [round(x, 3), round(y, 3)] for i, (x, y) in (at or {}).items()}, labels={i: str(t) for i, t in (labels or {}).items()})
 
 
-def chain(nodes, links, tones=None, subs=None, at=None, labels=None, height=150, slots=8, lines=1):
+def chain(nodes, links, tones=None, subs=None, at=None, labels=None, height=150, slots=8, lines=1, directed="all"):
     """A linked list. nodes: [(x, y, label)]. links: {(from, to): tone or None}, which may differ from step to step.
     slots: how many nodes fit side by side. lines: how many lines of names stand under a node."""
-    return {**graph(nodes, [], tones, None, subs, height, "all", at, labels), "links": dict(links), "chain": dict(slots=slots, lines=lines)}
+    subs = {i: str(t) for i, t in (subs or {}).items()}
+    return {**graph(nodes, [], tones, None, subs, height, directed, at, labels), "links": dict(links), "chain": dict(slots=slots, lines=lines)}
 
 
 def formula(text):

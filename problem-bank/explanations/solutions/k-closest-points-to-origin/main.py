@@ -23,6 +23,6 @@ def closest(points, k):
 
 #@ io
 _, *numbers, k = map(int, sys.stdin.read().split())
-points = zip(numbers[::2], numbers[1::2])
+points = [*zip(numbers[::2], numbers[1::2])]
 for point in closest(points, k):
     print(*point)
