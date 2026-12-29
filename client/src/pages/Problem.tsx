@@ -477,11 +477,19 @@ function VerdictDialog({
 }) {
   const isRunning = verdict.status === 'submitting';
 
+  // The second click of a double click on SUBMIT lands on the backdrop, and must not close the
+  // window that the first one opened.
+  const backdropCloses = useRef(false);
+  useEffect(() => {
+    const timer = setTimeout(() => { backdropCloses.current = true; }, 600);
+    return () => clearTimeout(timer);
+  }, []);
+
   return (
     // Backdrop
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/70"
-      onClick={isRunning ? undefined : onClose}
+      onClick={() => { if (!isRunning && backdropCloses.current) onClose(); }}
     >
       {/* Modal */}
       <div
