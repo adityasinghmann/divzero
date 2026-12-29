@@ -26,7 +26,7 @@ def show(value):
 
 def grid(name, rows, title=None, cols=None, heads=None, tones=None, look="cells", moves=None):
     """rows: a list of rows, or one flat row. NO in a row leaves that place without a box.
-    cols / heads: headings of the columns / rows. look: cells, bars, stairs, house or round.
+    cols / heads: headings of the columns / rows. look: cells, bars, stairs, house, round, or marks (words without boxes).
     moves: {place: the place it comes from}, for boxes that glide there at the start of the step."""
     if not rows or not isinstance(rows[0], (list, tuple)):
         rows = [rows]
@@ -36,6 +36,18 @@ def grid(name, rows, title=None, cols=None, heads=None, tones=None, look="cells"
     return dict(id=name, rows=[[v if v is NO else show(v) for v in row] for row in rows], title=title,
                 cols=None if cols is None else [str(c) for c in cols],
                 heads=None if heads is None else [str(h) for h in heads], tones=tones, look=look, moves=moves)
+
+
+def marks(width, places, before=None, tones=None, name="marks", rows=None):
+    """Names under the boxes of the grid above, one line for each name. places: {name: column}; None or a column outside
+    leaves it out. before: the places one step earlier; a name glides over from there. rows: the names of all lines."""
+    rows = list(rows or places)
+    inside = lambda c: c is not None and 0 <= c < width
+    cells = [[key if places.get(key) == c else None for c in range(width)] for key in rows]
+    moves = {(r, places[key]): (r, before[key]) for r, key in enumerate(rows)
+             if before and inside(places.get(key)) and inside(before.get(key))}
+    return grid(name, cells, look="marks", moves=moves,
+                tones={(r, places[key]): (tones or {}).get(key) for r, key in enumerate(rows) if inside(places.get(key))})
 
 
 class No:
@@ -53,6 +65,12 @@ def graph(nodes, edges, tones=None, edge_tones=None, subs=None, height=None, dir
                 edges=[[a, b, "" if label is None else str(label)] for a, b, label in edges],
                 tones=dict(tones or {}), edgeTones=dict(edge_tones or {}), subs=dict(subs or {}), height=height or 150, directed=directed,
                 at={i: [round(x, 3), round(y, 3)] for i, (x, y) in (at or {}).items()}, labels={i: str(t) for i, t in (labels or {}).items()})
+
+
+def chain(nodes, links, tones=None, subs=None, at=None, labels=None, height=150, slots=8, lines=1):
+    """A linked list. nodes: [(x, y, label)]. links: {(from, to): tone or None}, which may differ from step to step.
+    slots: how many nodes fit side by side. lines: how many lines of names stand under a node."""
+    return {**graph(nodes, [], tones, None, subs, height, "all", at, labels), "links": dict(links), "chain": dict(slots=slots, lines=lines)}
 
 
 def formula(text):

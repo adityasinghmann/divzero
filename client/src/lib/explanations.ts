@@ -31,6 +31,8 @@ export interface BoardGrid {
   rows: (string | number)[][];
   /** By "row,column". */
   tones: Record<string, BoardTone>;
+  /** The colours of words without boxes, which need no meaning in the legend. */
+  ink?: Record<string, BoardTone>;
   /** Where boxes come from that change their place in this step, by "row,column". */
   moves?: Record<string, [row: number, column: number]>;
 }
@@ -58,7 +60,8 @@ export interface GridLayout {
   title?: string;
   cols?: string[];
   heads?: string[];
-  look?: 'bars' | 'stairs' | 'house' | 'round';
+  /** marks: small words without boxes, such as the names of the borders under a row. */
+  look?: 'bars' | 'stairs' | 'house' | 'round' | 'marks';
   size: [rows: number, columns: number];
   gaps?: [number, number][];
 }
@@ -69,6 +72,8 @@ export interface GraphLayout {
   height: number;
   /** Which edges get an arrow head: every one, or only those with a tone. */
   directed?: 'all' | 'used';
+  /** A linked list: how many nodes fit side by side, and how many lines of names stand under a node. */
+  chain?: { slots: number; lines: number };
 }
 
 export interface BoardLayout {

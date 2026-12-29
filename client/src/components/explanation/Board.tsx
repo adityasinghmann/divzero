@@ -13,6 +13,7 @@ import {
 const WIDTH = 360;
 const BAR_ROOM = 62;
 const ROOF = 9;
+const MARK_ROW = 14;
 
 const FILL: Record<BoardTone, string> = {
   now: 'fill-yellow-400/35 stroke-yellow-300',
@@ -34,6 +35,15 @@ const LINE: Partial<Record<BoardTone, string>> = {
   good: 'stroke-green-300 fill-green-300',
   bad: 'stroke-red-300 fill-red-300',
 };
+const TEXT: Partial<Record<BoardTone, string>> = {
+  now: 'fill-yellow-300',
+  a: 'fill-sky-300',
+  b: 'fill-fuchsia-300',
+  c: 'fill-orange-300',
+  good: 'fill-green-300',
+  bad: 'fill-red-300',
+  out: 'fill-white/40',
+};
 const PLAIN = 'fill-white/5 stroke-white/30';
 
 /** The size at which a text of this length fits the width, in a monospaced font. */
@@ -54,8 +64,8 @@ interface Placed extends GridLayout {
 function stack(layout: BoardLayout, arcs: Set<string>): { placed: Placed[]; height: number } {
   let y = layout.graph ? layout.graph.height + 6 : 2;
   const placed: Placed[] = [];
-  for (const g of layout.grids ?? []) {
-    const row = g.size[0] > 7 ? 24 : 28;
+  for (const [i, g] of (layout.grids ?? []).entries()) {
+    const row = g.look === 'marks' ? MARK_ROW : g.size[0] > 7 ? 24 : 28;
     const rise = g.look === 'stairs' ? Math.min(9, 72 / g.size[1]) : 0;
     const titleY = y + 11;
     const lines = g.title ? titleLines(g.title) : [];
@@ -67,7 +77,8 @@ function stack(layout: BoardLayout, arcs: Set<string>): { placed: Placed[]; heig
     if (g.look === 'bars') y += BAR_ROOM - row;
     y += rise * (g.size[1] - 1);
     placed.push({ ...g, y, titleY, titleLines: lines, row, rise, below });
-    y += row * g.size[0] + (below ? 21 : 9);
+    // Marks belong to the grid above them.
+    y += row * g.size[0] + (below ? 21 : layout.grids?.[i + 1]?.look === 'marks' ? 1 : 9);
   }
   return { placed, height: y };
 }
@@ -249,6 +260,16 @@ function Grid({ grid, state, left, cell, now, hidden, topOf }: GridProps) {
             className: 'box-glide',
             style: { '--dx': `${(from[1] - c) * cell}px`, '--dy': `${topOf(grid, from[0], from[1]) - top}px` } as CSSProperties,
           };
+          if (look === 'marks') {
+            const ink = state.ink?.[`${r},${c}`];
+            return value === '' ? null : (
+              <g key={`${r},${c},${from ?? ''}`} {...glide}>
+                <text x={x + cell / 2} y={top + 11} textAnchor="middle" fontSize={fit(value, cell, 11)} className={(ink && TEXT[ink]) || 'fill-white/80'}>
+                  {value}
+                </text>
+              </g>
+            );
+          }
           if (look === 'bars') {
             const ground = top + row;
             const height = Math.max(2, (Math.abs(Number(value)) / highest) * (BAR_ROOM - 16));
@@ -337,7 +358,7 @@ function useGlide(target: Spot[]): Spot[] {
 }
 
 function Graph({ layout, state }: { layout: GraphLayout; state: GraphState }) {
-  const { edges, height } = layout;
+  const { edges, height, chain } = layout;
   const nodes = layout.nodes.map(([x, y, label], i): GraphLayout['nodes'][number] => [
     ...(state.at?.[i] ?? ([x, y] as [number, number])),
     state.labels?.[i] ?? label,
@@ -352,16 +373,21 @@ function Graph({ layout, state }: { layout: GraphLayout; state: GraphState }) {
   const usable = WIDTH - 2 * side;
   let gap = WIDTH;
   for (const xs of levels.values()) for (let i = 1; i < xs.length; i++) gap = Math.min(gap, (xs[i] - xs[i - 1]) * usable);
-  const width = Math.min(wanted, Math.max(14, gap - 2));
+  // In a linked list all nodes have the same size in every step, and the arrows need room between them.
+  const width = Math.min(wanted, Math.max(14, chain ? usable / Math.max(1, chain.slots - 1) - 15 : gap - 2));
   const tall = Math.min(26, Math.max(18, width));
-  const hasSubs = Object.keys(state.subs).length > 0;
-  const spots = useGlide(
-    nodes.map(([x, y]) => ({ x: side + x * usable, y: tall / 2 + 2 + y * (height - tall - 6 - (hasSubs ? 12 : 0)) })),
-  );
+  const subLines = chain ? chain.lines : Object.keys(state.subs).length > 0 ? 1 : 0;
+  const goal = nodes.map(([x, y]) => ({ x: side + x * usable, y: tall / 2 + 2 + y * (height - tall - 6 - subLines * 12) }));
+  const spots = useGlide(goal);
   const at = (i: number) => spots[i];
+  // In a linked list, an arrow that would run through other nodes goes over them in a bow.
+  const isBow = (from: number, to: number) =>
+    chain !== undefined &&
+    goal[from].y === goal[to].y &&
+    goal.some(({ x, y }, i) => state.tones[i] !== 'hide' && y === goal[from].y && (x - goal[from].x) * (x - goal[to].x) < 0);
 
   // Two directed edges between the same nodes run side by side instead of on top of each other.
-  const pairs = new Set(edges.map(([from, to]) => `${from}>${to}`));
+  const pairs = new Set(edges.filter((_, i) => !chain || state.edgeTones[i] !== 'hide').map(([from, to]) => `${from}>${to}`));
   const ends = (from: number, to: number): [Spot, Spot] => {
     const a = at(from);
     const b = at(to);
@@ -382,6 +408,18 @@ function Graph({ layout, state }: { layout: GraphLayout; state: GraphState }) {
         const [a, b] = ends(from, to);
         const strong = tone && tone !== 'out';
         const colour = tone === 'out' ? 'stroke-white/15 fill-white/25' : (tone && LINE[tone]) || 'stroke-white/40 fill-white/60';
+        if (isBow(from, to)) {
+          const top = { x: (a.x + b.x) / 2, y: a.y - tall / 2 - Math.min(44, 12 + Math.abs(b.x - a.x) * 0.2) };
+          const end = { x: b.x, y: b.y - tall / 2 - 1 };
+          const angle = Math.atan2(end.y - top.y, end.x - top.x);
+          const wing = (turn: number) => `${(end.x - Math.cos(angle + turn) * 9).toFixed(1)},${(end.y - Math.sin(angle + turn) * 9).toFixed(1)}`;
+          return (
+            <g key={i} className={colour}>
+              <path d={`M${a.x} ${a.y - tall / 2} Q${top.x} ${top.y} ${end.x} ${end.y}`} fill="none" strokeWidth={strong ? 2.4 : 1} />
+              <polygon points={`${end.x},${end.y} ${wing(0.42)} ${wing(-0.42)}`} stroke="none" />
+            </g>
+          );
+        }
         return (
           <g key={i} className={colour}>
             <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} strokeWidth={strong ? 2.4 : 1} />
@@ -429,8 +467,12 @@ function Graph({ layout, state }: { layout: GraphLayout; state: GraphState }) {
               {label}
             </text>
             {state.subs[i] && (
-              <text x={x} y={y + tall / 2 + 11} textAnchor="middle" fontSize={9.5} strokeWidth={4} paintOrder="stroke" className="fill-white/80 stroke-black">
-                {state.subs[i]}
+              <text y={y + tall / 2 + 11} textAnchor="middle" fontSize={9.5} strokeWidth={4} paintOrder="stroke" className="fill-white/80 stroke-black">
+                {state.subs[i].split('\n').map((line, k) => (
+                  <tspan key={k} x={x} dy={k ? 11 : 0}>
+                    {line}
+                  </tspan>
+                ))}
               </text>
             )}
           </g>
