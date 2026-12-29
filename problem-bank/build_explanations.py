@@ -58,6 +58,7 @@ import stack_waiting  # noqa: E402,F401
 import back_choices  # noqa: E402,F401
 import back_boards  # noqa: E402,F401
 import window_sizes  # noqa: E402,F401
+import window_more  # noqa: E402,F401
 
 OUT = ROOT.parent / "client/src/explanations"
 SCHEMA = 2

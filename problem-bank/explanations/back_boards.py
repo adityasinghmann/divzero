@@ -27,7 +27,7 @@ def letters(way, extra=None, tones=None, **values):
 
 
 def article(letter):
-    return "an" if letter in "AEFHILMNORSX" else "a"
+    return "an" if letter.upper() in "AEFHILMNORSX" else "a"
 
 
 def spell_rare(e):
