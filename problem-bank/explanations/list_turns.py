@@ -45,7 +45,7 @@ def rev_step(e):
     if v.cur is None:
         return f"Both move on by one: prev is {v.prev.val}, and cur is nothing. There is no arrow left to turn.", show(e, turned())
     how = f" There is no arrow from {v.prev.val} to {v.cur.val} any more, but cur knows the way, because we saved it." if len(memory["done"]) == 1 else ""
-    return f"Both move on by one: prev is {v.prev.val}, cur is {v.cur.val}.{how}", show(e, {**turned(), v.cur.id: "now"})
+    return f"Both move on by one: prev is {v.prev.val}, cur is {v.cur.val}.{how}", show(e, {**turned(), v.cur.id: "now"}, names=("prev", "cur"))
 
 
 def rev_done(e):

@@ -278,7 +278,7 @@ explain(
 
 def zip_start(e):
     order = ids(e.b.head)
-    plant(e.b, max(5, len(order)), 2, names=("slow", "fast"), lines=1)
+    plant(e.b, max(5, len(order)), 2, names=("slow", "fast"), lines=2)
     memory.update(order=order, turned=[], woven=[])
     place(order)
     n = len(order)

@@ -53,6 +53,8 @@ import search_answers  # noqa: E402,F401
 import list_turns  # noqa: E402,F401
 import list_races  # noqa: E402,F401
 import list_joins  # noqa: E402,F401
+import stack_reading  # noqa: E402,F401
+import stack_waiting  # noqa: E402,F401
 
 OUT = ROOT.parent / "client/src/explanations"
 SCHEMA = 2

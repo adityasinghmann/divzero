@@ -469,8 +469,9 @@ problem's title when editing it: its id is derived from the title.
 A problem can have an animated solution: the optimal program in C++, Java and Python, an explanation
 for every block of lines, and an animation for a normal example and its edge cases. The Problems page
 marks these problems, and "Show solution" on the problem page opens the player. So far this covers
-96 of the 192 problems: all 29 in Dynamic Programming, the 23 in Graphs, the 17 in Arrays & Hashing,
-the 15 in Binary Trees, the 7 in Two Pointers and the 5 in Binary Search Trees.
+128 of the 192 problems: all 29 in Dynamic Programming, 23 in Graphs, 17 in Arrays & Hashing, 15 in
+Binary Trees, 11 in Binary Search, 11 in Linked List, 10 in Stack, 7 in Two Pointers and 5 in Binary
+Search Trees.
 
 A dynamic programming solution opens with "Why DP?": the plain recursion as a tree, with the questions
 it asks again and again. Then come the five parts of the recipe (what a box means, the choice, the
@@ -483,9 +484,10 @@ work. Its recipe answers five other questions: what the points and links are, wh
 what one step does, why that is enough, and where the answer is. The network is drawn next to what
 the program keeps (queue, heap, stack or table), one step for each point that is taken.
 
-Trees and arrays also open with "The key insight". In a recursive solution every call is recorded, so
+Everything else opens with "The key insight", too. In a recursive solution every call is recorded, so
 each node shows what its children told it and what it tells its parent. Where a program swaps
 something, the nodes or boxes glide to their new places (not for people who asked for less motion).
+Linked lists show every arrow as the program left it, and the names of the variables under their nodes.
 
 - `problem-bank/explanations/solutions/<slug>/` holds the three programs. Comments such as `//@ loop`
   name the blocks, and all three programs use the same names, so one animation serves every language.
