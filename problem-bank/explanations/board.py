@@ -24,13 +24,14 @@ def show(value):
     return value
 
 
-def grid(name, rows, title=None, cols=None, heads=None, tones=None, look="cells", moves=None, area=None, axis=None, at=None, path=None):
+def grid(name, rows, title=None, cols=None, heads=None, tones=None, look="cells", moves=None, area=None, axis=None, at=None, path=None, wide=None):
     """rows: a list of rows, or one flat row. NO in a row leaves that place without a box.
     cols / heads: headings of the columns / rows. look: cells, bars, stairs, house, round, marks (words without boxes), sudoku (with lines around the 3 x 3 boxes),
     spans (each row [start, end] is a bar over a number line) or city (each row [left, right, height] is a building).
     moves: {place: the place it comes from}, for boxes that glide there at the start of the step.
     area: (first column, last column, height), a rectangle drawn over bars.
-    axis: the numbers written on the number line of spans and city. at: a dashed line stands there. path: [(x, height)], the outline of a city."""
+    axis: the numbers written on the number line of spans and city. at: a dashed line stands there. path: [(x, height)], the outline of a city.
+    wide: {(row, column): number of columns} for boxes that reach over several columns. The places they cover hold NO."""
     if not rows or not isinstance(rows[0], (list, tuple)):
         rows = [rows]
     tones = {(k if isinstance(k, tuple) else (0, k)): t for k, t in (tones or {}).items() if t}
@@ -39,7 +40,7 @@ def grid(name, rows, title=None, cols=None, heads=None, tones=None, look="cells"
     return dict(id=name, rows=[[v if v is NO else show(v) for v in row] for row in rows], title=title,
                 cols=None if cols is None else [str(c) for c in cols],
                 heads=None if heads is None else [str(h) for h in heads], tones=tones, look=look, moves=moves, area=area,
-                axis=None if axis is None else list(axis), at=at, path=None if path is None else [list(p) for p in path])
+                axis=None if axis is None else list(axis), at=at, path=None if path is None else [list(p) for p in path], wide=dict(wide or {}))
 
 
 def marks(width, places, before=None, tones=None, name="marks", rows=None):

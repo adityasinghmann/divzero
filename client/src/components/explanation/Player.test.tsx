@@ -99,6 +99,21 @@ it('draws thick lines around the boxes of a Sudoku', () => {
   expect(html()).not.toContain('<line');
 });
 
+it('draws a box over several columns', () => {
+  const html = renderToStaticMarkup(
+    <Board
+      layout={{ grids: [{ id: 't', size: [2, 4], wide: [[0, 0, 4]], gaps: [[0, 1], [0, 2], [0, 3]] }] }}
+      board={{ grids: [{ rows: [['all', '', '', ''], [1, 2, 3, 4]], tones: {} }], links: [] }}
+      arcs={new Set()}
+      label=""
+    />,
+  );
+  const widths = [...html.matchAll(/<rect[^>]* width="([\d.]+)"/g)].map((match) => Number(match[1]) + 2);
+  // One box for the whole range, above four single ones.
+  expect(widths).toHaveLength(5);
+  expect(widths[0]).toBeCloseTo(4 * widths[1]);
+});
+
 it('draws intervals and buildings over a number line', () => {
   const html = renderToStaticMarkup(
     <Board
