@@ -71,7 +71,7 @@ P("Longest Consecutive Sequence", M,
   "appear in nums. The members may appear anywhere and in any order. Aim for O(n) time.",
   "nums:A", "The length of the longest run.", N5 + "\n|nums[i]| ≤ 10^9", longest_consecutive,
   [(([100, 4, 200, 1, 3, 2],), "4"), (([0, 3, 7, 2, 5, 8, 4, 6, 0, 1],), "9")],
-  lambda r, n: (arr(r, n, -n, n),),
+  lambda r, n: (arr(r, n, -n, n),), edge=[([3, 0, 2],), ([1, 3, 5, 7],)],
   brute=lambda a: max(k for k in range(1, len(a) + 1) for x in a if all(x + d in a for d in range(k))))
 
 pattern("Frequency Counting")
@@ -556,6 +556,7 @@ P("Minimum Size Subarray Sum", M,
   N5 + "\n1 ≤ nums[i] ≤ 10000\n1 ≤ target ≤ 10^9", min_sub,
   [(([2, 3, 1, 2, 4, 3], 7), "2"), (([1, 1, 1], 11), "0")],
   lambda r, n: (arr(r, n, 1, 20), r.randint(1, 5 * n + 5)),
+  edge=[([14], 2), ([1, 2, 3], 6), ([1, 2, 3], 7)],
   big=[(Rep([], [1, 2, 3, 4], 25000), 200000)],
   brute=lambda a, t: min((len(s) for s in subarrays(a) if sum(s) >= t), default=0))
 
@@ -880,7 +881,8 @@ P("Largest Rectangle in Histogram", H,
   "that fits completely inside it.",
   "heights:A", "The largest area. It may need a 64-bit integer.", N5 + "\n0 ≤ heights[i] ≤ 10^6", largest_rect,
   [(([2, 1, 5, 6, 2, 3],), "10"), (([2, 4],), "4")],
-  lambda r, n: (arr(r, n, 0, 15),), big=[(Rep([], [1000000], 100000),), (Rep([], [3, 4, 5, 6, 5], 20000),)],
+  lambda r, n: (arr(r, n, 0, 15),), edge=[([0],), ([0, 0, 0],)],
+  big=[(Rep([], [1000000], 100000),), (Rep([], [3, 4, 5, 6, 5], 20000),)],
   brute=lambda h: max(len(s) * min(s) for s in subarrays(h)))
 
 
