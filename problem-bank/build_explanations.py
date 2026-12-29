@@ -40,6 +40,14 @@ import graph_order  # noqa: E402,F401
 import graph_union  # noqa: E402,F401
 import graph_paths  # noqa: E402,F401
 import graph_deep  # noqa: E402,F401
+import tree_up  # noqa: E402,F401
+import tree_maps  # noqa: E402,F401
+import tree_levels  # noqa: E402,F401
+import tree_orders  # noqa: E402,F401
+import tree_search  # noqa: E402,F401
+import array_maps  # noqa: E402,F401
+import array_sums  # noqa: E402,F401
+import array_moves  # noqa: E402,F401
 
 OUT = ROOT.parent / "client/src/explanations"
 SCHEMA = 2
@@ -110,13 +118,19 @@ def explanation(p, x, solutions):
                           **({"layout": engine.lay_out(steps, where)} if x["view"] == "board" else {})))
     assert cases[0]["steps"], p["title"]
 
+    if x["legend"]:
+        boards = [s["state"]["board"] for c in cases for s in c["steps"]]
+        used = {t for b in boards for part in [g["tones"] for g in b["grids"]] + [b.get("graph", {}).get(k, {}) for k in ("tones", "edgeTones")]
+                for t in part.values()} - {"hide"}
+        assert used <= set(x["legend"]), f"{p['title']}: no meaning for the colours {used - set(x['legend'])}"
+
     out = []
     for i, (name, b) in enumerate(x["blocks"].items()):
         fixed = name == "io" or b["unreached"]
         assert fixed != (i in shown), f"{p['title']}: block {name} is {'' if fixed else 'never '}shown by the cases"
         out.append({"title": b["title"], "does": b["does"], **({"why": b["why"]} if b["why"] else {}),
                     **({"without": b["without"]} if b["without"] else {}), **({"fixed": True} if fixed else {})})
-    questions = next((r for r in (engine.RECIPE, engine.GRAPH_RECIPE) if list(r) == list(x["recipe"] or [])), None)
+    questions = next((r for r in (engine.RECIPE, engine.GRAPH_RECIPE, engine.TREE_RECIPE, engine.PATTERN_RECIPE) if list(r) == list(x["recipe"] or [])), None)
     assert questions or not x["recipe"], f"{p['title']}: recipe"
     extra = dict(plain=x["plain"], slow=x["slow"], smaller=x["smaller"],
                  rule=x["rule"] and formula(x["rule"]),

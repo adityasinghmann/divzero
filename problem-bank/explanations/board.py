@@ -24,15 +24,18 @@ def show(value):
     return value
 
 
-def grid(name, rows, title=None, cols=None, heads=None, tones=None, look="cells"):
+def grid(name, rows, title=None, cols=None, heads=None, tones=None, look="cells", moves=None):
     """rows: a list of rows, or one flat row. NO in a row leaves that place without a box.
-    cols / heads: headings of the columns / rows. look: cells, bars, stairs, house or round."""
+    cols / heads: headings of the columns / rows. look: cells, bars, stairs, house or round.
+    moves: {place: the place it comes from}, for boxes that glide there at the start of the step."""
     if not rows or not isinstance(rows[0], (list, tuple)):
         rows = [rows]
     tones = {(k if isinstance(k, tuple) else (0, k)): t for k, t in (tones or {}).items() if t}
+    two = lambda k: k if isinstance(k, tuple) else (0, k)
+    moves = {two(k): two(v) for k, v in (moves or {}).items() if two(k) != two(v)}
     return dict(id=name, rows=[[v if v is NO else show(v) for v in row] for row in rows], title=title,
                 cols=None if cols is None else [str(c) for c in cols],
-                heads=None if heads is None else [str(h) for h in heads], tones=tones, look=look)
+                heads=None if heads is None else [str(h) for h in heads], tones=tones, look=look, moves=moves)
 
 
 class No:
@@ -42,12 +45,14 @@ class No:
 NO = No()
 
 
-def graph(nodes, edges, tones=None, edge_tones=None, subs=None, height=None, directed=None):
+def graph(nodes, edges, tones=None, edge_tones=None, subs=None, height=None, directed=None, at=None, labels=None):
     """nodes: [(x, y, label)] with x and y from 0 to 1. edges: [(from, to, label)]. subs: text under a node.
-    directed: "all" draws an arrow head on every edge, "used" only on those with a tone."""
+    directed: "all" draws an arrow head on every edge, "used" only on those with a tone.
+    at: {node: (x, y)} and labels: {node: text} for this step only; the client lets the nodes glide to their places."""
     return dict(nodes=[[round(x, 3), round(y, 3), str(label)] for x, y, label in nodes],
                 edges=[[a, b, "" if label is None else str(label)] for a, b, label in edges],
-                tones=dict(tones or {}), edgeTones=dict(edge_tones or {}), subs=dict(subs or {}), height=height or 150, directed=directed)
+                tones=dict(tones or {}), edgeTones=dict(edge_tones or {}), subs=dict(subs or {}), height=height or 150, directed=directed,
+                at={i: [round(x, 3), round(y, 3)] for i, (x, y) in (at or {}).items()}, labels={i: str(t) for i, t in (labels or {}).items()})
 
 
 def formula(text):
