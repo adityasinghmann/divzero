@@ -2,33 +2,114 @@ name: Temporary full-stack check
 on:
   push:
     branches: ["e2e/**"]
+permissions:
+  contents: read
 jobs:
-  judge:
-    runs-on: ubuntu-24.04-arm
-    timeout-minutes: 40
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: Tools
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh | sudo sh -s -- -b /usr/local/bin >/dev/null 2>&1; trivy --version | head -1
+          V=$(gh release view -R gitleaks/gitleaks --json tagName -q .tagName); gh release download "$V" -R gitleaks/gitleaks -p "*linux_x64.tar.gz" -D /tmp/gl; sudo tar xz -C /usr/local/bin -f /tmp/gl/*.tar.gz gitleaks; gitleaks version
+        env: { GH_TOKEN: "${{ github.token }}" }
+      - name: Secrets in all of the history
+        run: |
+          git checkout -q -B scan origin/feature/multi-language
+          gitleaks git . --redact --no-banner -v 2>&1 | grep -E "^(File|RuleID|Commit|Line)|leaks|no leaks" | head -40 || true
+      - name: Scripts
+        run: shellcheck deploy/*.sh api/src/main/resources/judge/supervisor.sh || true
+      - name: Images
+        run: |
+          printf 'DOMAIN=x\nPOSTGRES_PASSWORD=x\nREDIS_PASSWORD=x\nJWT_SECRET=0123456789012345678901234567890123456789\n' > .env.production
+          docker compose -f docker-compose.prod.yml --env-file .env.production build -q
+          for i in divzero-api:local divzero-client:local postgres:16-alpine redis:7-alpine apache/kafka:3.7.0 caddy:2-alpine; do
+            docker image inspect $i >/dev/null 2>&1 || docker pull -q $i >/dev/null
+            echo "=== $i $(docker inspect -f '{{.Os}} {{.Created}} user={{.Config.User}}' $i)"
+            trivy image --quiet --scanners vuln --severity CRITICAL,HIGH --format json $i > /tmp/o.json
+            jq -r '.Results[]?|{t:.Target,c:.Class,v:(.Vulnerabilities//[])}|select(.v|length>0)|"\(.c) \(.t): critical \([.v[]|select(.Severity=="CRITICAL")]|length) high \([.v[]|select(.Severity=="HIGH")]|length) fixable \([.v[]|select(.FixedVersion!=null)]|length)"' /tmp/o.json
+            jq -r '.Results[]?|.Vulnerabilities[]?|select(.FixedVersion!=null)|"\(.Severity) \(.PkgName) \(.InstalledVersion) -> \(.FixedVersion) \(.VulnerabilityID) \(.Title[0:90])"' /tmp/o.json | sort -u | head -45
+          done
+      - name: Settings
+        run: trivy config --quiet --severity CRITICAL,HIGH,MEDIUM . 2>&1 | grep -E "AVD|DS-|^(MEDIUM|HIGH|CRITICAL)|Tests" | head -30 || true
+  stack:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: all576, os: ubuntu-24.04-arm, limits: high }
+          - { name: chaos, os: ubuntu-latest, limits: high }
+          - { name: fuzz, os: ubuntu-latest, limits: high }
+          - { name: soak, os: ubuntu-24.04-arm, limits: high }
+          - { name: upgrade, os: ubuntu-latest, limits: normal }
+          - { name: api, os: ubuntu-24.04-arm, limits: normal }
+          - { name: browsers, os: ubuntu-latest, limits: normal }
+          - { name: journey, os: ubuntu-latest, limits: high }
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
       - name: Configure
         run: |
           s() { openssl rand -base64 48 | tr -d '/+=' | cut -c1-48; }
           printf 'DOMAIN=localhost\nPOSTGRES_PASSWORD=%s\nREDIS_PASSWORD=%s\nJWT_SECRET=%s\nJUDGE_CONCURRENCY=2\n' "$(s)" "$(s)" "$(s)" > .env.production
-          mkdir -p .e2e/out; uname -m; nproc; cp -r .e2e /tmp/e2ekit
-          ( for i in $(seq 1 900); do
+          if [ "${{ matrix.limits }}" = high ]; then printf 'RATE_LIMIT_SUBMISSIONS_PER_WINDOW=5000\nRATE_LIMIT_SIGNUPS_PER_ADDRESS=9000\nRATE_LIMIT_SIGNINS_PER_ADDRESS=9000\nRATE_LIMIT_SIGNINS_PER_ACCOUNT=9000\n' >> .env.production; fi
+          mkdir -p .e2e/out; uname -m; nproc; free -h | sed -n 2p; cp -r .e2e /tmp/e2ekit
+          ( for i in $(seq 1 1500); do
               if docker compose -f docker-compose.prod.yml --env-file .env.production exec -T caddy cat /data/caddy/pki/authorities/local/root.crt > /tmp/root.crt 2>/dev/null && [ -s /tmp/root.crt ] && ! cmp -s /tmp/root.crt /usr/local/share/ca-certificates/caddy.crt; then
                 sudo cp /tmp/root.crt /usr/local/share/ca-certificates/caddy.crt; sudo update-ca-certificates >/dev/null 2>&1; fi; sleep 3; done ) > /dev/null 2>&1 &
           cat > /tmp/deploy.sh <<'X'
           for n in 1 2 3; do start=$(date +%s); if bash deploy/deploy.sh --no-pull > /tmp/deploy.log 2>&1; then echo "deployed $(git log -1 --format=%h) in $(( $(date +%s) - start )) s (attempt $n)"; exit 0; fi; tail -25 /tmp/deploy.log; sleep 60; done; exit 1
           X
-      - run: bash /tmp/deploy.sh
-      - run: python3 .e2e/solutions.py
-  walk:
-    strategy: { fail-fast: false, matrix: { b: [chromium, firefox, webkit] } }
-    name: ${{ matrix.b }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 25
-    steps:
-      - uses: actions/checkout@v4
-      - run: |
-          npm install --no-save --prefix . axe-core >/dev/null 2>&1; (cd client; npm ci >/dev/null 2>&1; VITE_API_BASE=/api npx vite build >/dev/null; (npx vite preview --port 4173 >/dev/null 2>&1 &))
-          python3 -m pip -q install --break-system-packages playwright; python3 -m playwright install --with-deps chromium firefox webkit >/dev/null 2>&1
-          python3 -u .e2e/walk.py ${{ matrix.b }}
+      - name: Set up the server as the guide says, twice
+        if: matrix.name == 'soak'
+        run: |
+          bash deploy/setup-server.sh 2>&1 | tail -6; bash deploy/setup-server.sh > /dev/null 2>&1 && echo "second run fine"; swapon --show; grep -c swapfile /etc/fstab
+      - name: Upgrade from main
+        if: matrix.name == 'upgrade'
+        run: |
+          H=$(git rev-parse HEAD); git checkout -q origin/main; bash /tmp/deploy.sh; mkdir -p .e2e client/src/explanations; cp -r /tmp/e2ekit/. .e2e/
+          for f in $(git ls-tree --name-only $H client/src/explanations/); do git show $H:$f > $f; done
+          PYTHONPATH=.e2e python3 .e2e/ops.py seed; rm -rf client/src/explanations .e2e; git checkout -q -f $H; mkdir -p .e2e/out
+      - name: Deploy
+        run: bash /tmp/deploy.sh
+      - name: After the upgrade
+        if: matrix.name == 'upgrade'
+        run: |
+          PYTHONPATH=.e2e python3 .e2e/ops.py upgraded
+          python3 -c "import json; json.dump(dict(username='a', password='x'*200000), open('/tmp/big.json','w'))"
+          echo "200 KB sign-in after the upgrade: $(curl -s -o /dev/null -w '%{http_code}' -H 'Content-Type: application/json' --data @/tmp/big.json https://localhost/api/signin) (413 = the new Caddyfile is in use)"
+          docker compose -f docker-compose.prod.yml --env-file .env.production exec -T caddy cat /etc/caddy/Caddyfile > /tmp/in-use; if cmp -s /tmp/in-use deploy/Caddyfile; then echo "PASS Caddyfile in the container is the new one"; else echo "FAIL Caddyfile in the container is the OLD one"; fi
+          python3 .e2e/redeploy.py; git checkout -q -- .
+      - name: Backup, lose the server, restore as the guide says
+        if: always() && matrix.name == 'upgrade'
+        run: |
+          set +e; export PYTHONPATH=.e2e; python3 .e2e/ops.py load; python3 .e2e/ops.py backup; F=$(ls -t ~/divzero-backups/*.sql.gz | head -1); ls -la $F
+          docker compose -f docker-compose.prod.yml --env-file .env.production down -v > /dev/null 2>&1; bash /tmp/deploy.sh; sleep 5
+          echo yes | bash deploy/restore.sh "$F" 2>&1 | tail -5; sleep 45; python3 .e2e/ops.py restored
+          head -c 20000 $F > /tmp/cut.sql.gz; echo yes | bash deploy/restore.sh /tmp/cut.sql.gz; echo "damaged backup: exit $?"
+      - name: Attacks
+        if: always() && matrix.name == 'upgrade'
+        run: PYTHONPATH=.e2e python3 .e2e/attack.py
+      - name: Test
+        if: contains('all576 chaos fuzz api', matrix.name)
+        run: PYTHONPATH=.e2e python3 -u .e2e/${{ matrix.name }}.py
+      - name: Long run
+        if: matrix.name == 'soak'
+        run: PYTHONPATH=.e2e python3 -u .e2e/soak.py 30
+      - name: Browsers
+        if: matrix.name == 'browsers' || matrix.name == 'journey'
+        run: |
+          npm install --no-save --prefix . axe-core >/dev/null 2>&1; python3 -m pip -q install --break-system-packages playwright && python3 -m playwright install --with-deps chromium firefox webkit > /dev/null 2>&1
+          if [ ${{ matrix.name }} = journey ]; then python3 -u .e2e/journey.py; else python3 -u .e2e/browsers.py; python3 -u .e2e/ui.py; fi
+      - name: Server logs
+        if: always()
+        run: |
+          C="docker compose -f docker-compose.prod.yml --env-file .env.production"
+          for s in api judge kafka postgres redis caddy client; do echo "== $s"; $C logs --no-color $s 2>&1 | grep -E " (ERROR|WARN) |ERROR:|FATAL|PANIC|OutOfMemory|\[error\]" | cut -c1-260 | sed -E 's/[0-9]{4}-[0-9]{2}-[0-9]{2}T?[ 0-9:.]*Z?//' | sort | uniq -c | sort -rn | head -10; done
+          docker inspect -f '{{.Name}} restarts={{.RestartCount}} oom={{.State.OOMKilled}}' $($C ps -aq); df -h / | tail -1; docker system df
