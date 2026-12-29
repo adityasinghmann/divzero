@@ -20,11 +20,15 @@ import com.divzero.service.VerdictService;
 import jakarta.annotation.PreDestroy;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.DirectoryIteratorException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.nio.file.attribute.FileTime;
 import java.nio.file.attribute.PosixFileAttributeView;
 import java.nio.file.attribute.PosixFilePermissions;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -33,6 +37,7 @@ import java.util.UUID;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicLong;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -42,12 +47,20 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 public class JudgeServiceImpl implements JudgeService {
 
+    private static final String WORKSPACE_PREFIX = "divzero_";
+
+    /** Far longer than any submission takes. */
+    private static final Duration ABANDONED_AFTER = Duration.ofHours(1);
+
     private final AppProperties appProperties;
     private final TestCaseRepository testCaseRepository;
     private final ProblemRepository problemRepository;
     private final CompilerService compilerService;
     private final ExecutionService executionService;
     private final VerdictService verdictService;
+
+    /** Long enough ago that the first submission after a start looks for leftovers. */
+    private final AtomicLong lastSweep = new AtomicLong(System.nanoTime() - ABANDONED_AFTER.toNanos());
 
     /** Sandbox teardown says nothing about the verdict, so the verdict does not wait for it. */
     private final ExecutorService cleanup = Executors.newCachedThreadPool(
@@ -144,7 +157,34 @@ public class JudgeServiceImpl implements JudgeService {
             if (workspace != null) {
                 cleanupWorkspace(workspace.directory());
             }
+            removeAbandonedWorkspaces();
         });
+    }
+
+    /**
+     * A judge that was killed in the middle of a submission never came to delete its workspace, with
+     * somebody's code in it. Looks for such directories at most once an hour, and leaves alone any
+     * that is young enough to belong to a submission still being judged, here or by another judge.
+     */
+    private void removeAbandonedWorkspaces() {
+        String workspaceRoot = appProperties.getJudge().getWorkspaceRoot();
+        long now = System.nanoTime();
+        long last = lastSweep.get();
+        if (workspaceRoot == null || workspaceRoot.isBlank()
+            || now - last < ABANDONED_AFTER.toNanos() || !lastSweep.compareAndSet(last, now)) {
+            return;
+        }
+        FileTime limit = FileTime.from(Instant.now().minus(ABANDONED_AFTER));
+        try (var directories = Files.newDirectoryStream(Paths.get(workspaceRoot), WORKSPACE_PREFIX + "*")) {
+            for (Path directory : directories) {
+                if (Files.getLastModifiedTime(directory).compareTo(limit) < 0) {
+                    log.info("Removing abandoned judge workspace {}", directory);
+                    cleanupWorkspace(directory);
+                }
+            }
+        } catch (IOException | DirectoryIteratorException error) {
+            log.warn("Could not look for abandoned judge workspaces in {}", workspaceRoot, error);
+        }
     }
 
     private long resolveTimeLimitMs(ProblemEntity problem) {
@@ -166,11 +206,11 @@ public class JudgeServiceImpl implements JudgeService {
         String workspaceRoot = appProperties.getJudge().getWorkspaceRoot();
         Path directory;
         if (workspaceRoot == null || workspaceRoot.isBlank()) {
-            directory = Files.createTempDirectory("divzero_" + submissionId + "_");
+            directory = Files.createTempDirectory(WORKSPACE_PREFIX + submissionId + "_");
         } else {
             Path root = Paths.get(workspaceRoot).toAbsolutePath().normalize();
             Files.createDirectories(root);
-            directory = Files.createTempDirectory(root, "divzero_" + submissionId + "_");
+            directory = Files.createTempDirectory(root, WORKSPACE_PREFIX + submissionId + "_");
         }
         makeWorkspaceWritableBySandboxUser(directory);
         return new JudgeWorkspace(submissionId, UUID.randomUUID().toString().substring(0, 8), directory, language);

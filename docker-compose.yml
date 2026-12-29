@@ -17,6 +17,9 @@ services:
 
   kafka:
     image: apache/kafka:4.2.2
+    # The image of Kafka 3.7.0 wrote its cluster id as "Some(...)", which later versions refuse. This
+    # repairs the file on servers that were set up with it, and does nothing everywhere else.
+    command: ["sh", "-c", "sed -i 's/=Some(\\(.*\\))/=\\1/' /var/lib/kafka/data/meta.properties 2>/dev/null; exec /etc/kafka/docker/run"]
     ports:
       - "9092:9092"
       - "9094:9094"
