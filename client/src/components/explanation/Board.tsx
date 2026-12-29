@@ -63,6 +63,9 @@ interface Placed extends GridLayout {
   below: boolean;
 }
 
+/** How many columns a box takes. */
+const span = (grid: GridLayout, r: number, c: number) => grid.wide?.find(([row, column]) => row === r && column === c)?.[2] ?? 1;
+
 /** Puts the grids below each other, with room for what stands above their first row. */
 function stack(layout: BoardLayout, arcs: Set<string>): { placed: Placed[]; height: number } {
   let y = layout.graph ? layout.graph.height + 6 : 2;
@@ -117,7 +120,7 @@ export default function Board({ layout, board, arcs, hidden, label }: BoardProps
   const topOf = (g: Placed, r: number, c: number) => g.y + r * g.row - c * g.rise;
   const centre = ([name, r, c]: [string, number, number]) => {
     const g = byName.get(name)!;
-    return { x: left + c * cell + cell / 2, y: topOf(g, r, c) + g.row / 2, top: topOf(g, r, c) + 1 };
+    return { x: left + c * cell + (cell * span(g, r, c)) / 2, y: topOf(g, r, c) + g.row / 2, top: topOf(g, r, c) + 1 };
   };
 
   return (
@@ -254,6 +257,7 @@ function Grid({ grid, state, left, cell, now, hidden, topOf }: GridProps) {
         values.map((value, c) => {
           if (gaps.has(`${r},${c}`)) return null;
           const x = left + c * cell;
+          const wide = cell * span(grid, r, c);
           const top = topOf(grid, r, c);
           const tone = state.tones[`${r},${c}`];
           const fill = tone ? FILL[tone] : PLAIN;
@@ -298,14 +302,14 @@ function Grid({ grid, state, left, cell, now, hidden, topOf }: GridProps) {
               {look === 'round' ? (
                 <ellipse cx={x + cell / 2} cy={top + row / 2} rx={Math.min(cell, 38) / 2 - 1.5} ry={row / 2 - 1.5} className={fill} />
               ) : (
-                <rect x={x + 1} y={top + 1} width={cell - 2} height={row - 2} className={fill} />
+                <rect x={x + 1} y={top + 1} width={wide - 2} height={row - 2} className={fill} />
               )}
               <text
                 key={String(shown)}
-                x={x + cell / 2}
+                x={x + wide / 2}
                 y={top + row / 2 + 4.2}
                 textAnchor="middle"
-                fontSize={fit(shown, cell - 5, 13)}
+                fontSize={fit(shown, wide - 5, 13)}
                 className={`${dim} ${isNow ? 'box-pop font-bold' : ''}`}
               >
                 {shown}

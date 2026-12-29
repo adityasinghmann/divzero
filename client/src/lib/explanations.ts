@@ -75,6 +75,8 @@ export interface GridLayout {
   axis?: number[];
   size: [rows: number, columns: number];
   gaps?: [number, number][];
+  /** Boxes that reach over several columns. */
+  wide?: [row: number, column: number, columns: number][];
 }
 
 export interface GraphLayout {

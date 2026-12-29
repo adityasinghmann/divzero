@@ -65,6 +65,12 @@ import greedy  # noqa: E402,F401
 import intervals  # noqa: E402,F401
 import bits  # noqa: E402,F401
 import tries  # noqa: E402,F401
+import range_trees  # noqa: E402,F401
+import range_tables  # noqa: E402,F401
+import maths  # noqa: E402,F401
+import texts  # noqa: E402,F401
+import sorting  # noqa: E402,F401
+import caches  # noqa: E402,F401
 
 OUT = ROOT.parent / "client/src/explanations"
 SCHEMA = 2

@@ -59,7 +59,7 @@ def case(label, note, *args):
 
 
 def explain(title, view, function, idea, time, space, blocks, frames, cases, notes=None, final=None,
-            plain=None, slow=None, recipe=None, rule=None, smaller=None, why=None, legend=None):
+            plain=None, slow=None, recipe=None, rule=None, smaller=None, why=None, legend=None, watch=()):
     """
     plain: the task in everyday words. slow: what the obvious solution costs.
     recipe: five answers, to the questions of one of the RECIPEs below. rule: its formula, for
@@ -73,10 +73,11 @@ def explain(title, view, function, idea, time, space, blocks, frames, cases, not
     or (caption, picture, question from board.ask), a list of those, None to show nothing, or MERGE.
     A block that waits for a recursive call ends after everything the call shows. A frame named "block>" runs when it begins.
     final: (block, f(e)) adds a last step after the function has finished.
+    watch: names of global variables that e.b and e.a should have as well.
     """
     EXPLANATIONS.append(dict(title=title, view=view, function=function, idea=idea, time=time, space=space,
                              blocks=blocks, frames=frames, cases=cases, notes=notes or {}, final=final,
-                             plain=plain, slow=slow, recipe=recipe, rule=rule, smaller=smaller, why=why, legend=legend))
+                             plain=plain, slow=slow, recipe=recipe, rule=rule, smaller=smaller, why=why, legend=legend, watch=watch))
 
 
 # The questions every dynamic programming solution answers, in this order.
@@ -112,8 +113,9 @@ def read_solution(slug, language):
 
 # ── Recording ────────────────────────────────────────────────────────────────
 
-def snapshot(frame):
-    return SimpleNamespace(**{k: copy.deepcopy(v) for k, v in frame.f_locals.items()})
+def snapshot(frame, watch=()):
+    shared = {k: frame.f_globals[k] for k in watch if k in frame.f_globals}
+    return SimpleNamespace(**{k: copy.deepcopy(v) for k, v in {**shared, **frame.f_locals}.items()})
 
 
 def statements(source):
@@ -147,7 +149,7 @@ def number_nodes(values, known):
                 todo += [o.left, o.right]
 
 
-def record(source, blocks, functions, stdin, openers=()):
+def record(source, blocks, functions, stdin, openers=(), watch=()):
     """Runs the program and returns (its output, [(block, event, blocks of the functions it called)]) for the traced
     functions. A traced function may call itself: every call has its own steps, in the order in which they end. For the blocks
     in openers there is a second event, "name>", when the block begins."""
@@ -158,7 +160,7 @@ def record(source, blocks, functions, stdin, openers=()):
 
     def look(frame):
         number_nodes(frame.f_locals.values(), nodes)
-        return snapshot(frame)
+        return snapshot(frame, watch)
 
     def close(call, after, returned=False, result=None):
         group = call["group"]
@@ -243,7 +245,7 @@ def with_ids(steps):
 
 
 def steps_of(x, source, blocks, stdin, where):
-    output, events = record(source, blocks, x["function"], stdin, x["frames"])
+    output, events = record(source, blocks, x["function"], stdin, x["frames"], x["watch"])
     order = {b: i for i, b in enumerate(x["blocks"])}
     steps, merged = [], []
 
@@ -320,7 +322,7 @@ def lay_out(steps, where):
                 assert 0 <= r < len(rows) and 0 <= c < width, f"{where}, step {n}: {g['id']} moves {r, c}"
             fixed.setdefault("grids", []).append(
                 {k: v for k, v in dict(id=g["id"], title=g["title"], cols=g["cols"], heads=g["heads"],
-                                       look=None if g["look"] == "cells" else g["look"], size=[len(rows), width], axis=g["axis"],
+                                       look=None if g["look"] == "cells" else g["look"], size=[len(rows), width], axis=g["axis"], wide=[[r, c, k] for (r, c), k in g["wide"].items() if k > 1] or None,
                                        gaps=[[r, c] for r, row in enumerate(rows) for c, v in enumerate(row) if v is NO] or None,
                                        ).items() if v is not None})
             drawn["grids"].append(dict(rows=[["" if v is NO else v for v in row] for row in rows],
