@@ -64,7 +64,9 @@ P("Balanced Binary Tree", E,
   "at most 1. Decide whether the tree is height-balanced.",
   "root:T", "true or false.", NT, on(lambda root: all(abs(depth(x.l) - depth(x.r)) < 2 for x in nodes(root))),
   [(([3, 9, 20, None, None, 15, 7],), "true"), (([1, 2, 2, 3, 3, None, None, 4, 4],), "false")],
-  lambda r, n: (tree(r, n) if n % 2 else list(range(1, n + 1)),), sizes=(1, 3, 4, 5, 6, 8, 60, 700))
+  lambda r, n: (tree(r, n) if n % 2 else list(range(1, n + 1)),), sizes=(1, 3, 4, 5, 6, 8, 60, 700),
+  edge=[([1, 2, None, 3],), ([1, None, 2, None, 3],), ([-7, -17, None, -18, None, -7, 2],),
+        ([11, None, 15, None, 3, None, -6, None, 9],), ([10, 6, 5, None, None, None, 14, None, 16],)])
 
 
 def max_path(root):
@@ -749,7 +751,7 @@ P("Word Search", M,
   "left, right) without using a cell twice.",
   "board:C word:s", "true or false.", "1 ≤ rows, columns ≤ 6\n1 ≤ |word| ≤ 15\nEnglish letters", word_exists,
   [((["ABCE", "SFCS", "ADEE"], "ABCCED"), "true"), ((["ABCE", "SFCS", "ADEE"], "ABCB"), "false")], gen_ws,
-  sizes=(1, 3, 5, 8, 15, 30, 40))
+  sizes=(1, 3, 5, 8, 15, 30, 40), edge=[(["BB", "AB"], "B"), (["AB"], "C")])
 
 pattern("Constraint Placement")
 
@@ -1356,7 +1358,9 @@ P("City With the Fewest Reachable Neighbours", M,
   "n:i roads:E limit:i", "The number of the city.", "2 ≤ n ≤ 100\n1 ≤ roads ≤ n(n-1)/2\n1 ≤ length, limit ≤ 10000",
   find_city, [((4, [(1, 2, 3), (2, 3, 1), (2, 4, 4), (3, 4, 1)], 4), "4")],
   lambda r, n: (max(n, 2), edges(r, max(n, 2), 2 * n, (1, 30)) or [(1, 2, 3)], r.randint(5, 50)),
-  sizes=(2, 3, 5, 8, 15, 30, 60), hint="roads=u v length")
+  sizes=(2, 3, 5, 6, 8, 8, 10, 10, 12, 15, 30, 60),
+  edge=[(3, [(2, 3, 1), (1, 2, 10)], 5), (3, [(1, 3, 6), (2, 3, 23)], 42),
+        (4, [(1, 2, 1), (1, 3, 1), (2, 4, 1)], 2)], hint="roads=u v length")
 
 pattern("Minimum Spanning Tree")
 

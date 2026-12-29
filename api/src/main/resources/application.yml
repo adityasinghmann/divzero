@@ -15,6 +15,11 @@ spring:
     username: ${DATABASE_USERNAME:postgres}
     password: ${DATABASE_PASSWORD:postgres}
     driver-class-name: org.postgresql.Driver
+    hikari:
+      # How long a request waits for the database before it gives up. With the default of 30 s an
+      # outage would tie up every thread and leave visitors in front of an empty page.
+      connection-timeout: ${DATABASE_CONNECTION_TIMEOUT_MS:5000}
+      validation-timeout: 2000
   cache:
     type: redis
   data:

@@ -697,7 +697,8 @@ P("Gas Station", M,
   "full circle. If several work, print the smallest index.",
   "gas:A cost:A", "The index, counted from 0, or -1.", N5 + ", the same for both arrays\n0 ≤ gas[i], cost[i] ≤ 10000",
   gas, [(([1, 2, 3, 4, 5], [3, 4, 5, 1, 2]), "3"), (([2, 3, 4], [3, 4, 3]), "-1")],
-  lambda r, n: (arr(r, n, 0, 12), arr(r, n, 0, 11)), brute=gas_brute)
+  lambda r, n: (arr(r, n, 0, 12), arr(r, n, 0, 11)), brute=gas_brute,
+  edge=[([7, 11, 7], [7, 2, 6]), ([5], [5]), ([5], [6])])
 
 pattern("Two-pass Greedy")
 
@@ -1244,7 +1245,8 @@ P("Maximum Gap", M,
   "Imagine nums sorted. Find the largest difference between two neighbouring values, or 0 if there are "
   "fewer than two. Aim for O(n) time with buckets instead of a comparison sort.",
   "nums:A", "The largest difference.", N5 + "\n0 ≤ nums[i] ≤ 10^9", max_gap,
-  [(([3, 6, 9, 1],), "3"), (([10],), "0")], lambda r, n: (arr(r, n, 0, 10 ** 9 if n % 2 else 99),))
+  [(([3, 6, 9, 1],), "3"), (([10],), "0")], lambda r, n: (arr(r, n, 0, 10 ** 9 if n % 2 else 99),),
+  edge=[([11, 12],), ([5, 5],), ([0, 10 ** 9],)])
 
 # ═════════════════════════════════════════════════════════════════════════════
 topic("Data Structure Design")

@@ -1,27 +1,32 @@
 package com.divzero.exception;
 
+import com.divzero.security.JwtAuthenticationFilter;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolationException;
 import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.tomcat.util.http.InvalidParameterException;
+import org.springframework.dao.DataAccessResourceFailureException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
+import org.springframework.transaction.CannotCreateTransactionException;
 import org.springframework.validation.FieldError;
 import org.springframework.validation.ObjectError;
 import org.springframework.web.HttpMediaTypeNotAcceptableException;
 import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
-import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
+import org.springframework.web.util.DisconnectedClientHelper;
 
 @Slf4j
 @RestControllerAdvice
@@ -149,8 +154,32 @@ public class GlobalExceptionHandler {
             .body(errorBody("Not Found", request.getRequestURI()));
     }
 
+    /** Tomcat's answer to a query string that is not valid UTF-8, e.g. {@code ?problemId=%ED%A0%80}. */
+    @ExceptionHandler(InvalidParameterException.class)
+    public ResponseEntity<Map<String, Object>> handleUndecodableParameter(
+        InvalidParameterException error,
+        HttpServletRequest request
+    ) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+            .body(errorBody("Invalid request parameter", request.getRequestURI()));
+    }
+
+    /** The database is down or has no free connection: nothing is wrong with the request. */
+    @ExceptionHandler({CannotCreateTransactionException.class, DataAccessResourceFailureException.class})
+    public ResponseEntity<Map<String, Object>> handleDatabaseUnavailable(Exception error, HttpServletRequest request) {
+        log.error("Database unavailable path={}", request.getRequestURI(), error);
+        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
+            .body(errorBody(JwtAuthenticationFilter.UNAVAILABLE_MESSAGE, request.getRequestURI()));
+    }
+
     @ExceptionHandler(Exception.class)
     public ResponseEntity<Map<String, Object>> handleUnexpected(Exception error, HttpServletRequest request) {
+        // The visitor closed the tab or lost the connection. Nobody is left to answer, and it is no
+        // error of ours, so it must not fill the log.
+        if (DisconnectedClientHelper.isClientDisconnectedException(error)) {
+            log.debug("Client went away path={}", request.getRequestURI());
+            return null;
+        }
         log.error("Unhandled API error path={}", request.getRequestURI(), error);
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
             .body(errorBody("Internal server error", request.getRequestURI()));
