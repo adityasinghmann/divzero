@@ -35,6 +35,8 @@ export interface BoardGrid {
   ink?: Record<string, BoardTone>;
   /** Where boxes come from that change their place in this step, by "row,column". */
   moves?: Record<string, [row: number, column: number]>;
+  /** A rectangle over bars, as high as this value. */
+  area?: [first: number, last: number, height: number];
 }
 
 export interface GraphState {

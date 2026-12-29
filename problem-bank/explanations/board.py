@@ -24,10 +24,11 @@ def show(value):
     return value
 
 
-def grid(name, rows, title=None, cols=None, heads=None, tones=None, look="cells", moves=None):
+def grid(name, rows, title=None, cols=None, heads=None, tones=None, look="cells", moves=None, area=None):
     """rows: a list of rows, or one flat row. NO in a row leaves that place without a box.
     cols / heads: headings of the columns / rows. look: cells, bars, stairs, house, round, or marks (words without boxes).
-    moves: {place: the place it comes from}, for boxes that glide there at the start of the step."""
+    moves: {place: the place it comes from}, for boxes that glide there at the start of the step.
+    area: (first column, last column, height), a rectangle drawn over bars."""
     if not rows or not isinstance(rows[0], (list, tuple)):
         rows = [rows]
     tones = {(k if isinstance(k, tuple) else (0, k)): t for k, t in (tones or {}).items() if t}
@@ -35,7 +36,7 @@ def grid(name, rows, title=None, cols=None, heads=None, tones=None, look="cells"
     moves = {two(k): two(v) for k, v in (moves or {}).items() if two(k) != two(v)}
     return dict(id=name, rows=[[v if v is NO else show(v) for v in row] for row in rows], title=title,
                 cols=None if cols is None else [str(c) for c in cols],
-                heads=None if heads is None else [str(h) for h in heads], tones=tones, look=look, moves=moves)
+                heads=None if heads is None else [str(h) for h in heads], tones=tones, look=look, moves=moves, area=area)
 
 
 def marks(width, places, before=None, tones=None, name="marks", rows=None):

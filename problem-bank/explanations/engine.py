@@ -326,7 +326,8 @@ def lay_out(steps, where):
             drawn["grids"].append(dict(rows=[["" if v is NO else v for v in row] for row in rows],
                                        # The colour of a name is no colour with a meaning of its own.
                                        **{"tones": {}, "ink" if g["look"] == "marks" else "tones": {f"{r},{c}": t for (r, c), t in g["tones"].items()}},
-                                       **({"moves": {f"{r},{c}": list(p) for (r, c), p in g["moves"].items()}} if g["moves"] else {})))
+                                       **({"moves": {f"{r},{c}": list(p) for (r, c), p in g["moves"].items()}} if g["moves"] else {}),
+                                       **({"area": list(g["area"])} if g["area"] else {})))
         sizes = {g["id"]: g["size"] for g in fixed.get("grids", [])}
         for name, r, c in [p for a, z, _ in b["links"] for p in (a, z)] + ([b["now"]] if "now" in b else []):
             assert 0 <= r < sizes[name][0] and 0 <= c < sizes[name][1], f"{where}, step {n}: no box {name} {r, c}"

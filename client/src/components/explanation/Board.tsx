@@ -309,6 +309,18 @@ function Grid({ grid, state, left, cell, now, hidden, topOf }: GridProps) {
           );
         }),
       )}
+      {state.area && look === 'bars' && (
+        <rect
+          key={state.area.join()}
+          x={left + state.area[0] * cell + 1}
+          width={(state.area[1] - state.area[0] + 1) * cell - 2}
+          y={grid.y + row - (state.area[2] / highest) * (BAR_ROOM - 16)}
+          height={Math.max(2, (state.area[2] / highest) * (BAR_ROOM - 16))}
+          strokeWidth={1.8}
+          strokeDasharray="5 3"
+          className="box-pop fill-green-400/20 stroke-green-300"
+        />
+      )}
     </g>
   );
 }
@@ -369,7 +381,8 @@ function Graph({ layout, state }: { layout: GraphLayout; state: GraphState }) {
   for (const [x, y] of nodes.filter((_, i) => !state.at || state.tones[i] !== 'hide')) levels.set(y, [...(levels.get(y) ?? []), x].sort((p, q) => p - q));
   const longest = Math.max(1, ...nodes.map(([, , label]) => label.length));
   const wanted = Math.max(26, longest * 6.6 + 10);
-  const side = Math.min(wanted, 60) / 2 + 3;
+  // The names under the first and the last node of a list need room, too.
+  const side = Math.max(Math.min(wanted, 60) / 2 + 3, chain ? 20 : 0);
   const usable = WIDTH - 2 * side;
   let gap = WIDTH;
   for (const xs of levels.values()) for (let i = 1; i < xs.length; i++) gap = Math.min(gap, (xs[i] - xs[i - 1]) * usable);
