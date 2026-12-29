@@ -18,6 +18,7 @@ import copy
 import io
 import re
 import sys
+from collections import deque
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -61,14 +62,16 @@ def explain(title, view, function, idea, time, space, blocks, frames, cases, not
             plain=None, slow=None, recipe=None, rule=None, smaller=None, why=None, legend=None):
     """
     plain: the task in everyday words. slow: what the obvious solution costs.
-    recipe: five answers, either to the questions of RECIPE or to those of GRAPH_RECIPE. rule: its formula, for
+    recipe: five answers, to the questions of one of the RECIPEs below. rule: its formula, for
     board.formula. smaller: how to save memory. why: an opening case from board.why_tree or board.intro.
     legend: {tone: meaning}, where the usual meanings (see the client's legendOf) do not fit.
-    view: "cells", "bars" or "board" (see board.py). function: the function in main.py whose run is recorded.
+    view: "cells", "bars" or "board" (see board.py). function: the function in main.py whose run is recorded, or several.
     frames: {block: f(e)}, where e has the variables before (e.b) and after (e.a) the block, whether
     it returned from the function (e.returned) and with what (e.result). e.alone says that a single line
-    ran: for a block that starts with a loop, that is the visit to its head that ends it. f returns (caption, picture)
+    ran: for a block that starts with a loop, that is the visit to its head that ends it. e.calls has the variables of
+    all calls of the recorded functions that are open, the outermost first. Copies of a tree node share its id. f returns (caption, picture)
     or (caption, picture, question from board.ask), a list of those, None to show nothing, or MERGE.
+    A block that waits for a recursive call ends after everything the call shows. A frame named "block>" runs when it begins.
     final: (block, f(e)) adds a last step after the function has finished.
     """
     EXPLANATIONS.append(dict(title=title, view=view, function=function, idea=idea, time=time, space=space,
@@ -79,7 +82,11 @@ def explain(title, view, function, idea, time, space, blocks, frames, cases, not
 # The questions every dynamic programming solution answers, in this order.
 RECIPE = dict(box="What does one box mean?", choice="What is the last choice?", start="What is known at the start?",
               order="In which order are the boxes filled?", answer="Where is the answer?")
-# The same for graphs.
+# The same for recursion on trees, for graphs, and for everything else.
+TREE_RECIPE = dict(ask="What does one call answer?", empty="What if there is no node?", join="What does a node do with the answers?",
+                   why="Why is that enough?", answer="Where is the answer?")
+PATTERN_RECIPE = dict(keep="What do we remember?", start="What do we know at the start?", step="What is one step?",
+                      why="Why is that enough?", answer="Where is the answer?")
 GRAPH_RECIPE = dict(graph="What are the points and the links?", memory="What do we remember?", step="What is one step?",
                     why="Why is that enough?", answer="Where is the answer?")
 
@@ -119,22 +126,45 @@ def statements(source):
     return first
 
 
-def record(source, blocks, function, stdin):
-    """Runs the program and returns (its output, [(block, event, blocks of the functions it called)]) for the traced function."""
+def number_nodes(values, known):
+    """Gives every tree node (an object with left and right) an id in level order, so that its copies can be recognized."""
+    todo = list(values)
+    for o in todo:
+        if isinstance(o, dict):
+            todo += [*o.keys(), *o.values()]
+        elif isinstance(o, (list, tuple, set, deque)):
+            todo += o
+        elif hasattr(o, "left") and hasattr(o, "right") and hasattr(o, "val"):
+            if not hasattr(o, "id"):
+                o.id = len(known)
+                known.append(o)
+                todo += [o.left, o.right]
+
+
+def record(source, blocks, functions, stdin, openers=()):
+    """Runs the program and returns (its output, [(block, event, blocks of the functions it called)]) for the traced
+    functions. A traced function may call itself: every call has its own steps, in the order in which they end. For the blocks
+    in openers there is a second event, "name>", when the block begins."""
+    functions = (functions,) if isinstance(functions, str) else functions
     code = compile(source, "<solution>", "exec")
     first = statements(source)
-    events, group, last = [], None, None
+    events, calls, nodes = [], [], []
 
-    def close(after, returned=False, result=None):
-        nonlocal group
+    def look(frame):
+        number_nodes(frame.f_locals.values(), nodes)
+        return snapshot(frame)
+
+    def close(call, after, returned=False, result=None):
+        group = call["group"]
         if group:
             events.append((group["block"], SimpleNamespace(
-                b=group["before"], a=after, returned=returned, result=copy.deepcopy(result),
-                alone=len(group["lines"]) == 1), list(dict.fromkeys(group["helpers"]))))
-        group = None
+                b=group["before"], a=after, returned=returned, result=copy.deepcopy(result), alone=len(group["lines"]) == 1,
+                calls=[look(c["frame"]) for c in calls] if len(calls) > 1 else [after]), list(dict.fromkeys(group["helpers"]))))
+        call["group"] = None
 
     def helper(frame, event, arg):
         """Follows the functions that the recorded one calls, so that their lines light up with the step."""
+        group = calls[-1]["group"] if calls else None
         if event == "line" and group:
             block = blocks[frame.f_lineno - 1]
             if block and block != group["block"]:
@@ -142,25 +172,34 @@ def record(source, blocks, function, stdin):
         return helper
 
     def trace(frame, event, arg):
-        nonlocal group, last
         if frame.f_code.co_filename != "<solution>":
             return None
-        if frame.f_code.co_name != function:
-            return helper if group and not frame.f_code.co_name.startswith("<") else None
-        if event == "line":
+        if frame.f_code.co_name not in functions:
+            return helper if calls and calls[-1]["group"] and not frame.f_code.co_name.startswith("<") else None
+        if event == "call":
+            calls.append(dict(frame=frame, group=None, last=None))
+        elif event == "line":
+            call = calls[-1]
+            group = call["group"]
             line = first.get(frame.f_lineno, frame.f_lineno)
             block = blocks[line - 1]
             # A line seen again means the loop came round: that is a new step. The same line twice in
             # a row is only a comprehension at work.
-            again = line in group["lines"] and line != last if group else True
-            last = line
+            again = line in group["lines"] and line != call["last"] if group else True
+            call["last"] = line
             if again or block != group["block"]:
-                now = snapshot(frame)
-                close(now)
-                group = dict(block=block, before=now, lines=set(), helpers=[])
+                now = look(frame)
+                close(call, now)
+                if block is None:
+                    return trace
+                group = call["group"] = dict(block=block, before=now, lines=set(), helpers=[])
+                if f"{block}>" in openers:
+                    events.append((f"{block}>", SimpleNamespace(b=now, a=now, returned=False, result=None, alone=False,
+                                                                calls=[look(c["frame"]) for c in calls]), []))
             group["lines"].add(line)
         elif event == "return":
-            close(snapshot(frame), returned=True, result=arg)
+            close(calls[-1], look(frame), returned=True, result=arg)
+            calls.pop()
         return trace
 
     out, stdin_before, trace_before = io.StringIO(), sys.stdin, sys.gettrace()
@@ -198,7 +237,7 @@ def with_ids(steps):
 
 
 def steps_of(x, source, blocks, stdin, where):
-    output, events = record(source, blocks, x["function"], stdin)
+    output, events = record(source, blocks, x["function"], stdin, x["frames"])
     order = {b: i for i, b in enumerate(x["blocks"])}
     steps, merged = [], []
 
@@ -220,6 +259,7 @@ def steps_of(x, source, blocks, stdin, where):
 
     for block, event, helpers in events:
         frame = x["frames"][block](event)
+        block = block.rstrip(">")
         merged += helpers
         if frame is MERGE:
             merged.append(block)
@@ -281,6 +321,7 @@ def lay_out(steps, where):
             fixed["graph"] = dict(nodes=g["nodes"], edges=g["edges"], height=g["height"],
                                   **({"directed": g["directed"]} if g["directed"] else {}))
             drawn["graph"] = {k: {str(i): v for i, v in g[k].items() if v} for k in ("tones", "edgeTones", "subs")}
+            drawn["graph"].update({k: {str(i): v for i, v in g[k].items()} for k in ("at", "labels") if g[k]})
         step["state"]["board"] = drawn
         assert layout in (None, fixed), f"{where}, step {n}: the layout changes:\n{layout}\n{fixed}"
         layout = fixed

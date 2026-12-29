@@ -37,6 +37,9 @@ export interface GraphState {
   tones: Record<string, BoardTone>;
   edgeTones: Record<string, BoardTone>;
   subs: Record<string, string>;
+  /** Nodes that stand somewhere else, or show something else, than the layout says. */
+  at?: Record<string, [x: number, y: number]>;
+  labels?: Record<string, string>;
 }
 
 export interface BoardState {
@@ -237,7 +240,7 @@ export function linesOfBlock({ source, blocks }: Solution, block: number, most =
 
 /** The points of a network that have something written under them: "2 time 5, 3 time 2". */
 const describeGraph = (board: BoardState, layout?: BoardLayout): string[] => {
-  const notes = Object.entries(board.graph?.subs ?? {}).map(([i, sub]) => `${layout?.graph?.nodes[+i][2] ?? i} ${sub}`);
+  const notes = Object.entries(board.graph?.subs ?? {}).map(([i, sub]) => `${board.graph?.labels?.[i] ?? layout?.graph?.nodes[+i][2] ?? i} ${sub}`);
   return notes.length ? [`Network: ${notes.join(', ')}`] : [];
 };
 

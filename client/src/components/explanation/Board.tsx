@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react';
 import {
   isArc,
   type BoardGrid,
@@ -301,11 +302,45 @@ function Head({ from, to, width, tall }: { from: Spot; to: Spot; width: number; 
   return <polygon points={`${at(0, 0)} ${at(9, 0.42)} ${at(9, -0.42)}`} stroke="none" />;
 }
 
+const GLIDE_MS = 450;
+
+/** Nodes that got a new place move there, and their lines with them. */
+function useGlide(target: Spot[]): Spot[] {
+  const [shown, setShown] = useState(target);
+  const last = useRef(target);
+  const goal = JSON.stringify(target);
+  useEffect(() => {
+    const to: Spot[] = JSON.parse(goal);
+    const from = last.current;
+    if (JSON.stringify(from) === goal) return;
+    const still = from.length !== to.length || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches !== false;
+    const start = performance.now();
+    let frame = 0;
+    const move = (now: number) => {
+      const t = still ? 1 : Math.min(1, Math.max(0, (now - start) / GLIDE_MS));
+      const eased = t * t * (3 - 2 * t);
+      last.current = to.map((spot, i) =>
+        t === 1 ? spot : { x: from[i].x + (spot.x - from[i].x) * eased, y: from[i].y + (spot.y - from[i].y) * eased },
+      );
+      setShown(last.current);
+      if (t < 1) frame = requestAnimationFrame(move);
+    };
+    frame = requestAnimationFrame(move);
+    return () => cancelAnimationFrame(frame);
+  }, [goal]);
+  return shown.length === target.length ? shown : target;
+}
+
 function Graph({ layout, state }: { layout: GraphLayout; state: GraphState }) {
-  const { nodes, edges, height } = layout;
+  const { edges, height } = layout;
+  const nodes = layout.nodes.map(([x, y, label], i): GraphLayout['nodes'][number] => [
+    ...(state.at?.[i] ?? ([x, y] as [number, number])),
+    state.labels?.[i] ?? label,
+  ]);
   // The closest two nodes on one level decide how wide a node may be.
   const levels = new Map<number, number[]>();
-  for (const [x, y] of nodes) levels.set(y, [...(levels.get(y) ?? []), x].sort((p, q) => p - q));
+  // Where nodes move, one may take the place of another that is gone.
+  for (const [x, y] of nodes.filter((_, i) => !state.at || state.tones[i] !== 'hide')) levels.set(y, [...(levels.get(y) ?? []), x].sort((p, q) => p - q));
   const longest = Math.max(1, ...nodes.map(([, , label]) => label.length));
   const wanted = Math.max(26, longest * 6.6 + 10);
   const side = Math.min(wanted, 60) / 2 + 3;
@@ -315,10 +350,10 @@ function Graph({ layout, state }: { layout: GraphLayout; state: GraphState }) {
   const width = Math.min(wanted, Math.max(14, gap - 2));
   const tall = Math.min(26, Math.max(18, width));
   const hasSubs = Object.keys(state.subs).length > 0;
-  const at = (i: number) => ({
-    x: side + nodes[i][0] * usable,
-    y: tall / 2 + 2 + nodes[i][1] * (height - tall - 6 - (hasSubs ? 12 : 0)),
-  });
+  const spots = useGlide(
+    nodes.map(([x, y]) => ({ x: side + x * usable, y: tall / 2 + 2 + y * (height - tall - 6 - (hasSubs ? 12 : 0)) })),
+  );
+  const at = (i: number) => spots[i];
 
   // Two directed edges between the same nodes run side by side instead of on top of each other.
   const pairs = new Set(edges.map(([from, to]) => `${from}>${to}`));

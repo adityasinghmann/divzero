@@ -42,12 +42,14 @@ class No:
 NO = No()
 
 
-def graph(nodes, edges, tones=None, edge_tones=None, subs=None, height=None, directed=None):
+def graph(nodes, edges, tones=None, edge_tones=None, subs=None, height=None, directed=None, at=None, labels=None):
     """nodes: [(x, y, label)] with x and y from 0 to 1. edges: [(from, to, label)]. subs: text under a node.
-    directed: "all" draws an arrow head on every edge, "used" only on those with a tone."""
+    directed: "all" draws an arrow head on every edge, "used" only on those with a tone.
+    at: {node: (x, y)} and labels: {node: text} for this step only; the client lets the nodes glide to their places."""
     return dict(nodes=[[round(x, 3), round(y, 3), str(label)] for x, y, label in nodes],
                 edges=[[a, b, "" if label is None else str(label)] for a, b, label in edges],
-                tones=dict(tones or {}), edgeTones=dict(edge_tones or {}), subs=dict(subs or {}), height=height or 150, directed=directed)
+                tones=dict(tones or {}), edgeTones=dict(edge_tones or {}), subs=dict(subs or {}), height=height or 150, directed=directed,
+                at={i: [round(x, 3), round(y, 3)] for i, (x, y) in (at or {}).items()}, labels={i: str(t) for i, t in (labels or {}).items()})
 
 
 def formula(text):
