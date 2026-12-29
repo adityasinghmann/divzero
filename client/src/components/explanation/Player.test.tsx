@@ -88,3 +88,13 @@ it('draws names without boxes, and a rectangle over bars', () => {
   // Three bars and the rectangle, but no boxes around the names.
   expect(html.match(/<rect/g)).toHaveLength(4);
 });
+
+it('draws thick lines around the boxes of a Sudoku', () => {
+  const rows = Array.from({ length: 9 }, () => Array<number>(9).fill(5));
+  const html = (look?: 'sudoku') =>
+    renderToStaticMarkup(
+      <Board layout={{ grids: [{ id: 's', size: [9, 9], ...(look && { look }) }] }} board={{ grids: [{ rows, tones: {} }], links: [] }} arcs={new Set()} label="" />,
+    );
+  expect(html('sudoku').match(/<line/g)).toHaveLength(8);
+  expect(html()).not.toContain('<line');
+});

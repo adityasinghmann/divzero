@@ -26,7 +26,7 @@ def show(value):
 
 def grid(name, rows, title=None, cols=None, heads=None, tones=None, look="cells", moves=None, area=None):
     """rows: a list of rows, or one flat row. NO in a row leaves that place without a box.
-    cols / heads: headings of the columns / rows. look: cells, bars, stairs, house, round, or marks (words without boxes).
+    cols / heads: headings of the columns / rows. look: cells, bars, stairs, house, round, marks (words without boxes), or sudoku (with lines around the 3 x 3 boxes).
     moves: {place: the place it comes from}, for boxes that glide there at the start of the step.
     area: (first column, last column, height), a rectangle drawn over bars."""
     if not rows or not isinstance(rows[0], (list, tuple)):
@@ -68,10 +68,11 @@ def graph(nodes, edges, tones=None, edge_tones=None, subs=None, height=None, dir
                 at={i: [round(x, 3), round(y, 3)] for i, (x, y) in (at or {}).items()}, labels={i: str(t) for i, t in (labels or {}).items()})
 
 
-def chain(nodes, links, tones=None, subs=None, at=None, labels=None, height=150, slots=8, lines=1):
+def chain(nodes, links, tones=None, subs=None, at=None, labels=None, height=150, slots=8, lines=1, directed="all"):
     """A linked list. nodes: [(x, y, label)]. links: {(from, to): tone or None}, which may differ from step to step.
     slots: how many nodes fit side by side. lines: how many lines of names stand under a node."""
-    return {**graph(nodes, [], tones, None, subs, height, "all", at, labels), "links": dict(links), "chain": dict(slots=slots, lines=lines)}
+    subs = {i: str(t) for i, t in (subs or {}).items()}
+    return {**graph(nodes, [], tones, None, subs, height, directed, at, labels), "links": dict(links), "chain": dict(slots=slots, lines=lines)}
 
 
 def formula(text):

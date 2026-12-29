@@ -63,7 +63,7 @@ export interface GridLayout {
   cols?: string[];
   heads?: string[];
   /** marks: small words without boxes, such as the names of the borders under a row. */
-  look?: 'bars' | 'stairs' | 'house' | 'round' | 'marks';
+  look?: 'bars' | 'stairs' | 'house' | 'round' | 'marks' | 'sudoku';
   size: [rows: number, columns: number];
   gaps?: [number, number][];
 }
