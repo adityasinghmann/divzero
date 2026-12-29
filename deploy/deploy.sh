@@ -33,7 +33,14 @@ done
 
 "${COMPOSE[@]}" build
 "${COMPOSE[@]}" up -d --remove-orphans
+# Compose does not notice when only the contents of the Caddyfile changed, and the container keeps
+# seeing the old file after a git pull. Its certificates live in a volume, so this takes a second.
+if ! "${COMPOSE[@]}" exec -T caddy cat /etc/caddy/Caddyfile 2>/dev/null | cmp -s - deploy/Caddyfile; then
+  "${COMPOSE[@]}" up -d --force-recreate --no-deps caddy
+fi
+# Without this every update would leave about 1 GB behind.
 docker image prune -f >/dev/null
+docker builder prune -f --filter until=168h >/dev/null
 
 echo "Waiting for the API..."
 for _ in $(seq 1 60); do

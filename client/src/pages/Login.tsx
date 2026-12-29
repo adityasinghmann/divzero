@@ -137,6 +137,8 @@ function Field({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         autoComplete={autoComplete}
+        autoCapitalize={id === 'username' ? 'none' : undefined}
+        spellCheck={false}
         required={required}
         className="bg-black border border-white/20 focus:border-white/60 outline-none px-3 py-2 text-sm font-mono text-white placeholder-white/20 transition-colors"
       />

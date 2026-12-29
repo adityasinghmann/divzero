@@ -211,7 +211,7 @@ class VerdictServiceTest {
         JudgeResult wrong = verdictService.evaluateExecution(successfulCompile(), executions).orElseThrow();
         JudgeResult uncompiled = verdictService.compilationError(failedCompile(flood));
 
-        com.fasterxml.jackson.databind.ObjectMapper json = new com.fasterxml.jackson.databind.ObjectMapper();
+        tools.jackson.databind.ObjectMapper json = new tools.jackson.databind.ObjectMapper();
         for (JudgeResult result : List.of(wrong, uncompiled)) {
             assertThat(json.writeValueAsBytes(result)).hasSizeLessThan(1_000_000);
         }

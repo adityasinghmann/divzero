@@ -165,6 +165,8 @@ function Field({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         autoComplete={autoComplete}
+        autoCapitalize={id === 'username' ? 'none' : undefined}
+        spellCheck={false}
         required={required}
         minLength={minLength}
         maxLength={maxLength}

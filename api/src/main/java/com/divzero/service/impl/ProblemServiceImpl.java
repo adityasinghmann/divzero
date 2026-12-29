@@ -75,6 +75,11 @@ public class ProblemServiceImpl implements ProblemService {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
                 .body(Map.of("message", "Missing problem Id"));
         }
+        // PostgreSQL cannot even be asked for an id with a NUL in it.
+        if (problemId.indexOf('\0') >= 0) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(Map.of("message", "Problem not found"));
+        }
 
         try {
             ProblemDetailsResponse problem = includeHidden

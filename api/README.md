@@ -1,6 +1,6 @@
 # DIV/ZERO API
 
-Spring Boot 3.3 backend for DIV/ZERO.
+Spring Boot 4.1 backend for DIV/ZERO.
 
 ## Requirements
 
@@ -236,14 +236,11 @@ mvn test
 | `AuthServiceImplTest` | Plain JUnit + Mockito | The user resolved by the JWT filter is reused only for the very same token |
 | `SubmissionOutboxRelayTest`, `SubmissionOutboxTest` | Plain JUnit + Mockito | Relay ordering, partial failure within a batch, single-row probing during an outage, backoff cap, abandonment, bounded error text; payload round trip |
 | `MultiInstanceSseIntegrationTest` | Three full API instances (real HTTP) + Postgres and Kafka Testcontainers | The instance holding a client's SSE stream delivers a verdict produced elsewhere, both consumer groups receive the event, idempotent application across instances, an instance that missed the event reconciles, reconnecting to another instance after the verdict |
-| `FlywayMigrationIntegrationTest` | Flyway + JDBC on Postgres | V6 to V9 applied on top of existing rows; old submissions keep `resultDetails` NULL; re-running is a no-op; the problem bank loads, and reloads over existing submissions |
+| `FlywayMigrationIntegrationTest` | Flyway + JDBC on Postgres | V6 to V10 applied on top of existing rows; old submissions keep `resultDetails` NULL; re-running is a no-op; the problem bank loads, and reloads over existing submissions |
 | `SubmissionStatusTest` | Plain JUnit | The full transition table |
 
-Postgres uses `@ServiceConnection`. Kafka does not: Spring Boot 3.3 only ships connection-details
-factories for the older Confluent-based `KafkaContainer`, and support for
-`org.testcontainers.kafka.KafkaContainer` arrives in Boot 3.4, so the pipeline test registers
-`spring.kafka.bootstrap-servers` through `@DynamicPropertySource` in order to keep using
-`apache/kafka:3.7.0` - the same broker image compose runs.
+Postgres uses `@ServiceConnection`. The Kafka tests register `spring.kafka.bootstrap-servers` through
+`@DynamicPropertySource`; they run `apache/kafka:4.2.2`, the same broker image compose runs.
 
 **Docker API version.** The surefire configuration pins `api.version` to `1.41`. docker-java,
 which Testcontainers uses internally, otherwise talks to the daemon at API v1.32, and Docker

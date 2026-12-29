@@ -31,17 +31,19 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.SpyBean;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
-import org.testcontainers.containers.PostgreSQLContainer;
+import org.springframework.test.web.servlet.ResultActions;
+import org.testcontainers.postgresql.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
+import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Asserts that authorization is enforced by the filter chain and method security, rather than by
@@ -67,7 +69,7 @@ class SecurityRulesTest {
 
     @Container
     @ServiceConnection
-    static final PostgreSQLContainer<?> POSTGRES = new PostgreSQLContainer<>("postgres:16-alpine");
+    static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer("postgres:16-alpine");
 
     @Autowired
     private MockMvc mockMvc;
@@ -90,7 +92,7 @@ class SecurityRulesTest {
     @Autowired
     private SubmissionOutboxRepository outboxRepository;
 
-    @SpyBean
+    @MockitoSpyBean
     private AuthRateLimiter authRateLimiter;
 
     private String userId;
@@ -234,6 +236,53 @@ class SecurityRulesTest {
         mockMvc.perform(get("/api/submit-code").header("Authorization", userToken))
             .andExpect(status().isMethodNotAllowed())
             .andExpect(jsonPath("$.message").value("Method not allowed"));
+    }
+
+    private ResultActions account(String path, String username, String name, String password)
+        throws Exception {
+        return mockMvc.perform(post(path).contentType(MediaType.APPLICATION_JSON).content(JsonMapper.builder().build()
+            .writeValueAsString(Map.of("username", username, "name", name, "password", password))));
+    }
+
+    @Test
+    @DisplayName("a password in any script works up to BCrypt's 72 bytes, and a longer one is refused, not a 500")
+    void signupCountsPasswordBytes() throws Exception {
+        String hindi = "\u092A\u093E\u0938\u0935\u0930\u094D\u0921\u0939\u0948"; // 9 characters, 27 bytes
+        account("/api/signup", "bytes_ok", "N", hindi).andExpect(status().isCreated());
+        account("/api/signin", "bytes_ok", "N", hindi).andExpect(status().isOk());
+        account("/api/signup", "bytes_long", "N", hindi.repeat(3))
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.errors.password").value(startsWith("is too long")));
+    }
+
+    @Test
+    @DisplayName("a display name may use any script, but no control characters and nothing invisible or reversed")
+    void signupChecksDisplayName() throws Exception {
+        int i = 0;
+        for (String good : new String[] {"\u0906\u0926\u093F\u0924\u094D\u092F", "\uD835\uDD4F \uD83D\uDE42", "O'Neil-Smith Jr."}) {
+            account("/api/signup", "good_name" + i++, good, "long-enough-1").andExpect(status().isCreated());
+        }
+        for (String bad : new String[] {"a\u0000b", "a\nb", "\u202Eevil", "\u200B"}) {
+            account("/api/signup", "bad_name" + i++, bad, "long-enough-1")
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.name").exists());
+        }
+    }
+
+    @Test
+    @DisplayName("a username is taken in every spelling of its capitals, and signs in in any of them")
+    void usernamesIgnoreCapitals() throws Exception {
+        account("/api/signup", "Case.Ada", "Ada", "long-enough-1").andExpect(status().isCreated());
+        account("/api/signup", "case.ada", "Not Ada", "long-enough-2").andExpect(status().isConflict());
+        account("/api/signin", "case.ADA ", "", "long-enough-1").andExpect(status().isOk());
+        account("/api/signin", "case.ada", "", "long-enough-2").andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    @DisplayName("a problem id with a NUL in it is unknown, not a server error")
+    void nulInProblemId() throws Exception {
+        mockMvc.perform(get("/api/view-problem").param("problemId", "a\0b").header("Authorization", userToken))
+            .andExpect(status().isNotFound());
     }
 
     @Test

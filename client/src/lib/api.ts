@@ -30,8 +30,15 @@ function errorMessage(body: unknown, status: number): string {
     }
     if (base) return base;
   }
+  // No body of our own: Caddy answers these while the API restarts, for example during an update.
+  if (status === 502 || status === 503 || status === 504) {
+    return 'The server is not answering right now. Please try again in a minute.';
+  }
   return `HTTP ${status}`;
 }
+
+/** The browsers' own words ("Failed to fetch", "Load failed") tell a visitor nothing. */
+const UNREACHABLE = 'Could not reach the server. Check your connection and try again.';
 
 async function request<T>(
   path: string,
@@ -49,8 +56,8 @@ async function request<T>(
   let res: Response;
   try {
     res = await fetch(`${API_BASE}${path}`, { ...options, headers });
-  } catch (err) {
-    return { ok: false, message: err instanceof Error ? err.message : 'Network error', status: 0 };
+  } catch {
+    return { ok: false, message: UNREACHABLE, status: 0 };
   }
 
   // Parsed defensively: an empty body or a proxy's HTML error page must not turn a real HTTP
@@ -93,8 +100,8 @@ async function openEventStream(
   let res: Response;
   try {
     res = await fetch(`${API_BASE}${path}`, { method: 'GET', headers, signal, cache: 'no-store' });
-  } catch (err) {
-    return { ok: false, message: err instanceof Error ? err.message : 'Network error', status: 0 };
+  } catch {
+    return { ok: false, message: UNREACHABLE, status: 0 };
   }
 
   const contentType = res.headers.get('Content-Type') ?? '';

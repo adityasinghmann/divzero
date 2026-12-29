@@ -8,6 +8,7 @@ import { api, submissionWatchDeps } from '../lib/api';
 import { watchSubmission, type ConnectionState, type SubmissionStatusView } from '../lib/submissions';
 import { verdictFromStatus, type VerdictState } from '../lib/verdict';
 import { hasExplanation } from '../lib/explanations';
+import { loadDraft, saveDraft } from '../lib/drafts';
 import {
   LANGUAGES,
   languageInfo,
@@ -227,6 +228,8 @@ function ProblemView() {
     handleSubmit();
   };
 
+  const draftKey = id && user ? { userId: user.id, problemId: id, language } : null;
+
   // Only tests the admin marked as samples are shown as examples
   const sampleTests = tests.filter((t) => t.sample);
 
@@ -421,13 +424,15 @@ function ProblemView() {
 
             {/* Monaco editor. Below lg the page scrolls, so the editor needs a height of its own. */}
             <div className="h-[70vh] lg:h-auto lg:flex-1 lg:min-h-0">
-              {/* One model per problem and language, kept until the page is reloaded: switching
-                  languages or visiting another problem never loses code. */}
+              {/* One model per user, problem and language, kept until the page is reloaded: switching
+                  languages or visiting another problem never loses code. The draft in the browser's
+                  storage brings it back after a reload. */}
               <CodeEditor
                 height="100%"
-                path={`${id}/${languageInfo(language).file}`}
+                path={`${user?.id}/${id}/${languageInfo(language).file}`}
                 defaultLanguage={language}
-                defaultValue={languageInfo(language).starter}
+                defaultValue={(draftKey && loadDraft(draftKey)) ?? languageInfo(language).starter}
+                onChange={(code) => draftKey && saveDraft(draftKey, code ?? '', languageInfo(language).starter)}
                 keepCurrentModel
                 theme="vs-dark"
                 onMount={(editor) => { editorRef.current = editor; setEditorReady(true); }}

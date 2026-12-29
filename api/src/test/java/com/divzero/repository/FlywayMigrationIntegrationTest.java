@@ -15,7 +15,7 @@ import org.flywaydb.core.api.MigrationState;
 import org.flywaydb.core.api.MigrationVersion;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.testcontainers.containers.PostgreSQLContainer;
+import org.testcontainers.postgresql.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
@@ -28,7 +28,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 class FlywayMigrationIntegrationTest {
 
     @Container
-    static final PostgreSQLContainer<?> POSTGRES = new PostgreSQLContainer<>("postgres:16-alpine");
+    static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer("postgres:16-alpine");
 
     private Flyway flyway(String target) {
         return Flyway.configure()
@@ -43,11 +43,17 @@ class FlywayMigrationIntegrationTest {
     }
 
     @Test
-    @DisplayName("V6 to V9 apply on top of existing data, leaving old submissions intact with no result details")
+    @DisplayName("V6 to V10 apply on top of existing data, leaving old submissions intact with no result details")
     void upgradesAPopulatedDatabase() throws SQLException {
+        // Another test may have brought the shared database to the newest version already.
+        try (Connection connection = connect(); Statement sql = connection.createStatement()) {
+            sql.execute("DROP SCHEMA public CASCADE; CREATE SCHEMA public");
+        }
         flyway("5").migrate();
         try (Connection connection = connect(); Statement sql = connection.createStatement()) {
             sql.executeUpdate("INSERT INTO \"User\" (\"id\", \"name\", \"username\", \"password\") VALUES ('u1', 'Old', 'old', 'x')");
+            // From before usernames ignored capitals; V10 has to live with such a pair.
+            sql.executeUpdate("INSERT INTO \"User\" (\"id\", \"name\", \"username\", \"password\") VALUES ('u2', 'Old 2', 'OLD', 'x')");
             sql.executeUpdate("INSERT INTO \"Problem\" (\"id\", \"title\", \"description\") VALUES ('p1', 'T', 'D')");
             sql.executeUpdate("""
                 INSERT INTO "Submission" ("id", "userId", "problemId", "verdict", "status", "judgeLogs")
@@ -60,7 +66,7 @@ class FlywayMigrationIntegrationTest {
 
         List<MigrationInfo> applied = Arrays.asList(flyway("latest").info().applied());
         assertThat(applied).extracting(info -> info.getVersion().getVersion())
-            .containsExactly("1", "2", "3", "4", "5", "6", "7", "8", "9");
+            .containsExactly("1", "2", "3", "4", "5", "6", "7", "8", "9", "10");
         assertThat(applied).allSatisfy(info -> assertThat(info.getState()).isEqualTo(MigrationState.SUCCESS));
 
         try (Connection connection = connect(); Statement sql = connection.createStatement()) {
