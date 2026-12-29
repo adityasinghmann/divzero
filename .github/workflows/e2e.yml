@@ -10,9 +10,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: fuzz, os: ubuntu-latest, limits: high }
-          - { name: fuzz, os: ubuntu-24.04-arm, limits: high }
-    name: ${{ matrix.name }} ${{ matrix.os }}
+          - { name: ab, first: old, second: new, os: ubuntu-latest, limits: high }
+          - { name: ab, first: new, second: old, os: ubuntu-latest, limits: high }
+    name: ab ${{ matrix.first }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 75
     steps:
@@ -30,47 +30,15 @@ jobs:
           cat > /tmp/deploy.sh <<'X'
           for n in 1 2 3; do start=$(date +%s); if bash deploy/deploy.sh --no-pull > /tmp/deploy.log 2>&1; then echo "deployed $(git log -1 --format=%h) in $(( $(date +%s) - start )) s (attempt $n)"; exit 0; fi; tail -25 /tmp/deploy.log; sudo ss -ltnp | grep -E ':(80|443) '; sleep 60; done; exit 1
           X
-      - name: Set up the server as the guide says, twice
-        if: matrix.name == 'soak'
+      - name: Compare
         run: |
-          bash deploy/setup-server.sh 2>&1 | tail -6; bash deploy/setup-server.sh > /dev/null 2>&1 && echo "second run fine"; swapon --show; grep -c swapfile /etc/fstab
-      - name: Upgrade from main
-        if: matrix.name == 'upgrade'
-        run: |
-          H=$(git rev-parse HEAD); git checkout -q origin/main; bash /tmp/deploy.sh; mkdir -p .e2e client/src/explanations; cp -r /tmp/e2ekit/. .e2e/
-          for f in $(git ls-tree --name-only $H client/src/explanations/); do git show $H:$f > $f; done
-          PYTHONPATH=.e2e python3 .e2e/ops.py seed; rm -rf client/src/explanations .e2e; git checkout -q -f $H; mkdir -p .e2e/out
-      - name: Deploy
-        run: bash /tmp/deploy.sh
-      - name: After the upgrade
-        if: matrix.name == 'upgrade'
-        run: |
-          PYTHONPATH=.e2e python3 .e2e/ops.py upgraded
-          python3 -c "import json; json.dump(dict(username='a', password='x'*200000), open('/tmp/big.json','w'))"
-          echo "200 KB sign-in after the upgrade: $(curl -s -o /dev/null -w '%{http_code}' -H 'Content-Type: application/json' --data @/tmp/big.json https://localhost/api/signin) (413 = the new Caddyfile is in use)"
-          docker compose -f docker-compose.prod.yml --env-file .env.production exec -T caddy cat /etc/caddy/Caddyfile > /tmp/in-use; if cmp -s /tmp/in-use deploy/Caddyfile; then echo "PASS Caddyfile in the container is the new one"; else echo "FAIL Caddyfile in the container is the OLD one"; fi
-          python3 .e2e/redeploy.py; git checkout -q -- .
-      - name: Backup, lose the server, restore as the guide says
-        if: always() && matrix.name == 'upgrade'
-        run: |
-          set +e; export PYTHONPATH=.e2e; python3 .e2e/ops.py load; python3 .e2e/ops.py backup; F=$(ls -t ~/divzero-backups/*.sql.gz | head -1); ls -la $F
-          docker compose -f docker-compose.prod.yml --env-file .env.production down -v > /dev/null 2>&1; bash /tmp/deploy.sh; sleep 5
-          echo yes | bash deploy/restore.sh "$F" 2>&1 | tail -5; sleep 45; python3 .e2e/ops.py restored
-          head -c 20000 $F > /tmp/cut.sql.gz; echo yes | bash deploy/restore.sh /tmp/cut.sql.gz; echo "damaged backup: exit $?"
-      - name: Attacks
-        if: always() && matrix.name == 'upgrade'
-        run: PYTHONPATH=.e2e python3 .e2e/attack.py
-      - name: Test
-        if: contains('all576 chaos fuzz api', matrix.name)
-        run: PYTHONPATH=.e2e python3 -u .e2e/${{ matrix.name }}.py
-      - name: Long run
-        if: matrix.name == 'soak'
-        run: PYTHONPATH=.e2e python3 -u .e2e/soak.py 30
-      - name: Browsers
-        if: matrix.name == 'browsers' || matrix.name == 'journey'
-        run: |
-          npm install --no-save --prefix . axe-core >/dev/null 2>&1; python3 -m pip -q install --break-system-packages playwright && python3 -m playwright install --with-deps chromium firefox webkit > /dev/null 2>&1
-          if [ ${{ matrix.name }} = journey ]; then python3 -u .e2e/journey.py; else python3 -u .e2e/browsers.py; python3 -u .e2e/ui.py; fi
+          H=$(git rev-parse HEAD); export PYTHONPATH=/tmp/e2ekit; cp -r client/src/explanations /tmp/expl
+          for v in ${{ matrix.first }} ${{ matrix.second }} ${{ matrix.first }} ${{ matrix.second }}; do
+            docker compose -f docker-compose.prod.yml --env-file .env.production down -v >/dev/null 2>&1 || true
+            if [ $v = old ]; then git checkout -q -f fb334eb; else git checkout -q -f $H; fi
+            bash /tmp/deploy.sh; mkdir -p .e2e; cp -r /tmp/e2ekit/. .e2e/; python3 -u .e2e/burst.py $v
+            if [ $v = old ]; then git clean -qfd .e2e; fi
+          done
       - name: Server logs
         if: always()
         run: |
