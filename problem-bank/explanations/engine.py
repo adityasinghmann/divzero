@@ -320,14 +320,15 @@ def lay_out(steps, where):
                 assert 0 <= r < len(rows) and 0 <= c < width, f"{where}, step {n}: {g['id']} moves {r, c}"
             fixed.setdefault("grids", []).append(
                 {k: v for k, v in dict(id=g["id"], title=g["title"], cols=g["cols"], heads=g["heads"],
-                                       look=None if g["look"] == "cells" else g["look"], size=[len(rows), width],
+                                       look=None if g["look"] == "cells" else g["look"], size=[len(rows), width], axis=g["axis"],
                                        gaps=[[r, c] for r, row in enumerate(rows) for c, v in enumerate(row) if v is NO] or None,
                                        ).items() if v is not None})
             drawn["grids"].append(dict(rows=[["" if v is NO else v for v in row] for row in rows],
                                        # The colour of a name is no colour with a meaning of its own.
                                        **{"tones": {}, "ink" if g["look"] == "marks" else "tones": {f"{r},{c}": t for (r, c), t in g["tones"].items()}},
                                        **({"moves": {f"{r},{c}": list(p) for (r, c), p in g["moves"].items()}} if g["moves"] else {}),
-                                       **({"area": list(g["area"])} if g["area"] else {})))
+                                       **({"area": list(g["area"])} if g["area"] else {}),
+                                       **{k: g[k] for k in ("at", "path") if g[k] is not None}))
         sizes = {g["id"]: g["size"] for g in fixed.get("grids", [])}
         for name, r, c in [p for a, z, _ in b["links"] for p in (a, z)] + ([b["now"]] if "now" in b else []):
             assert 0 <= r < sizes[name][0] and 0 <= c < sizes[name][1], f"{where}, step {n}: no box {name} {r, c}"

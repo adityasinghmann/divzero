@@ -98,3 +98,31 @@ it('draws thick lines around the boxes of a Sudoku', () => {
   expect(html('sudoku').match(/<line/g)).toHaveLength(8);
   expect(html()).not.toContain('<line');
 });
+
+it('draws intervals and buildings over a number line', () => {
+  const html = renderToStaticMarkup(
+    <Board
+      layout={{
+        grids: [
+          { id: 'i', look: 'spans', size: [2, 2], axis: [1, 3, 6] },
+          { id: 'c', look: 'city', size: [1, 3], axis: [1, 6] },
+        ],
+      }}
+      board={{
+        grids: [
+          { rows: [[1, 3], ['', '']], tones: { '0,0': 'now' }, at: 3 },
+          { rows: [[1, 6, 4]], tones: {}, path: [[1, 4], [6, 0]] },
+        ],
+        links: [],
+      }}
+      arcs={new Set()}
+      label=""
+    />,
+  );
+  // One bar and one building: the empty line draws nothing.
+  expect(html.match(/<rect/g)).toHaveLength(2);
+  expect(html).toContain('1–3');
+  expect(html.match(/stroke-dasharray/g)).toHaveLength(1);
+  // Up at the first key point, down again at the last one.
+  expect(html).toMatch(/d="M [\d.]+ [\d.]+ H [\d.]+ V [\d.]+ H [\d.]+ V [\d.]+"/);
+});

@@ -61,6 +61,10 @@ import window_sizes  # noqa: E402,F401
 import window_more  # noqa: E402,F401
 import heap_best  # noqa: E402,F401
 import heap_choice  # noqa: E402,F401
+import greedy  # noqa: E402,F401
+import intervals  # noqa: E402,F401
+import bits  # noqa: E402,F401
+import tries  # noqa: E402,F401
 
 OUT = ROOT.parent / "client/src/explanations"
 SCHEMA = 2

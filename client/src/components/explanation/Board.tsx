@@ -14,6 +14,9 @@ const WIDTH = 360;
 const BAR_ROOM = 62;
 const ROOF = 9;
 const MARK_ROW = 14;
+const CITY = 130;
+/** Drawn over a number line of its own instead of in columns. */
+const onLine = (look: GridLayout['look']) => look === 'spans' || look === 'city';
 
 const FILL: Record<BoardTone, string> = {
   now: 'fill-yellow-400/35 stroke-yellow-300',
@@ -65,7 +68,7 @@ function stack(layout: BoardLayout, arcs: Set<string>): { placed: Placed[]; heig
   let y = layout.graph ? layout.graph.height + 6 : 2;
   const placed: Placed[] = [];
   for (const [i, g] of (layout.grids ?? []).entries()) {
-    const row = g.look === 'marks' ? MARK_ROW : g.size[0] > 7 ? 24 : 28;
+    const row = g.look === 'marks' ? MARK_ROW : g.look === 'spans' ? 20 : g.look === 'city' ? CITY / g.size[0] : g.size[0] > 7 ? 24 : 28;
     const rise = g.look === 'stairs' ? Math.min(9, 72 / g.size[1]) : 0;
     const titleY = y + 11;
     const lines = g.title ? titleLines(g.title) : [];
@@ -78,7 +81,7 @@ function stack(layout: BoardLayout, arcs: Set<string>): { placed: Placed[]; heig
     y += rise * (g.size[1] - 1);
     placed.push({ ...g, y, titleY, titleLines: lines, row, rise, below });
     // Marks belong to the grid above them.
-    y += row * g.size[0] + (below ? 21 : layout.grids?.[i + 1]?.look === 'marks' ? 1 : 9);
+    y += row * g.size[0] + (onLine(g.look) ? 22 : below ? 21 : layout.grids?.[i + 1]?.look === 'marks' ? 1 : 9);
   }
   return { placed, height: y };
 }
@@ -103,7 +106,7 @@ interface BoardProps {
 /** Draws tables, the graph above them, and arrows from the boxes that are read to the one being filled. */
 export default function Board({ layout, board, arcs, hidden, label }: BoardProps) {
   const layouts = layout.grids ?? [];
-  const columns = Math.max(1, ...layouts.map((g) => g.size[1]));
+  const columns = Math.max(1, ...layouts.filter((g) => !onLine(g.look)).map((g) => g.size[1]));
   const headWidth = Math.min(116, Math.max(0, ...layouts.flatMap((g) => g.heads ?? []).map((h) => h.length * 6.1 + 8)));
   const cell = Math.min(42, (WIDTH - headWidth - 4) / columns);
   const left = headWidth + (WIDTH - headWidth - cell * columns) / 2;
@@ -125,7 +128,9 @@ export default function Board({ layout, board, arcs, hidden, label }: BoardProps
       className="w-full max-w-xl mx-auto block font-mono select-none"
     >
       {layout.graph && board.graph && <Graph layout={layout.graph} state={board.graph} />}
-      {placed.map((g, i) => (
+      {placed.map((g, i) => onLine(g.look) ? (
+        <OnLine key={g.id} grid={g} state={board.grids[i]} />
+      ) : (
         <Grid
           key={g.id}
           grid={g}
@@ -327,6 +332,88 @@ function Grid({ grid, state, left, cell, now, hidden, topOf }: GridProps) {
           strokeDasharray="5 3"
           className="box-pop fill-green-400/20 stroke-green-300"
         />
+      )}
+    </g>
+  );
+}
+
+/** Intervals as bars, or buildings, over a number line. */
+function OnLine({ grid, state }: { grid: Placed; state: BoardGrid }) {
+  const axis = grid.axis ?? [0, 1];
+  const isCity = grid.look === 'city';
+  const low = axis[0];
+  const high = axis[axis.length - 1];
+  const from = isCity ? 26 : 14;
+  const at = (value: number) => from + ((value - low) / Math.max(1, high - low)) * (WIDTH - 14 - from);
+  const ground = grid.y + grid.row * grid.size[0];
+  // A number that would touch the one before it is left out.
+  const written = axis.reduce<number[]>((kept, v) => {
+    const last = kept[kept.length - 1];
+    const room = kept.length === 0 || at(v) - at(last) > (String(v).length + String(last).length) * 3 + 3;
+    return room ? [...kept, v] : kept;
+  }, []);
+  const heights = isCity ? [...new Set(state.rows.map((r) => Number(r[2]) || 0))].sort((a, b) => a - b) : [];
+  const top = Math.max(1, ...heights);
+  const up = (height: number) => ground - (height / top) * (CITY - 8);
+  const outline = state.path && [
+    `M ${at(low)} ${ground}`,
+    ...state.path.map(([x, height]) => `H ${at(x)} V ${up(height)}`),
+    ...(state.at !== undefined ? [`H ${at(state.at)}`] : []),
+  ].join(' ');
+
+  return (
+    <g>
+      {grid.titleLines.map((line, i) => (
+        <text key={i} x={2} y={grid.titleY + i * 13} fontSize={fit(line, WIDTH - 4, 10.5)} className="fill-white/70">
+          {line}
+        </text>
+      ))}
+      <line x1={at(low)} x2={at(high)} y1={ground + 2} y2={ground + 2} className="stroke-white/50" />
+      {axis.map((v) => <line key={v} x1={at(v)} x2={at(v)} y1={ground} y2={ground + 5} className="stroke-white/50" />)}
+      {written.map((v) => (
+        <text key={v} x={at(v)} y={ground + 15} textAnchor="middle" fontSize={9.5} className="fill-white/70">
+          {v}
+        </text>
+      ))}
+      {heights.filter((h) => h > 0).map((h) => (
+        <text key={h} x={from - 5} y={up(h) + 3} textAnchor="end" fontSize={9} className="fill-white/60">
+          {h}
+        </text>
+      ))}
+      {state.rows.map((row, r) => {
+        const [start, end, height] = row;
+        if (start === '') return null;
+        const x = at(Number(start));
+        const width = at(Number(end)) - x;
+        const tone = state.tones[`${r},0`];
+        const fill = tone ? FILL[tone] : PLAIN;
+        if (isCity) return <rect key={r} x={x} width={width} y={up(Number(height))} height={ground - up(Number(height))} className={fill} />;
+        const y = grid.y + r * grid.row;
+        const label = `${start}–${end}`;
+        const inside = width > label.length * 6 + 4;
+        const comes = state.moves?.[`${r},0`];
+        const right = at(Number(end)) + label.length * 6 + 8 < WIDTH;
+        return (
+          <g
+            key={`${r},${comes ?? ''}`}
+            {...(comes && { className: 'box-glide', style: { '--dx': '0px', '--dy': `${(comes[0] - r) * grid.row}px` } as CSSProperties })}
+          >
+            <rect x={x} width={Math.max(3, width)} y={y + 2} height={grid.row - 4} rx={3} className={`${fill} span-bar`} />
+            <text
+              x={inside ? x + width / 2 : right ? x + width + 5 : x - 5}
+              y={y + grid.row / 2 + 3.8}
+              textAnchor={inside ? 'middle' : right ? 'start' : 'end'}
+              fontSize={10.5}
+              className={tone === 'out' ? 'fill-white/40' : 'fill-white'}
+            >
+              {label}
+            </text>
+          </g>
+        );
+      })}
+      {outline && <path d={outline} fill="none" strokeWidth={2.4} className="stroke-green-300" />}
+      {state.at !== undefined && (
+        <line x1={at(state.at)} x2={at(state.at)} y1={grid.y - 2} y2={ground + 4} strokeWidth={1.6} strokeDasharray="4 3" className="stroke-yellow-300" />
       )}
     </g>
   );
