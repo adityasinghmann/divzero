@@ -1,6 +1,6 @@
 import sys; sys.path.insert(0, ".e2e")
 from common import *
-LG = ["cpp", "java", "python"]; us = [user(f"b{i}") for i in range(30)]; res = []; P = list(SOL)
+LG = ["cpp", "java", "python"]; us = [user(f"burst{i}") for i in range(30)]; res = []; P = list(SOL)
 for i in range(6): judge(us[i], P[i], SOL[P[i]][LG[i % 3]]["source"], LG[i % 3])
 def lane(k):
     for n in range(10): l = LG[(k + n) % 3]; p = P[(k * 3 + n) % 7]; r, t = judge(us[k], p, SOL[p][l]["source"], l); res.append((r["status"], t, r.get("compileTimeMs") or 0, r.get("executionTimeMs") or 0))
