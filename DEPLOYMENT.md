@@ -40,28 +40,17 @@ Every image this project uses is published for arm64, including the judge's
 | PostgreSQL | ~150 MB |
 | Redis (`maxmemory 128mb`) | ≤ 150 MB |
 | Caddy + nginx | ~50 MB |
-| Each running submission | ≤ 256 MB (one at a time) |
+| Each running submission | ≤ 384 MB (two at a time, see `JUDGE_CONCURRENCY`) |
 | **Baseline** | **~2.1 GB** |
 
 Recommended VM: **2 OCPU / 6 GB**. See "Idle reclamation" below for why not the full 12 GB.
 
 ---
 
-## 0. Push the code (from your laptop)
+## 0. What goes live
 
-Everything you benchmarked on 19 Oct (outbox, SSE, V6/V7 migrations, 146 passing API tests, the
-benchmark suite) is still uncommitted; GitHub `main` and `new_features` are both at `03cf110`.
-
-```powershell
-cd D:\divzero-main
-git add -A
-git status            # check: no .env, no hs_err_*.log, no *-events.jsonl
-git commit -m "Transactional outbox, SSE live verdicts, benchmarks, production deployment"
-git push origin new_features
-```
-
-Then open a pull request `new_features → main` on GitHub and merge it (the CI workflow added in
-`.github/workflows/ci.yml` runs on it). The server deploys from `main`.
+The server deploys whatever is on `main` of <https://github.com/adityasinghmann/divzero>. Merge your
+work there first, through a pull request, once the CI checks on it are green.
 
 ## 1. Create the Oracle Cloud VM
 

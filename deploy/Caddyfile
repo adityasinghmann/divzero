@@ -1,3 +1,14 @@
+{
+	servers {
+		# A request has to arrive in reasonable time. No limit on writing: event streams stay open.
+		timeouts {
+			read_header 10s
+			read_body 60s
+			idle 2m
+		}
+	}
+}
+
 {$DOMAIN} {
 	# API, including the server-sent events stream. flush_interval -1 sends every event
 	# immediately instead of buffering; no compression here for the same reason.
@@ -17,6 +28,9 @@
 		}
 		reverse_proxy api:3000 {
 			flush_interval -1
+			# Caddy takes in the whole request before the API sees it. Otherwise a few hundred
+			# clients that send one byte now and then would hold all of the API's threads.
+			request_buffers 512KB
 		}
 	}
 
@@ -35,6 +49,11 @@
 		Strict-Transport-Security "max-age=31536000"
 		X-Content-Type-Options "nosniff"
 		Referrer-Policy "strict-origin-when-cross-origin"
+		# Everything comes from this site itself, and no other site can put it in a frame. The code
+		# editor writes its own style elements and starts its workers from blob: addresses.
+		Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+		X-Frame-Options "DENY"
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
 		-Server
 	}
 }
