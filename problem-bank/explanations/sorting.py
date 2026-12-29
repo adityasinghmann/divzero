@@ -159,7 +159,7 @@ def big_compare(e):
     first = e.result < 0
     tones = {}
     row = memory["row"]
-    for x in {a, b}:
+    for x in dict.fromkeys((a, b)):  # not a set: its order would differ from run to run
         tones[row.index(x)] = "now"
     if a == b:
         tones = {k: "now" for k, x in enumerate(row) if x == a}
