@@ -29,6 +29,8 @@ def forest(words, end=lambda w: "word", height=34, alphabet=None):
 
     go("", 0)
     wide, deep = max(1, leaf[0] - 1), max(1, max(y for _, y in spots.values()))
+    if any(below[w] for w in words):  # the mark of a word needs room above the next letter
+        height = max(height, 42)
     memory.update(nodes=nodes, index={p: i for i, p in enumerate(nodes)}, below=below, end=end, there={""}, ends=set(),
                   spots=[(spots[p][0] / wide if leaf[0] > 1 else .5, spots[p][1] / deep, p[-1:] or "•") for p in nodes], height=44 + height * deep, slots=max(5, leaf[0]))
 
