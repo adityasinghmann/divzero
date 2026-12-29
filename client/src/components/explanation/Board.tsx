@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import {
   isArc,
   type BoardGrid,
@@ -244,11 +244,16 @@ function Grid({ grid, state, left, cell, now, hidden, topOf }: GridProps) {
           const isNow = now?.[0] === r && now[1] === c;
           const shown = isNow && hidden ? '?' : value;
           const dim = tone === 'out' ? 'fill-white/40' : 'fill-white';
+          const from = state.moves?.[`${r},${c}`];
+          const glide = from && {
+            className: 'box-glide',
+            style: { '--dx': `${(from[1] - c) * cell}px`, '--dy': `${topOf(grid, from[0], from[1]) - top}px` } as CSSProperties,
+          };
           if (look === 'bars') {
             const ground = top + row;
             const height = Math.max(2, (Math.abs(Number(value)) / highest) * (BAR_ROOM - 16));
             return (
-              <g key={`${r},${c}`}>
+              <g key={`${r},${c},${from ?? ''}`} {...glide}>
                 <rect x={x + cell * 0.18} width={cell * 0.64} y={ground - height} height={height} className={fill} />
                 <text x={x + cell / 2} y={ground - height - 4} textAnchor="middle" fontSize={fit(value, cell, 11)} className={dim}>
                   {value}
@@ -257,7 +262,7 @@ function Grid({ grid, state, left, cell, now, hidden, topOf }: GridProps) {
             );
           }
           return (
-            <g key={`${r},${c}`}>
+            <g key={`${r},${c},${from ?? ''}`} {...glide}>
               {look === 'stairs' && c > 0 && (
                 <rect x={x + 1} y={top + row - 1} width={cell - 2} height={c * grid.rise} className="fill-white/10" />
               )}

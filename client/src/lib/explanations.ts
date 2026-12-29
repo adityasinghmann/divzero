@@ -31,6 +31,8 @@ export interface BoardGrid {
   rows: (string | number)[][];
   /** By "row,column". */
   tones: Record<string, BoardTone>;
+  /** Where boxes come from that change their place in this step, by "row,column". */
+  moves?: Record<string, [row: number, column: number]>;
 }
 
 export interface GraphState {

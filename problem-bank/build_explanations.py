@@ -45,6 +45,9 @@ import tree_maps  # noqa: E402,F401
 import tree_levels  # noqa: E402,F401
 import tree_orders  # noqa: E402,F401
 import tree_search  # noqa: E402,F401
+import array_maps  # noqa: E402,F401
+import array_sums  # noqa: E402,F401
+import array_moves  # noqa: E402,F401
 
 OUT = ROOT.parent / "client/src/explanations"
 SCHEMA = 2
@@ -114,6 +117,12 @@ def explanation(p, x, solutions):
                           output=expected, steps=steps,
                           **({"layout": engine.lay_out(steps, where)} if x["view"] == "board" else {})))
     assert cases[0]["steps"], p["title"]
+
+    if x["legend"]:
+        boards = [s["state"]["board"] for c in cases for s in c["steps"]]
+        used = {t for b in boards for part in [g["tones"] for g in b["grids"]] + [b.get("graph", {}).get(k, {}) for k in ("tones", "edgeTones")]
+                for t in part.values()} - {"hide"}
+        assert used <= set(x["legend"]), f"{p['title']}: no meaning for the colours {used - set(x['legend'])}"
 
     out = []
     for i, (name, b) in enumerate(x["blocks"].items()):

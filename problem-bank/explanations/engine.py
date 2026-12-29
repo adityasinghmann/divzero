@@ -304,13 +304,16 @@ def lay_out(steps, where):
             assert g["heads"] is None or len(g["heads"]) == len(rows), f"{where}: row headings of {g['id']}"
             for (r, c), tone in g["tones"].items():
                 assert tone in TONES and 0 <= r < len(rows) and 0 <= c < width, f"{where}, step {n}: {g['id']} {r, c} {tone}"
+            for r, c in [p for move in g["moves"].items() for p in move]:
+                assert 0 <= r < len(rows) and 0 <= c < width, f"{where}, step {n}: {g['id']} moves {r, c}"
             fixed.setdefault("grids", []).append(
                 {k: v for k, v in dict(id=g["id"], title=g["title"], cols=g["cols"], heads=g["heads"],
                                        look=None if g["look"] == "cells" else g["look"], size=[len(rows), width],
                                        gaps=[[r, c] for r, row in enumerate(rows) for c, v in enumerate(row) if v is NO] or None,
                                        ).items() if v is not None})
             drawn["grids"].append(dict(rows=[["" if v is NO else v for v in row] for row in rows],
-                                       tones={f"{r},{c}": t for (r, c), t in g["tones"].items()}))
+                                       tones={f"{r},{c}": t for (r, c), t in g["tones"].items()},
+                                       **({"moves": {f"{r},{c}": list(p) for (r, c), p in g["moves"].items()}} if g["moves"] else {})))
         sizes = {g["id"]: g["size"] for g in fixed.get("grids", [])}
         for name, r, c in [p for a, z, _ in b["links"] for p in (a, z)] + ([b["now"]] if "now" in b else []):
             assert 0 <= r < sizes[name][0] and 0 <= c < sizes[name][1], f"{where}, step {n}: no box {name} {r, c}"
