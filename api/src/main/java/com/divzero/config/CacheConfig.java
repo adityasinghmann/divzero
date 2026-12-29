@@ -1,7 +1,10 @@
 package com.divzero.config;
 
+import com.divzero.dto.LeaderboardEntryResponse;
+import com.divzero.dto.ProblemDetailsResponse;
+import com.divzero.dto.ProblemResponse;
 import java.time.Duration;
-import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.springframework.cache.annotation.CachingConfigurer;
@@ -14,8 +17,11 @@ import org.springframework.core.Ordered;
 import org.springframework.data.redis.cache.RedisCacheConfiguration;
 import org.springframework.data.redis.cache.RedisCacheManager;
 import org.springframework.data.redis.connection.RedisConnectionFactory;
-import org.springframework.data.redis.serializer.GenericJackson2JsonRedisSerializer;
+import org.springframework.data.redis.serializer.JacksonJsonRedisSerializer;
 import org.springframework.data.redis.serializer.RedisSerializationContext;
+import org.springframework.data.redis.serializer.RedisSerializer;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.json.JsonMapper;
 
 @Configuration
 // Outside the transaction interceptor (which runs at LOWEST_PRECEDENCE), so a cache hit neither
@@ -26,25 +32,20 @@ public class CacheConfig implements CachingConfigurer {
 
     private final AppProperties appProperties;
 
+    /**
+     * Every cache holds one known type, so the entries carry no class names. With them, whoever
+     * can write to Redis could choose which classes the API creates.
+     */
     @Bean
-    public RedisCacheManager cacheManager(RedisConnectionFactory redisConnectionFactory) {
-        GenericJackson2JsonRedisSerializer serializer = new GenericJackson2JsonRedisSerializer();
-        RedisCacheConfiguration defaults = RedisCacheConfiguration.defaultCacheConfig()
-            .disableCachingNullValues()
-            .serializeValuesWith(RedisSerializationContext.SerializationPair.fromSerializer(serializer));
-
-        Map<String, RedisCacheConfiguration> cacheConfigurations = new HashMap<>();
-        cacheConfigurations.put(
+    public RedisCacheManager cacheManager(RedisConnectionFactory redisConnectionFactory, JsonMapper jsonMapper) {
+        AppProperties.Cache ttl = appProperties.getCache();
+        Map<String, RedisCacheConfiguration> cacheConfigurations = Map.of(
             CacheNames.PROBLEM_LIST,
-            defaults.entryTtl(Duration.ofSeconds(appProperties.getCache().getProblemListTtlSeconds()))
-        );
-        cacheConfigurations.put(
+            cache(jsonMapper, new TypeReference<List<ProblemResponse>>() { }, ttl.getProblemListTtlSeconds()),
             CacheNames.PROBLEM_DETAILS,
-            defaults.entryTtl(Duration.ofSeconds(appProperties.getCache().getProblemDetailsTtlSeconds()))
-        );
-        cacheConfigurations.put(
+            cache(jsonMapper, new TypeReference<ProblemDetailsResponse>() { }, ttl.getProblemDetailsTtlSeconds()),
             CacheNames.LEADERBOARD,
-            defaults.entryTtl(Duration.ofSeconds(appProperties.getCache().getLeaderboardTtlSeconds()))
+            cache(jsonMapper, new TypeReference<List<LeaderboardEntryResponse>>() { }, ttl.getLeaderboardTtlSeconds())
         );
 
         // Deliberately not transactionAware(). Cached reads are only reached from read-only GET
@@ -53,9 +54,17 @@ public class CacheConfig implements CachingConfigurer {
         // move @Cacheable puts into afterCommit, outside the error handler below, where a Redis
         // failure escapes from the commit and turns a successful read into a 500.
         return RedisCacheManager.builder(redisConnectionFactory)
-            .cacheDefaults(defaults)
             .withInitialCacheConfigurations(cacheConfigurations)
+            .disableCreateOnMissingCache()
             .build();
+    }
+
+    private static RedisCacheConfiguration cache(JsonMapper jsonMapper, TypeReference<?> type, long ttlSeconds) {
+        RedisSerializer<Object> serializer = new JacksonJsonRedisSerializer<>(jsonMapper, jsonMapper.constructType(type));
+        return RedisCacheConfiguration.defaultCacheConfig()
+            .disableCachingNullValues()
+            .serializeValuesWith(RedisSerializationContext.SerializationPair.fromSerializer(serializer))
+            .entryTtl(Duration.ofSeconds(ttlSeconds));
     }
 
     /**

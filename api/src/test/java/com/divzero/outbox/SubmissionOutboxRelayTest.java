@@ -36,7 +36,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
-import org.springframework.http.converter.json.Jackson2ObjectMapperBuilder;
+import tools.jackson.databind.json.JsonMapper;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -52,7 +52,7 @@ class SubmissionOutboxRelayTest {
     private final AppProperties appProperties = new AppProperties();
     private final SubmissionOutboxRepository repository = mock(SubmissionOutboxRepository.class);
     private final SubmissionOutbox outbox = new SubmissionOutbox(
-        repository, Jackson2ObjectMapperBuilder.json().build(), event -> { }, new MutableClock(T0)
+        repository, JsonMapper.builder().build(), event -> { }, new MutableClock(T0)
     );
     private final SubmissionEventPublisher publisher = mock(SubmissionEventPublisher.class);
     private final SubmissionService submissionService = mock(SubmissionService.class);
@@ -116,7 +116,7 @@ class SubmissionOutboxRelayTest {
         SubmissionCreatedEvent event = new SubmissionCreatedEvent(submissionId, "u1", "p1", "int main(){}", "cpp", T0);
         SubmissionOutboxEntity row = SubmissionOutboxEntity.pending(
             submissionId,
-            Jackson2ObjectMapperBuilder.json().build().convertValue(event, Map.class),
+            JsonMapper.builder().build().convertValue(event, Map.class),
             clock.instant()
         );
         due.add(row);

@@ -4,8 +4,8 @@ import com.divzero.entity.SubmissionOutboxEntity;
 import com.divzero.event.SubmissionCreatedEvent;
 import com.divzero.event.SubmissionQueuedEvent;
 import com.divzero.repository.SubmissionOutboxRepository;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
 import java.time.Clock;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
@@ -18,7 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
  * Writes SubmissionCreated events to the outbox table and reads them back for the relay, so the
  * payload format is defined in one place. The event is stored as the JSON that the application's
  * ObjectMapper produces and turned back into the same record before sending, so the Kafka message
- * (body and type header, written by the existing JsonSerializer) is unchanged.
+ * (body and type header, written by JacksonJsonSerializer) is unchanged.
  */
 @Component
 @RequiredArgsConstructor

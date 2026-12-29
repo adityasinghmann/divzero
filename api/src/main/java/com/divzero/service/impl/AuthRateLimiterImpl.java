@@ -4,6 +4,7 @@ import com.divzero.config.AppProperties;
 import com.divzero.dto.RateLimitDecision;
 import com.divzero.service.AuthRateLimiter;
 import java.nio.charset.StandardCharsets;
+import java.util.Locale;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -32,7 +33,9 @@ public class AuthRateLimiterImpl implements AuthRateLimiter {
             return address;
         }
         // Hashed because the username is whatever the caller typed: any length, any characters.
-        String account = UUID.nameUUIDFromBytes(username.getBytes(StandardCharsets.UTF_8)).toString();
+        // In one case, because "Ada" and "ada" sign in to the same account.
+        String name = username.trim().toLowerCase(Locale.ROOT);
+        String account = UUID.nameUUIDFromBytes(name.getBytes(StandardCharsets.UTF_8)).toString();
         return limiter.check(
             "signin-account", clientAddress + ":" + account, limits.getSigninsPerAccount(), limits.getWindowSeconds());
     }

@@ -6,7 +6,7 @@ A minimal competitive programming platform. Submit C++, Java or Python code, get
 
 ## Stack
 
-- **Backend** - Java 17, Spring Boot 3.3, Spring Security, Spring Data JPA, Flyway, PostgreSQL, Kafka, Redis
+- **Backend** - Java 17, Spring Boot 4.1, Spring Security, Spring Data JPA, Flyway, PostgreSQL, Kafka, Redis
 - **Frontend** - React + Vite, Tailwind CSS, Monaco Editor, React Router
 
 ---

@@ -11,6 +11,7 @@ import com.divzero.security.AuthenticatedUser;
 import com.divzero.security.VerifiedToken;
 import com.divzero.service.AuthService;
 import com.divzero.service.JwtService;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
@@ -42,7 +43,8 @@ public class AuthServiceImpl implements AuthService {
     @Override
     @Transactional
     public ResponseEntity<Object> signup(SignupRequest request) {
-        if (userRepository.findByUsername(request.getUsername()).isPresent()) {
+        // "Ada" next to "ada" on the leaderboard would let one person pass for the other.
+        if (!userRepository.findByUsernameInAnyCase(request.getUsername()).isEmpty()) {
             throw new ApiException(HttpStatus.CONFLICT, USERNAME_TAKEN_MESSAGE);
         }
 
@@ -70,7 +72,7 @@ public class AuthServiceImpl implements AuthService {
     @Override
     @Transactional(readOnly = true)
     public ResponseEntity<Object> signin(SigninRequest request) {
-        Optional<UserEntity> user = userRepository.findByUsername(request.getUsername());
+        Optional<UserEntity> user = findForSignin(request.getUsername().trim());
 
         // An unknown username and a wrong password deliberately produce the same 401 with the
         // same wording: telling them apart would let anyone enumerate registered usernames.
@@ -85,6 +87,15 @@ public class AuthServiceImpl implements AuthService {
         return ResponseEntity.ok(
             Map.of("status", "success", "token", jwtService.generateToken(user.get()))
         );
+    }
+
+    /** The name exactly as typed, or else in other capitals: phones like to start with one. */
+    private Optional<UserEntity> findForSignin(String username) {
+        List<UserEntity> users = userRepository.findByUsernameInAnyCase(username);
+        return users.stream()
+            .filter(user -> user.getUsername().equals(username))
+            .findFirst()
+            .or(() -> users.size() == 1 ? Optional.of(users.get(0)) : Optional.empty());
     }
 
     /** Not transactional: normally answered from the request's security context, without a query. */

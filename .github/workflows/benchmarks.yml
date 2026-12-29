@@ -61,7 +61,7 @@ jobs:
           sudo chmod 777 /var/lib/divzero-workspaces
           # Start from an empty results folder; the laptop results stay in git untouched.
           rm -rf benchmarks/results && mkdir -p benchmarks/results
-          for i in postgres:16-alpine apache/kafka:3.7.0 redis:7-alpine frolvlad/alpine-gxx:latest \
+          for i in postgres:16-alpine apache/kafka:4.2.2 redis:7-alpine frolvlad/alpine-gxx:latest \
                    grafana/k6:0.54.0 python:3.12-alpine alpine:latest eclipse-temurin:17-jre-jammy; do
             docker pull -q "$i" &
           done

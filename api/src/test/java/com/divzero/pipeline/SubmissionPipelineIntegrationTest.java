@@ -53,8 +53,8 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
-import org.springframework.boot.test.mock.mockito.SpyBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -65,7 +65,7 @@ import org.springframework.kafka.test.utils.ContainerTestUtils;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.context.TestPropertySource;
-import org.testcontainers.containers.PostgreSQLContainer;
+import org.testcontainers.postgresql.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.kafka.KafkaContainer;
@@ -99,17 +99,17 @@ class SubmissionPipelineIntegrationTest {
 
     @Container
     @ServiceConnection
-    static final PostgreSQLContainer<?> POSTGRES = new PostgreSQLContainer<>("postgres:16-alpine");
+    static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer("postgres:16-alpine");
 
     /**
      * Postgres is wired with @ServiceConnection, but Kafka cannot be: Spring Boot 3.3 ships
      * connection-details factories only for the older Confluent-based KafkaContainer, and support
      * for org.testcontainers.kafka.KafkaContainer arrives in Boot 3.4. Registering the bootstrap
-     * servers by hand keeps the test on apache/kafka:3.7.0 -- the same broker image the compose
+     * servers by hand keeps the test on apache/kafka:4.2.2 -- the same broker image the compose
      * stack runs -- instead of swapping in a different broker just to satisfy the annotation.
      */
     @Container
-    static final KafkaContainer KAFKA = new KafkaContainer("apache/kafka:3.7.0");
+    static final KafkaContainer KAFKA = new KafkaContainer("apache/kafka:4.2.2");
 
     @DynamicPropertySource
     static void kafkaProperties(DynamicPropertyRegistry registry) {
@@ -120,19 +120,19 @@ class SubmissionPipelineIntegrationTest {
     private static final Duration POLL = Duration.ofMillis(100);
 
     /** Stubbed so the pipeline can be exercised without Docker-in-Docker for the sandbox. */
-    @MockBean
+    @MockitoBean
     private JudgeService judgeService;
 
     /** A spy around the real publisher, so a test can make a real send report failure. */
-    @SpyBean
+    @MockitoSpyBean
     private SubmissionEventPublisher eventPublisher;
 
     /** Always allows; keeps Redis (which this test does not run) out of every submit. */
-    @MockBean
+    @MockitoBean
     private SubmissionRateLimiter rateLimiter;
 
     /** Lets the test read what an SSE stream was sent without a servlet container. */
-    @MockBean
+    @MockitoBean
     private SseEmitterFactory sseEmitterFactory;
 
     @Autowired

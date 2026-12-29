@@ -38,7 +38,7 @@ f="$RESULTS/environment.txt"
   echo "jar sha256: $(sha256sum "$REPO_DIR/api/target/divzero-api-1.0.0.jar" | cut -d' ' -f1)"
   echo "bench image: $(docker image inspect divzero-bench-api:latest --format '{{.Id}}')"
   echo; echo "## images"
-  for i in postgres:16-alpine apache/kafka:3.7.0 redis:7-alpine frolvlad/alpine-gxx:latest "$K6_IMAGE" "$PY_IMAGE"; do
+  for i in postgres:16-alpine apache/kafka:4.2.2 redis:7-alpine frolvlad/alpine-gxx:latest "$K6_IMAGE" "$PY_IMAGE"; do
     echo "$i $(docker image inspect "$i" --format '{{index .RepoDigests 0}}' 2>/dev/null)"
   done
   echo; echo "## server versions"

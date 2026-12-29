@@ -10,18 +10,18 @@ import com.divzero.event.SubmissionCreatedEvent;
 import com.divzero.event.SubmissionQueuedEvent;
 import com.divzero.repository.SubmissionOutboxRepository;
 import com.divzero.support.MutableClock;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import java.time.Instant;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.context.ApplicationEventPublisher;
-import org.springframework.http.converter.json.Jackson2ObjectMapperBuilder;
+import tools.jackson.databind.json.JsonMapper;
 
 class SubmissionOutboxTest {
 
     /** Configured like Spring Boot's own ObjectMapper (java.time module, ISO dates). */
-    private final ObjectMapper objectMapper = Jackson2ObjectMapperBuilder.json().build();
+    private final ObjectMapper objectMapper = JsonMapper.builder().build();
     private final SubmissionOutboxRepository repository = mock(SubmissionOutboxRepository.class);
     private final ApplicationEventPublisher events = mock(ApplicationEventPublisher.class);
     private final MutableClock clock = new MutableClock(Instant.parse("2026-10-15T08:00:00Z"));

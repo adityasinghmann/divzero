@@ -56,8 +56,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.TestConfiguration;
-import org.springframework.boot.test.mock.mockito.MockBean;
-import org.springframework.boot.test.mock.mockito.SpyBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Primary;
@@ -68,7 +68,7 @@ import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.util.AopTestUtils;
 import org.springframework.transaction.IllegalTransactionStateException;
 import org.springframework.transaction.support.TransactionTemplate;
-import org.testcontainers.containers.PostgreSQLContainer;
+import org.testcontainers.postgresql.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
@@ -98,7 +98,7 @@ class SubmissionOutboxIntegrationTest {
 
     @Container
     @ServiceConnection
-    static final PostgreSQLContainer<?> POSTGRES = new PostgreSQLContainer<>("postgres:16-alpine");
+    static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer("postgres:16-alpine");
 
     @TestConfiguration
     static class ClockOverride {
@@ -111,14 +111,14 @@ class SubmissionOutboxIntegrationTest {
         }
     }
 
-    @MockBean
+    @MockitoBean
     private SubmissionEventPublisher publisher;
 
     /** Always allows; keeps Redis (which this test does not run) out of every submit. */
-    @MockBean
+    @MockitoBean
     private SubmissionRateLimiter rateLimiter;
 
-    @SpyBean
+    @MockitoSpyBean
     private SubmissionOutbox submissionOutbox;
 
     @Autowired
