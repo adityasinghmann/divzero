@@ -309,6 +309,13 @@ function Grid({ grid, state, left, cell, now, hidden, topOf }: GridProps) {
           );
         }),
       )}
+      {look === 'sudoku' &&
+        [0, 1, 2, 3].map((k) => (
+          <g key={k} className="stroke-white/70" strokeWidth={1.6}>
+            <line x1={left + k * 3 * cell} x2={left + k * 3 * cell} y1={grid.y} y2={grid.y + 9 * row} />
+            <line x1={left} x2={left + 9 * cell} y1={grid.y + k * 3 * row} y2={grid.y + k * 3 * row} />
+          </g>
+        ))}
       {state.area && look === 'bars' && (
         <rect
           key={state.area.join()}

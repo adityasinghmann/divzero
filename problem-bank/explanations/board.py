@@ -26,7 +26,7 @@ def show(value):
 
 def grid(name, rows, title=None, cols=None, heads=None, tones=None, look="cells", moves=None, area=None):
     """rows: a list of rows, or one flat row. NO in a row leaves that place without a box.
-    cols / heads: headings of the columns / rows. look: cells, bars, stairs, house, round, or marks (words without boxes).
+    cols / heads: headings of the columns / rows. look: cells, bars, stairs, house, round, marks (words without boxes), or sudoku (with lines around the 3 x 3 boxes).
     moves: {place: the place it comes from}, for boxes that glide there at the start of the step.
     area: (first column, last column, height), a rectangle drawn over bars."""
     if not rows or not isinstance(rows[0], (list, tuple)):
